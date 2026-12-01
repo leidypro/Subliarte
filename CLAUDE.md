@@ -1,0 +1,159 @@
+# CLAUDE.md — Contexto del proyecto SUBLIARTE
+
+Lee este archivo completo antes de hacer cualquier cambio.
+
+---
+
+## 1. Qué es Subliarte y qué hace la página
+
+**SUBLIARTE** ("Tus ideas a todo color") es un emprendimiento familiar de estampado por **sublimación y DTF** en **Paipa, Boyacá (Colombia)**, con envíos a todo el país.
+
+- Productos del catálogo: camisetas (adulto y niño), buzos, pocillos, gorras y bolsos.
+- Otros productos (cojines, termos, mousepads, rompecabezas, llaveros, uniformes, etc.) **no tienen precio en la página**: se cotizan directamente por WhatsApp desde la sección "Personaliza".
+- **No hay backend ni pasarela de pago.** El cliente arma su pedido en un carrito y lo envía como mensaje de WhatsApp; la venta se cierra por chat.
+
+Secciones, en orden: Header fijo → Carrusel (hero) → Categorías → Catálogo → Personaliza (otros productos) → ¿Cómo pedir? → Nuestra historia → Trabajos realizados (galería + lightbox) → Footer (mapa, contacto, horario, redes) + botón flotante de WhatsApp + panel lateral del carrito.
+
+Menú: Inicio (`#inicio`), Catálogo (`#catalogo`), Personaliza (`#personaliza`), Nosotros (`#historia`), Contacto (`#contacto`).
+
+---
+
+## 2. Stack, estructura y cómo correrlo
+
+- **React 19 + Vite**. CSS normal (un `.css` por componente + `src/styles/global.css`).
+- **Cero librerías extra.** El carrusel, el lightbox, los íconos (SVG a mano) y las animaciones están hechos con React puro y CSS.
+- Tipografías desde Google Fonts (enlace en `index.html`). Mapa con iframe de Google Maps (no requiere clave de API).
+
+```
+subliarte/
+├── CLAUDE.md, README.md, index.html, package.json, vite.config.js
+├── public/
+│   ├── favicon.svg                    (copia del logo circular)
+│   └── img/
+│       ├── logo/                      (logos originales — NO MODIFICAR)
+│       ├── productos/  trabajos/  carrusel/  nosotros/   (fotos del cliente)
+└── src/
+    ├── main.jsx                       (monta App dentro de CarritoProvider)
+    ├── App.jsx                        (orden de secciones + estado del filtro de categoría)
+    ├── data/tienda.js                 ← ÚNICO archivo de datos editables
+    ├── context/CarritoContext.jsx     (estado del carrito + localStorage + aviso)
+    ├── hooks/useRevelar.js            (animación al hacer scroll, IntersectionObserver)
+    ├── hooks/useDialogo.js            (Escape, foco atrapado, bloqueo de scroll para carrito y lightbox)
+    ├── utils/formato.js               (precios en COP)
+    ├── utils/whatsapp.js              (enlace wa.me y texto del pedido)
+    ├── styles/global.css              (variables de marca, botones, títulos, utilidades)
+    └── components/                    (un componente por sección, cada uno con su .css)
+        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, Personaliza,
+        ComoPedir, Historia, Trabajos, Lightbox, Footer, CarritoPanel,
+        BotonWhatsApp, Aviso, Imagen (foto o marcador), Icono, Revelar
+```
+
+Comandos (requiere Node.js 20 o superior):
+
+```bash
+npm install       # instala dependencias (solo la primera vez)
+npm run dev       # servidor de desarrollo en http://localhost:5173
+npm run build     # genera la versión final en la carpeta dist/
+npm run preview   # prueba localmente la versión de dist/
+```
+
+Publicación: Netlify o Vercel. Comando de build `npm run build`, carpeta de salida `dist`.
+
+---
+
+## 3. Guía de marca
+
+**Colores** (variables en `src/styles/global.css`):
+
+| Uso | Variable | Valor |
+|---|---|---|
+| Magenta del logo (fondos, bordes, adornos) | `--magenta` | `#E6007E` |
+| Cian del logo | `--cian` | `#00AEEF` |
+| Amarillo del logo | `--amarillo` | `#FFED00` |
+| Negro | `--negro` | `#111111` |
+| Magenta para **texto** o botón con letra blanca | `--magenta-texto` | `#B8006A` |
+| Cian para **texto** | `--cian-texto` | `#00749F` |
+| Botones de WhatsApp | `--verde-whatsapp` | `#15803D` |
+
+- Fondo blanco, con degradados suaves magenta → cian → amarillo (`--degradado-suave`, `--degradado-marca`).
+- ⚠️ Contraste: el cian y el amarillo puros **no** sirven para texto sobre blanco, y el magenta puro con letra blanca queda justo en el límite. Para texto usa las variables `-texto`. Sobre amarillo, el texto va en negro.
+
+**Tipografías:** títulos en **Fredoka** (600–700, redondeada como el logo); textos en **Nunito**.
+
+**Logo:**
+- Archivos: `public/img/logo/subliarte-logo.svg` (horizontal, header) y `public/img/logo/subliarte-logo-circular.svg` (circular, footer y favicon).
+- **Nunca redibujar, recolorear, recortar ni editar el SVG.** Solo se puede cambiar su tamaño con CSS. Siempre sobre fondo blanco o claro (en el footer oscuro va dentro de un círculo blanco).
+
+---
+
+## 4. Cómo agregar contenido (todo en `src/data/tienda.js`)
+
+Las fotos van en `public/img/...` y en `tienda.js` se escriben empezando con `/img/`. Nombres en minúscula, sin espacios ni tildes (`camiseta-adulto.jpg`). Si `imagen` es `''` o la foto no carga, el componente `Imagen` muestra un marcador "Foto próximamente".
+
+### Agregar un producto
+1. Copia la foto (cuadrada, ~800×800 px, .jpg/.webp) en `public/img/productos/`.
+2. En `PRODUCTOS`, copia un producto parecido y pégalo debajo (respeta las comas).
+3. Cambia `id` (único, con guiones), `nombre`, `categoria` (un `id` de `CATEGORIAS`), `precio` (número sin puntos), `descripcion` e `imagen: '/img/productos/archivo.jpg'`.
+4. Tallas (opcional): `TALLAS_ADULTO`, `TALLAS_NINO`, `TAMANOS_POCILLO` o una lista propia `['S','M']`. Para cambiar el nombre de la opción usa `nombreTalla: 'Tamaño'`. Sin tallas → no pongas el campo.
+5. Colores (opcional): usa los ya definidos (`BLANCO`, `NEGRO`…) o escribe `{ nombre: 'Verde', hex: '#2E7D32' }`.
+
+### Poner la foto de un producto que ya existe
+Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img/productos/nombre.jpg'`.
+
+### Agregar una foto de trabajo realizado
+1. Copia la foto en `public/img/trabajos/`.
+2. En `TRABAJOS`, agrega `{ id: 't7', titulo: 'Texto corto', imagen: '/img/trabajos/foto.jpg', alt: 'Descripción de lo que se ve' }`. El `id` no se puede repetir.
+
+### Agregar o editar una diapositiva del carrusel
+1. Copia una foto horizontal (~1600×900 px) en `public/img/carrusel/`.
+2. En `DIAPOSITIVAS`, agrega un objeto con `id`, `titulo`, `texto`, `imagen`, `alt`, `icono` (para el marcador) y `mensaje` (texto que se escribe solo en WhatsApp).
+
+### Otros
+- Otros productos que se cotizan por WhatsApp: lista de textos `OTROS_PRODUCTOS`.
+- Historia: objeto `HISTORIA` (párrafos + foto en `public/img/nosotros/`).
+- Datos del negocio (WhatsApp, dirección, horario, redes, mapa): objeto `NEGOCIO`. Si una red social queda en `''`, no se muestra.
+
+---
+
+## 5. Cómo funciona el carrito y el mensaje de WhatsApp
+
+- Estado en `src/context/CarritoContext.jsx`; se usa con `useCarrito()`.
+- Cada línea del carrito tiene una `clave` = `id|talla|color`. Agregar el mismo producto con la misma talla y color **suma cantidad**; con otra talla o color crea otra línea.
+- Se guarda en `localStorage` con la clave `subliarte-carrito` (con `try/catch` por si el navegador no deja guardar).
+- Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"`).
+- Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`) y el contador del carrito rebota.
+- `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar y **total estimado**.
+- "Enviar pedido por WhatsApp": `mensajePedido()` en `src/utils/whatsapp.js` arma el texto (nombre, talla, color, cantidad × precio = subtotal, y total) y `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
+- El carrito **no se vacía** al enviar (por si el cliente vuelve); tiene botón "Vaciar pedido".
+
+---
+
+## 6. Reglas de trabajo para la IA ("lazy senior dev")
+
+- Haz **el cambio más pequeño** que resuelva la tarea completa.
+- **Reutiliza** lo que ya existe antes de crear algo nuevo (`Imagen`, `Icono`, `Revelar`, `useDialogo`, clases `.boton`, `.seccion`, variables CSS).
+- **No agregues dependencias** por unas pocas líneas de código. Si una librería de verdad ahorra mucho, explícale al usuario por qué antes de instalarla.
+- **No inventes funciones** que no se pidieron.
+- **Nunca sacrifiques** accesibilidad (alt, contraste, teclado, foco visible, `aria-*`), validación ni algo que el usuario pidió.
+- Los datos editables van **solo** en `src/data/tienda.js`; no los escribas dentro de los componentes.
+- No modifiques los archivos del logo.
+- Código y comentarios en español, claros para alguien que está aprendiendo.
+- Después de cambiar código, corre `npm run build` para verificar que compila.
+- **Al final de cada respuesta**, escribe una o dos líneas sobre lo que no se hizo o no se revisó.
+
+---
+
+## 7. Pendientes e ideas futuras
+
+Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
+- Número real de WhatsApp, dirección, horario, enlaces de redes y mapa exacto del local.
+- Fotos reales: productos, trabajos, carrusel y foto de la historia.
+- **Precios reales** (los actuales son de ejemplo).
+- Revisar que el texto de "Nuestra historia" cuente la historia real de la familia.
+
+Ideas futuras (no implementar sin que se pidan):
+- Backend y base de datos para pedidos.
+- Pasarela de pagos (por ejemplo Wompi, Mercado Pago o PSE).
+- Panel de administración para que el negocio gestione productos y fotos sin editar código.
+- Subir el diseño del cliente desde la página.
+- Dominio propio (ej. subliarte.com.co).

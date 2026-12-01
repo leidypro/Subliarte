@@ -1,0 +1,167 @@
+.header {
+  position: fixed;
+  inset: 0 0 auto 0;
+  z-index: 50;
+  height: var(--alto-header);
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  transition: box-shadow 0.25s ease;
+}
+
+/* Rayita de colores de la marca debajo del header */
+.header::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--degradado-marca);
+}
+
+.header--sombra {
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+}
+
+.header__barra {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.header__logo img {
+  height: 34px;
+  width: auto;
+}
+
+.header__acciones {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.header__carrito,
+.header__hamburguesa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--negro);
+  transition: background-color 0.2s;
+}
+
+.header__carrito:hover,
+.header__hamburguesa:hover {
+  background: var(--fondo-suave);
+}
+
+.header__contador {
+  position: absolute;
+  top: 4px;
+  right: 2px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--magenta-texto);
+  color: var(--blanco);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 22px;
+  text-align: center;
+  animation: rebote 0.4s ease;
+}
+
+@keyframes rebote {
+  0% { transform: scale(0.4); }
+  70% { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+/* ----- Menú en celular: panel que baja ----- */
+.header__menu {
+  list-style: none;
+  margin: 0;
+  padding: 0.5rem 1.25rem 1.25rem;
+  position: absolute;
+  top: var(--alto-header);
+  left: 0;
+  right: 0;
+  background: var(--blanco);
+  box-shadow: 0 14px 24px rgba(0, 0, 0, 0.1);
+  display: none;
+}
+
+.header__menu--abierto {
+  display: block;
+  animation: bajar 0.25s ease;
+}
+
+@keyframes bajar {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.header__menu a {
+  display: block;
+  padding: 0.85rem 0.25rem;
+  color: var(--negro);
+  font-weight: 700;
+  text-decoration: none;
+  border-bottom: 1px solid var(--gris-borde);
+}
+
+.header__menu a.activo {
+  color: var(--magenta-texto);
+}
+
+/* ----- Escritorio: menú en línea ----- */
+@media (min-width: 900px) {
+  .header__logo img {
+    height: 40px;
+  }
+
+  .header__hamburguesa {
+    display: none;
+  }
+
+  .header__menu {
+    position: static;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .header__menu a {
+    position: relative;
+    padding: 0.5rem 0.9rem;
+    border: 0;
+  }
+
+  /* Subrayado de colores al pasar el mouse o en la sección activa */
+  .header__menu a::after {
+    content: '';
+    position: absolute;
+    left: 0.9rem;
+    right: 0.9rem;
+    bottom: 2px;
+    height: 3px;
+    border-radius: 3px;
+    background: var(--magenta);
+    transform: scaleX(0);
+    transition: transform 0.25s ease;
+  }
+
+  .header__menu a:hover::after,
+  .header__menu a.activo::after {
+    transform: scaleX(1);
+  }
+}

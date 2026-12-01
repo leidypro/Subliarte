@@ -1,0 +1,206 @@
+.catalogo__filtros {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.25rem 1rem;
+  margin-bottom: 1rem;
+  justify-content: flex-start;
+}
+
+@media (min-width: 768px) {
+  .catalogo__filtros {
+    justify-content: center;
+  }
+}
+
+.catalogo__filtro {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.5rem 1.1rem;
+  border: 2px solid var(--gris-borde);
+  border-radius: 999px;
+  background: var(--blanco);
+  color: var(--negro);
+  font-weight: 700;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.catalogo__filtro:hover {
+  border-color: var(--negro);
+}
+
+.catalogo__filtro--activo {
+  background: var(--negro);
+  border-color: var(--negro);
+  color: var(--blanco);
+}
+
+.catalogo__grilla {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.5rem;
+}
+
+.catalogo__vacio {
+  text-align: center;
+  color: var(--gris-texto);
+}
+
+/* ---------- Tarjeta de producto ---------- */
+.producto {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--blanco);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+  overflow: hidden;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.producto:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sombra-hover);
+}
+
+.producto__foto {
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+}
+
+.producto__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.producto:hover .producto__foto img {
+  transform: scale(1.06);
+}
+
+.producto__cuerpo {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+
+.producto__nombre {
+  font-size: 1.2rem;
+  margin-bottom: 0.25rem;
+}
+
+.producto__descripcion {
+  font-size: 0.92rem;
+  color: var(--gris-texto);
+  margin-bottom: 0.6rem;
+}
+
+.producto__precio {
+  margin-bottom: 0.9rem;
+  color: var(--gris-texto);
+}
+
+.producto__precio strong {
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  color: var(--magenta-texto);
+}
+
+.producto__campo {
+  margin: 0 0 0.85rem;
+  padding: 0;
+  border: 0;
+}
+
+.producto__campo > label,
+.producto__campo legend {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 800;
+  margin-bottom: 0.3rem;
+  padding: 0;
+}
+
+.producto__color-elegido {
+  font-weight: 600;
+  color: var(--gris-texto);
+}
+
+.producto__campo select {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border: 2px solid var(--gris-borde);
+  border-radius: 12px;
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.producto__campo select[aria-invalid='true'] {
+  border-color: #B42318;
+}
+
+.producto__muestras {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+/* Cada color es un "radio" escondido con un círculo visible encima */
+.muestra {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+}
+
+.muestra input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.muestra__circulo {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2px solid #c4c4cc;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.muestra input:checked + .muestra__circulo {
+  box-shadow: 0 0 0 3px var(--blanco), 0 0 0 5px var(--magenta-texto);
+  transform: scale(1.05);
+}
+
+.muestra input:focus-visible + .muestra__circulo {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 4px;
+}
+
+.producto__error {
+  color: #B42318;
+  font-size: 0.88rem;
+  font-weight: 700;
+  margin: -0.25rem 0 0.75rem;
+}
+
+.producto__boton {
+  margin-top: auto;
+}
+
+/* En celular la foto es un poco más baja para que la tarjeta no sea tan larga */
+@media (max-width: 520px) {
+  .producto__foto {
+    aspect-ratio: 4 / 3;
+  }
+}

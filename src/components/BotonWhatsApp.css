@@ -1,0 +1,36 @@
+.boton-flotante {
+  position: fixed;
+  right: 1.1rem;
+  bottom: 1.1rem;
+  z-index: 40;
+  display: grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  background: var(--verde-whatsapp);
+  color: var(--blanco);
+  box-shadow: 0 10px 24px rgba(21, 128, 61, 0.45);
+  transition: transform 0.25s ease, background-color 0.25s ease;
+}
+
+/* Onda que "late" alrededor para llamar la atención */
+.boton-flotante::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--verde-whatsapp);
+  animation: latido 2.2s ease-out infinite;
+}
+
+@keyframes latido {
+  0% { transform: scale(1); opacity: 0.7; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+
+.boton-flotante:hover {
+  transform: scale(1.08);
+  background: var(--verde-whatsapp-hover);
+  color: var(--blanco);
+}

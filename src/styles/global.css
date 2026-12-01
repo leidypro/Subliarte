@@ -1,0 +1,266 @@
+/* =====================================================================
+   ESTILOS GLOBALES — colores de marca, tipografías y piezas reutilizables
+   (botones, títulos de sección, animación de aparición).
+   Cada componente tiene además su propio archivo .css al lado.
+   ===================================================================== */
+
+:root {
+  /* Colores del logo (úsalos para fondos, bordes y adornos) */
+  --magenta: #E6007E;
+  --cian: #00AEEF;
+  --amarillo: #FFED00;
+  --negro: #111111;
+  --blanco: #FFFFFF;
+
+  /* Versiones oscuras para TEXTO y BOTONES con letra blanca
+     (así cumplen el contraste mínimo de accesibilidad WCAG AA) */
+  --magenta-texto: #B8006A;
+  --cian-texto: #00749F;
+  --verde-whatsapp: #15803D;
+  --verde-whatsapp-hover: #166534;
+
+  /* Fondos suaves y grises */
+  --fondo-suave: #F7F8FC;
+  --gris-borde: #E6E7EE;
+  --gris-texto: #55565F;
+
+  /* Degradados de la marca */
+  --degradado-marca: linear-gradient(90deg, var(--magenta), var(--cian), var(--amarillo));
+  --degradado-suave: linear-gradient(135deg, #ffe3f1 0%, #e3f6fe 55%, #fffbd9 100%);
+
+  /* Tipografías */
+  --fuente-titulos: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --fuente-texto: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  /* Medidas */
+  --radio: 18px;
+  --sombra: 0 8px 24px rgba(17, 17, 17, 0.07);
+  --sombra-hover: 0 16px 36px rgba(17, 17, 17, 0.13);
+  --alto-header: 68px;
+  --ancho-max: 1180px;
+}
+
+/* ---------- Base ---------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  /* Para que al ir a una sección el header fijo no tape el título */
+  scroll-padding-top: calc(var(--alto-header) + 12px);
+}
+
+body {
+  margin: 0;
+  font-family: var(--fuente-texto);
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--negro);
+  background: var(--blanco);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Cuando el carrito o la foto grande están abiertos, no se mueve la página de fondo */
+body.sin-scroll {
+  overflow: hidden;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  line-height: 1.15;
+  margin: 0 0 0.5em;
+}
+
+p {
+  margin: 0 0 1em;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--magenta-texto);
+}
+
+button,
+select,
+input {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* Foco visible para quien navega con teclado */
+:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+/* Texto solo para lectores de pantalla */
+.solo-lector {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Enlace "Saltar al contenido": aparece solo al usar Tab */
+.saltar {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 200;
+  padding: 0.75rem 1rem;
+  background: var(--negro);
+  color: var(--blanco);
+  font-weight: 700;
+  border-radius: 10px;
+  text-decoration: none;
+}
+.saltar:focus {
+  top: 1rem;
+}
+
+/* ---------- Contenedor y secciones ---------- */
+.contenedor {
+  width: 100%;
+  max-width: var(--ancho-max);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+.seccion {
+  padding: 4rem 0;
+}
+
+.seccion--suave {
+  background: var(--fondo-suave);
+}
+
+.seccion__encabezado {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 2.5rem;
+}
+
+.seccion__titulo {
+  font-size: clamp(1.8rem, 4vw, 2.5rem);
+  position: relative;
+  display: inline-block;
+  padding-bottom: 0.4rem;
+}
+
+/* Rayita de colores debajo de cada título de sección */
+.seccion__titulo::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: 64px;
+  height: 5px;
+  border-radius: 5px;
+  transform: translateX(-50%);
+  background: var(--degradado-marca);
+}
+
+.seccion__subtitulo {
+  color: var(--gris-texto);
+  font-size: 1.05rem;
+  margin-top: 0.75rem;
+}
+
+/* ---------- Botones ---------- */
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.7rem 1.4rem;
+  border: 2px solid transparent;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.boton:hover {
+  transform: translateY(-2px);
+}
+
+.boton--whatsapp {
+  background: var(--verde-whatsapp);
+  color: var(--blanco);
+  box-shadow: 0 6px 16px rgba(21, 128, 61, 0.3);
+}
+.boton--whatsapp:hover {
+  background: var(--verde-whatsapp-hover);
+}
+
+.boton--principal {
+  background: var(--magenta-texto);
+  color: var(--blanco);
+}
+.boton--principal:hover {
+  background: #99005A;
+}
+
+.boton--borde {
+  background: var(--blanco);
+  color: var(--negro);
+  border-color: var(--negro);
+}
+
+.boton--bloque {
+  width: 100%;
+}
+
+/* ---------- Animación de aparición al hacer scroll ---------- */
+.revelar {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.7s ease, transform 0.7s ease;
+}
+.revelar--visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Si la persona pidió menos movimiento en su sistema, se respetan sus preferencias */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+  .revelar {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (min-width: 768px) {
+  .seccion {
+    padding: 5.5rem 0;
+  }
+}

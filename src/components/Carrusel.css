@@ -1,0 +1,152 @@
+.carrusel {
+  position: relative;
+  overflow: hidden;
+  margin-top: var(--alto-header);
+}
+
+.carrusel__pista {
+  display: flex;
+  transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.carrusel__diapositiva {
+  flex: 0 0 100%;
+  min-height: 560px;
+  display: flex;
+  align-items: center;
+  padding: 2.5rem 0 5.5rem;
+}
+
+/* Fondos con degradados suaves de la marca (uno distinto por diapositiva) */
+.carrusel__diapositiva--0 { background: radial-gradient(circle at 85% 30%, #c9effd 0, transparent 45%), linear-gradient(120deg, #ffd6ec 0%, #fff7c2 100%); }
+.carrusel__diapositiva--1 { background: radial-gradient(circle at 85% 30%, #fff4a3 0, transparent 45%), linear-gradient(120deg, #d3f2fe 0%, #ffe0f0 100%); }
+.carrusel__diapositiva--2 { background: radial-gradient(circle at 85% 30%, #ffc9e5 0, transparent 45%), linear-gradient(120deg, #fffad0 0%, #d3f2fe 100%); }
+
+.carrusel__contenido {
+  display: grid;
+  gap: 1.75rem;
+  align-items: center;
+}
+
+.carrusel__texto h1,
+.carrusel__texto h2 {
+  font-size: clamp(2.2rem, 7vw, 3.8rem);
+  font-weight: 700;
+  margin-bottom: 0.4em;
+}
+
+.carrusel__texto p {
+  font-size: 1.1rem;
+  max-width: 480px;
+  color: #2b2b33;
+}
+
+.carrusel__visual {
+  aspect-ratio: 4 / 3;
+  border-radius: 28px;
+  overflow: hidden;
+  box-shadow: var(--sombra-hover);
+  border: 6px solid var(--blanco);
+  max-width: 520px;
+  width: 100%;
+  justify-self: center;
+  transform: rotate(-2deg);
+}
+
+.carrusel__imagen {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Flechas */
+.carrusel__flecha {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: none; /* en celular se usa el dedo y los puntos */
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  color: var(--negro);
+  box-shadow: var(--sombra);
+  transition: background-color 0.2s, transform 0.2s;
+}
+.carrusel__flecha:hover {
+  background: var(--blanco);
+  transform: translateY(-50%) scale(1.08);
+}
+.carrusel__flecha--izq { left: 1rem; }
+.carrusel__flecha--der { right: 1rem; }
+
+/* Puntos indicadores + botón de pausa */
+.carrusel__controles {
+  position: absolute;
+  left: 50%;
+  bottom: 1.5rem;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0.75rem;
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+}
+
+.carrusel__puntos {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* El botón es grande (fácil de tocar) pero el punto que se ve es pequeño */
+.carrusel__punto {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.carrusel__punto::before {
+  content: '';
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: 10px;
+  height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 999px;
+  background: #9a9aa5;
+  transition: width 0.3s, background-color 0.3s;
+}
+.carrusel__punto--activo::before {
+  width: 22px;
+  background: var(--magenta-texto);
+}
+
+.carrusel__pausa {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+@media (min-width: 900px) {
+  .carrusel__diapositiva {
+    min-height: 600px;
+    padding: 3rem 0 4.5rem;
+  }
+  .carrusel__contenido {
+    grid-template-columns: 1.05fr 1fr;
+    padding: 0 3.5rem;
+  }
+  .carrusel__flecha {
+    display: grid;
+  }
+}

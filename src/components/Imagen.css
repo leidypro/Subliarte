@@ -1,0 +1,32 @@
+/* Marcador de posición mientras no hay foto real */
+.imagen-marcador {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  width: 100%;
+  height: 100%;
+  color: var(--negro);
+}
+
+/* Tres degradados suaves de la marca, para que no todos se vean iguales */
+.imagen-marcador--tono0 { background: linear-gradient(135deg, #ffe0f0 0%, #e0f5fd 100%); }
+.imagen-marcador--tono1 { background: linear-gradient(135deg, #e0f5fd 0%, #fffbd6 100%); }
+.imagen-marcador--tono2 { background: linear-gradient(135deg, #fffbd6 0%, #ffe0f0 100%); }
+
+.imagen-marcador__icono {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.75);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.imagen-marcador__texto {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--gris-texto);
+}

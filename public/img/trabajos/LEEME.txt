@@ -1,0 +1,4 @@
+Coloca aquí las fotos de TRABAJOS REALIZADOS.
+- Formato: .jpg o .webp, ideal 1200 px de ancho, menos de 400 KB.
+- Nombres en minúscula, sin espacios ni tildes. Ejemplo: uniformes-colegio.jpg
+- Luego, en src/data/tienda.js (lista TRABAJOS), escribe:  imagen: '/img/trabajos/uniformes-colegio.jpg'

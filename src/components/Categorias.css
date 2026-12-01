@@ -1,0 +1,63 @@
+.categorias__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 1rem;
+}
+
+/* Celular: 3 columnas compactas */
+@media (max-width: 520px) {
+  .categorias__lista {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.75rem;
+  }
+}
+
+.categoria {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 0.5rem;
+  border: 2px solid var(--gris-borde);
+  border-radius: var(--radio);
+  background: var(--blanco);
+  color: var(--negro);
+  box-shadow: var(--sombra);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.categoria:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--sombra-hover);
+  border-color: var(--magenta);
+}
+
+.categoria--activa {
+  border-color: var(--magenta-texto);
+  background: #fff0f8;
+}
+
+.categoria__icono {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  transition: transform 0.3s ease;
+}
+
+.categoria:hover .categoria__icono {
+  transform: rotate(-8deg) scale(1.08);
+}
+
+.categoria__icono--magenta { background: #ffd6ec; }
+.categoria__icono--cian { background: #ccf0fd; }
+.categoria__icono--amarillo { background: #fff6a6; }
+
+.categoria__nombre {
+  font-weight: 800;
+}

@@ -1,0 +1,263 @@
+/* =====================================================================
+   TIENDA SUBLIARTE — ÚNICO ARCHIVO DE DATOS
+   ---------------------------------------------------------------------
+   Aquí está TODO lo que cambia con frecuencia: datos del negocio,
+   carrusel, categorías, productos, tallas, otros productos, historia
+   y fotos de trabajos. Los componentes solo leen este archivo, así
+   que para agregar o cambiar algo NO hace falta tocar los componentes.
+
+   Reglas rápidas:
+   - Las fotos van en la carpeta public/img/... y aquí se escriben
+     empezando con /img/  (ejemplo: '/img/productos/gorra.jpg').
+   - Si dejas  imagen: ''  se muestra un marcador de colores
+     ("Foto próximamente") hasta que tengas la foto real.
+   - Los precios se escriben como número, SIN puntos ni signo $
+     (ejemplo: 30000). La página los muestra como "$ 30.000".
+   - Los textos entre [corchetes] son datos que debes reemplazar.
+   ===================================================================== */
+
+/* ---------- 1. Datos del negocio ---------- */
+export const NEGOCIO = {
+  nombre: 'SUBLIARTE',
+  eslogan: 'Tus ideas a todo color',
+  // Número de WhatsApp con indicativo de Colombia (57), sin +, espacios ni guiones.
+  // Ejemplo: '573001234567'
+  whatsapp: '57XXXXXXXXXX',
+  ciudad: 'Paipa, Boyacá',
+  direccion: '[Dirección en Paipa]',
+  horario: [
+    // Cada línea es un renglón del horario en el pie de página.
+    '[Lunes a viernes: 8:00 a. m. – 6:00 p. m.]',
+    '[Sábados: 9:00 a. m. – 1:00 p. m.]',
+  ],
+  // Deja la dirección en '' si aún no tienes esa red social: no se mostrará.
+  redes: {
+    instagram: '[https://instagram.com/tu-usuario]',
+    facebook: '[https://facebook.com/tu-pagina]',
+    tiktok: '[https://tiktok.com/@tu-usuario]',
+  },
+  // Mapa de Google Maps. Para tu ubicación exacta: en Google Maps busca
+  // tu local → Compartir → Insertar un mapa → copia solo la dirección que
+  // está dentro de src="..." y pégala aquí.
+  mapa: 'https://www.google.com/maps?q=Paipa,+Boyac%C3%A1,+Colombia&z=14&output=embed',
+}
+
+/* ---------- 2. Tallas ----------
+   Listas reutilizables. Un producto usa una de ellas en "tallas".
+   Si un producto no lleva talla (ej. un bolso), no le pongas "tallas". */
+export const TALLAS_ADULTO = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
+export const TALLAS_NINO = ['2', '4', '6', '8', '10', '12', '14', '16']
+export const TAMANOS_POCILLO = ['11 oz (325 ml)', '15 oz (440 ml)']
+
+/* ---------- 3. Colores ----------
+   Colores disponibles para elegir. "hex" es el color del circulito. */
+const BLANCO = { nombre: 'Blanco', hex: '#FFFFFF' }
+const NEGRO = { nombre: 'Negro', hex: '#111111' }
+const GRIS = { nombre: 'Gris jaspe', hex: '#A9A9AE' }
+const AZUL = { nombre: 'Azul oscuro', hex: '#1F2F6B' }
+const ROJO = { nombre: 'Rojo', hex: '#C8102E' }
+const ROSADO = { nombre: 'Rosado', hex: '#F7A8C8' }
+const CELESTE = { nombre: 'Celeste', hex: '#8FD3F5' }
+const CRUDO = { nombre: 'Crudo', hex: '#EFE6D2' }
+
+/* ---------- 4. Carrusel (parte de arriba de la página) ----------
+   Puedes tener las diapositivas que quieras. "mensaje" es el texto que
+   se escribe solo en WhatsApp al tocar "Cotiza por WhatsApp". */
+export const DIAPOSITIVAS = [
+  {
+    id: 'principal',
+    titulo: 'Tus ideas a todo color',
+    texto: 'Estampamos camisetas, buzos, pocillos, gorras y bolsos con sublimación y DTF en Paipa. Enviamos a toda Colombia.',
+    imagen: '', // ejemplo: '/img/carrusel/principal.jpg'
+    alt: 'Camisetas y pocillos estampados a todo color',
+    icono: 'camiseta',
+    mensaje: '¡Hola SUBLIARTE! Quiero cotizar un estampado.',
+  },
+  {
+    id: 'regalos',
+    titulo: 'Regalos que se recuerdan',
+    texto: 'Pocillos, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
+    imagen: '',
+    alt: 'Pocillos personalizados para regalar',
+    icono: 'pocillo',
+    mensaje: '¡Hola SUBLIARTE! Quiero cotizar un regalo personalizado.',
+  },
+  {
+    id: 'grupos',
+    titulo: 'Uniformes para tu equipo',
+    texto: 'Camisetas y buzos para empresas, colegios, equipos y eventos. Pregunta por precios especiales por cantidad.',
+    imagen: '',
+    alt: 'Uniformes estampados para equipos y empresas',
+    icono: 'buzo',
+    mensaje: '¡Hola SUBLIARTE! Quiero cotizar uniformes o un pedido por cantidad.',
+  },
+  {
+    id: 'otra-idea',
+    titulo: '¿Tienes otra idea? ¡Cuéntanos!',
+    texto: 'También estampamos cojines, termos, mousepads, rompecabezas, llaveros y mucho más.',
+    imagen: '',
+    alt: 'Productos personalizados variados',
+    icono: 'magia',
+    mensaje: '¡Hola SUBLIARTE! Tengo una idea y quiero cotizarla.',
+  },
+]
+
+/* ---------- 5. Categorías ----------
+   "id" debe coincidir con la "categoria" de cada producto.
+   "icono" puede ser: camiseta, buzo, pocillo, gorra, bolso.
+   "color" es el color del círculo del ícono: magenta, cian o amarillo. */
+export const CATEGORIAS = [
+  { id: 'camisetas', nombre: 'Camisetas', icono: 'camiseta', color: 'magenta' },
+  { id: 'buzos', nombre: 'Buzos', icono: 'buzo', color: 'cian' },
+  { id: 'pocillos', nombre: 'Pocillos', icono: 'pocillo', color: 'amarillo' },
+  { id: 'gorras', nombre: 'Gorras', icono: 'gorra', color: 'magenta' },
+  { id: 'bolsos', nombre: 'Bolsos', icono: 'bolso', color: 'cian' },
+]
+
+/* ---------- 6. Productos del catálogo ----------
+   Campos de cada producto:
+   - id:          identificador único, en minúscula y con guiones.
+   - nombre:      como se verá en la página y en el mensaje de WhatsApp.
+   - categoria:   uno de los "id" de CATEGORIAS.
+   - precio:      precio base ("Desde"), como número.
+   - descripcion: frase corta.
+   - imagen:      ruta de la foto, o '' para el marcador.
+   - tallas:      (opcional) una lista de tallas.
+   - nombreTalla: (opcional) cómo se llama la opción. Por defecto "Talla".
+   - colores:     (opcional) lista de colores.
+   ⚠️ LOS PRECIOS SON DE EJEMPLO: cámbialos por tus precios reales. */
+export const PRODUCTOS = [
+  {
+    id: 'camiseta-adulto',
+    nombre: 'Camiseta adulto',
+    categoria: 'camisetas',
+    precio: 30000,
+    descripcion: 'Camiseta cuello redondo con tu diseño en DTF o sublimación.',
+    imagen: '', // ejemplo: '/img/productos/camiseta-adulto.jpg'
+    tallas: TALLAS_ADULTO,
+    colores: [BLANCO, NEGRO, GRIS, AZUL, ROJO],
+  },
+  {
+    id: 'camiseta-nino',
+    nombre: 'Camiseta niño y niña',
+    categoria: 'camisetas',
+    precio: 25000,
+    descripcion: 'Para cumpleaños, salidas del colegio o el personaje favorito.',
+    imagen: '',
+    tallas: TALLAS_NINO,
+    colores: [BLANCO, ROSADO, CELESTE, GRIS],
+  },
+  {
+    id: 'camiseta-deportiva',
+    nombre: 'Camiseta deportiva full color',
+    categoria: 'camisetas',
+    precio: 38000,
+    descripcion: 'Sublimación total, ideal para equipos y eventos deportivos.',
+    imagen: '',
+    tallas: [...TALLAS_NINO, ...TALLAS_ADULTO],
+    colores: [BLANCO],
+  },
+  {
+    id: 'buzo-capota',
+    nombre: 'Buzo con capota',
+    categoria: 'buzos',
+    precio: 75000,
+    descripcion: 'Buzo abrigado con capota y bolsillo canguro, perfecto para el frío de Boyacá.',
+    imagen: '',
+    tallas: TALLAS_ADULTO,
+    colores: [NEGRO, GRIS, AZUL, BLANCO],
+  },
+  {
+    id: 'buzo-nino',
+    nombre: 'Buzo niño y niña',
+    categoria: 'buzos',
+    precio: 60000,
+    descripcion: 'Buzo con capota para los más pequeños de la casa.',
+    imagen: '',
+    tallas: TALLAS_NINO,
+    colores: [GRIS, ROSADO, CELESTE, NEGRO],
+  },
+  {
+    id: 'pocillo-clasico',
+    nombre: 'Pocillo clásico',
+    categoria: 'pocillos',
+    precio: 20000,
+    descripcion: 'Pocillo de cerámica blanco con tu foto o frase.',
+    imagen: '',
+    tallas: TAMANOS_POCILLO,
+    nombreTalla: 'Tamaño',
+    colores: [BLANCO],
+  },
+  {
+    id: 'pocillo-magico',
+    nombre: 'Pocillo mágico',
+    categoria: 'pocillos',
+    precio: 30000,
+    descripcion: 'Es negro y, al servir una bebida caliente, aparece tu diseño.',
+    imagen: '',
+    colores: [NEGRO],
+  },
+  {
+    id: 'gorra-trucker',
+    nombre: 'Gorra trucker',
+    categoria: 'gorras',
+    precio: 25000,
+    descripcion: 'Gorra con malla y frente estampado. Talla única ajustable.',
+    imagen: '',
+    colores: [
+      { nombre: 'Blanco y negro', hex: '#111111' },
+      { nombre: 'Blanco y azul', hex: '#1F2F6B' },
+      { nombre: 'Blanco y rojo', hex: '#C8102E' },
+      BLANCO,
+    ],
+  },
+  {
+    id: 'bolso-tote',
+    nombre: 'Bolso tote',
+    categoria: 'bolsos',
+    precio: 22000,
+    descripcion: 'Bolso de tela resistente para el mercado, la U o regalar.',
+    imagen: '',
+    colores: [CRUDO, BLANCO, NEGRO],
+  },
+]
+
+/* ---------- 7. Otros productos que también estampamos ----------
+   Aparecen en la sección "Personaliza". No tienen precio: el cliente
+   los cotiza directamente por WhatsApp. Agrega o quita los que quieras. */
+export const OTROS_PRODUCTOS = [
+  'Cojines',
+  'Termos y botilitos',
+  'Mousepads',
+  'Rompecabezas',
+  'Llaveros',
+  'Cuadros y placas',
+  'Delantales',
+  'Cartucheras',
+  'Uniformes deportivos',
+  'Dotación para empresas',
+]
+
+/* ---------- 8. Nuestra historia ---------- */
+export const HISTORIA = {
+  titulo: 'Nuestra historia',
+  // Cada texto entre comillas es un párrafo. Cámbialos por tu propia historia.
+  parrafos: [
+    'SUBLIARTE es un emprendimiento familiar de Paipa, Boyacá. Nació de las ganas de convertir las ideas de la gente en algo que se pueda usar, regalar y guardar de recuerdo.',
+    'Trabajamos con sublimación y DTF para que cada diseño quede con colores vivos y duraderos. Revisamos cada pedido con cuidado, como si fuera para nuestra propia familia.',
+    'Desde Paipa enviamos a toda Colombia. Escríbenos: con gusto te ayudamos a hacer realidad tu idea.',
+  ],
+  imagen: '', // ejemplo: '/img/nosotros/familia.jpg'
+  alt: 'La familia SUBLIARTE trabajando en el taller',
+}
+
+/* ---------- 9. Trabajos realizados (galería) ----------
+   Agrega un elemento por cada foto. Al tocarla se ve en grande. */
+export const TRABAJOS = [
+  { id: 't1', titulo: 'Camisetas para cumpleaños', imagen: '', alt: 'Camisetas estampadas para un cumpleaños' },
+  { id: 't2', titulo: 'Pocillos personalizados', imagen: '', alt: 'Pocillos con fotos y frases personalizadas' },
+  { id: 't3', titulo: 'Uniformes deportivos', imagen: '', alt: 'Uniformes deportivos sublimados' },
+  { id: 't4', titulo: 'Buzos de promoción', imagen: '', alt: 'Buzos estampados para una promoción de colegio' },
+  { id: 't5', titulo: 'Gorras para empresa', imagen: '', alt: 'Gorras con el logo de una empresa' },
+  { id: 't6', titulo: 'Bolsos para eventos', imagen: '', alt: 'Bolsos tote estampados para un evento' },
+]

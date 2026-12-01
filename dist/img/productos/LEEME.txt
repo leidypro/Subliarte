@@ -1,0 +1,4 @@
+Coloca aquí las fotos del CATÁLOGO.
+- Formato: .jpg o .webp, cuadradas (ideal 800 x 800 px), menos de 300 KB.
+- Nombres en minúscula, sin espacios ni tildes. Ejemplo: camiseta-adulto.jpg
+- Luego, en src/data/tienda.js, escribe en el producto:  imagen: '/img/productos/camiseta-adulto.jpg'

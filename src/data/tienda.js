@@ -99,6 +99,7 @@ export const DIAPOSITIVAS = [
     alt: 'Productos personalizados variados',
     icono: 'magia',
     mensaje: '¡Hola SUBLIARTE! Tengo una idea y quiero cotizarla.',
+    manchas: true, // adorno de manchas de pintura (true = se muestran)
   },
 ]
 

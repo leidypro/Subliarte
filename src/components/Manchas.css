@@ -1,0 +1,36 @@
+/* Capa de manchas: ocupa toda la diapositiva, detrás del contenido */
+.manchas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none; /* no estorba los clics */
+}
+
+.mancha {
+  position: absolute;
+  width: clamp(150px, 22vw, 300px);
+  height: auto;
+  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+}
+
+/* Medio fuera de la pantalla en las esquinas, como en un taller de pintura */
+.mancha--arriba-izq { top: -18%; left: -9%; transform: rotate(20deg); }
+.mancha--arriba-der { top: -14%; right: -8%; transform: rotate(-35deg) scale(0.85); }
+.mancha--abajo-izq  { bottom: -20%; left: -10%; transform: rotate(140deg) scale(0.95); }
+.mancha--abajo-der  { bottom: -22%; right: -9%; transform: rotate(250deg); }
+
+.gota {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.85;
+}
+.gota--g1 { width: 14px; height: 14px; top: 12%; left: 44%; }
+.gota--g2 { width: 9px;  height: 9px;  top: 20%; left: 41%; }
+.gota--g3 { width: 18px; height: 18px; top: 14%; left: 70%; }
+.gota--g4 { width: 10px; height: 10px; top: 30%; left: 66%; }
+.gota--g5 { width: 12px; height: 12px; bottom: 16%; left: 30%; }
+
+/* En celular el texto ocupa todo el ancho: las gotitas solo estorbarían */
+@media (max-width: 899px) {
+  .gota { display: none; }
+}

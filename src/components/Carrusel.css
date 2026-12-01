@@ -15,6 +15,7 @@
   display: flex;
   align-items: center;
   padding: 2.5rem 0 5.5rem;
+  position: relative; /* para ubicar las manchas de pintura */
 }
 
 /* Fondos con degradados suaves de la marca (uno distinto por diapositiva) */
@@ -26,12 +27,14 @@
   display: grid;
   gap: 1.75rem;
   align-items: center;
+  position: relative; /* queda encima de las manchas */
 }
 
 .carrusel__texto h1,
 .carrusel__texto h2 {
+  font-family: var(--fuente-carrusel);
   font-size: clamp(2.2rem, 7vw, 3.8rem);
-  font-weight: 700;
+  font-weight: 400; /* Paytone One solo tiene un grosor (ya es gruesa) */
   margin-bottom: 0.4em;
 }
 

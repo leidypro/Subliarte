@@ -3,6 +3,7 @@ import { DIAPOSITIVAS } from '../data/tienda.js'
 import { enlaceWhatsApp } from '../utils/whatsapp.js'
 import Icono from './Icono.jsx'
 import Imagen from './Imagen.jsx'
+import Manchas from './Manchas.jsx'
 import './Carrusel.css'
 
 const TIEMPO_ENTRE_DIAPOSITIVAS = 5000 // 5 segundos
@@ -74,6 +75,7 @@ export default function Carrusel() {
             aria-hidden={i !== actual}
             inert={i !== actual ? true : undefined}
           >
+            {d.manchas && <Manchas />}
             <div className="contenedor carrusel__contenido">
               <div className="carrusel__texto">
                 {/* Solo la primera diapositiva es el título principal (h1) de la página */}

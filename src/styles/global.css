@@ -30,6 +30,7 @@
 
   /* Tipografías */
   --fuente-titulos: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --fuente-carrusel: 'Paytone One', 'Fredoka', system-ui, sans-serif; /* títulos del carrusel */
   --fuente-texto: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Medidas */

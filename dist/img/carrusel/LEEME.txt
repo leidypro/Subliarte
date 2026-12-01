@@ -1,3 +1,0 @@
-Coloca aquí las fotos del CARRUSEL (parte de arriba de la página).
-- Formato: .jpg o .webp horizontales, ideal 1600 x 900 px, menos de 500 KB.
-- Luego, en src/data/tienda.js (lista DIAPOSITIVAS), escribe:  imagen: '/img/carrusel/pocillos.jpg'

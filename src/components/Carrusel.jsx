@@ -15,22 +15,57 @@ const reducirMovimiento =
 
 export default function Carrusel() {
   const total = DIAPOSITIVAS.length
-  const [actual, setActual] = useState(0)
+  // Carrusel "infinito": se pone una copia de la última diapositiva al principio
+  // y una copia de la primera al final. Así, al pasar de la última a la primera,
+  // la pista sigue corriendo hacia el mismo lado en vez de devolverse.
+  const conCopias = total > 1
+  const diapositivas = conCopias ? [DIAPOSITIVAS[total - 1], ...DIAPOSITIVAS, DIAPOSITIVAS[0]] : DIAPOSITIVAS
+
+  // "posicion" es el lugar en la pista (contando las copias).
+  // La primera diapositiva real está en la posición 1 (la 0 es una copia).
+  const [posicion, setPosicion] = useState(conCopias ? 1 : 0)
+  const [animar, setAnimar] = useState(true) // se apaga un instante al saltar de la copia a la real
   const [enPausa, setEnPausa] = useState(false) // pausa por mouse encima o foco
   const [detenido, setDetenido] = useState(reducirMovimiento) // pausa con el botón
   const inicioToque = useRef(null)
 
-  const irA = (indice) => setActual((indice + total) % total) // da la vuelta al llegar al final
-  const siguiente = () => irA(actual + 1)
-  const anterior = () => irA(actual - 1)
+  // Número de la diapositiva real que se está viendo (0, 1, 2…)
+  const actual = conCopias ? (posicion - 1 + total) % total : 0
+
+  const irA = (indice) => {
+    setAnimar(true)
+    setPosicion(indice + 1)
+  }
+  // Math.min / Math.max: no deja pasar más allá de las copias si hacen clic muy rápido
+  const siguiente = () => {
+    setAnimar(true)
+    setPosicion((p) => Math.min(p + 1, total + 1))
+  }
+  const anterior = () => {
+    setAnimar(true)
+    setPosicion((p) => Math.max(p - 1, 0))
+  }
+
+  // Cuando termina el movimiento y quedamos sobre una copia, saltamos sin
+  // animación a la diapositiva real igual. La persona no nota el salto.
+  const alTerminarMovimiento = (e) => {
+    if (e.target !== e.currentTarget) return // ignora transiciones de botones u otros hijos
+    if (posicion === total + 1) {
+      setAnimar(false)
+      setPosicion(1)
+    } else if (posicion === 0) {
+      setAnimar(false)
+      setPosicion(total)
+    }
+  }
 
   // Avance automático. Se reinicia cada vez que cambia la diapositiva,
   // así si la persona toca una flecha, cuenta 5 segundos desde ahí.
   useEffect(() => {
     if (enPausa || detenido || total < 2) return
-    const temporizador = setTimeout(() => setActual((a) => (a + 1) % total), TIEMPO_ENTRE_DIAPOSITIVAS)
+    const temporizador = setTimeout(siguiente, TIEMPO_ENTRE_DIAPOSITIVAS)
     return () => clearTimeout(temporizador)
-  }, [actual, enPausa, detenido, total])
+  }, [posicion, enPausa, detenido, total])
 
   // Deslizar con el dedo en el celular
   const alTocar = (e) => {
@@ -64,35 +99,45 @@ export default function Carrusel() {
       onTouchStart={alTocar}
       onTouchEnd={alSoltar}
     >
-      <div className="carrusel__pista" style={{ transform: `translateX(-${actual * 100}%)` }}>
-        {DIAPOSITIVAS.map((d, i) => (
-          <div
-            key={d.id}
-            className={`carrusel__diapositiva carrusel__diapositiva--${i % 3}`}
-            role="group"
-            aria-roledescription="diapositiva"
-            aria-label={`${i + 1} de ${total}`}
-            aria-hidden={i !== actual}
-            inert={i !== actual ? true : undefined}
-          >
-            {/* Manchas de pintura en todas las diapositivas (para quitarlas en una: manchas: false) */}
-            {d.manchas !== false && <Manchas />}
-            <div className="contenedor carrusel__contenido">
-              <div className="carrusel__texto">
-                {/* Solo la primera diapositiva es el título principal (h1) de la página */}
-                {i === 0 ? <h1>{d.titulo}</h1> : <h2>{d.titulo}</h2>}
-                <p>{d.texto}</p>
-                <a className="boton boton--whatsapp" href={enlaceWhatsApp(d.mensaje)} target="_blank" rel="noopener noreferrer">
-                  <Icono nombre="whatsapp" />
-                  Cotiza por WhatsApp
-                </a>
-              </div>
-              <div className="carrusel__visual">
-                <Imagen src={d.imagen} alt={d.alt} icono={d.icono} tono={i} perezosa={i !== 0} className="carrusel__imagen" />
+      <div
+        className="carrusel__pista"
+        style={{ transform: `translateX(-${posicion * 100}%)`, transition: animar ? undefined : 'none' }}
+        onTransitionEnd={alTerminarMovimiento}
+      >
+        {diapositivas.map((d, lugar) => {
+          // "i" es el número de la diapositiva real; las copias repiten el de su original
+          const i = conCopias ? (lugar - 1 + total) % total : lugar
+          const esCopia = conCopias && (lugar === 0 || lugar === total + 1)
+          const visible = lugar === posicion
+          return (
+            <div
+              key={esCopia ? `${d.id}-copia-${lugar}` : d.id}
+              className={`carrusel__diapositiva carrusel__diapositiva--${i % 3}`}
+              role="group"
+              aria-roledescription="diapositiva"
+              aria-label={`${i + 1} de ${total}`}
+              aria-hidden={!visible}
+              inert={!visible ? true : undefined}
+            >
+              {/* Manchas de pintura en todas las diapositivas (para quitarlas en una: manchas: false) */}
+              {d.manchas !== false && <Manchas />}
+              <div className="contenedor carrusel__contenido">
+                <div className="carrusel__texto">
+                  {/* Solo la primera diapositiva (la real, no su copia) es el título principal (h1) */}
+                  {i === 0 && !esCopia ? <h1>{d.titulo}</h1> : <h2>{d.titulo}</h2>}
+                  <p>{d.texto}</p>
+                  <a className="boton boton--whatsapp" href={enlaceWhatsApp(d.mensaje)} target="_blank" rel="noopener noreferrer">
+                    <Icono nombre="whatsapp" />
+                    Cotiza por WhatsApp
+                  </a>
+                </div>
+                <div className="carrusel__visual">
+                  <Imagen src={d.imagen} alt={d.alt} icono={d.icono} tono={i} perezosa={i !== 0 || esCopia} className="carrusel__imagen" />
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {total > 1 && (

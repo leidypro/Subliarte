@@ -138,7 +138,6 @@ export default function Carrusel() {
               <div className="contenedor carrusel__contenido">
                 <div className="carrusel__texto">
                   {/* Solo la primera diapositiva (la real, no su copia) es el título principal (h1) */}
-                  {d.etiqueta && <p className="carrusel__etiqueta">{d.etiqueta}</p>}
                   {i === 0 && !esCopia ? (
                     <h1>{tituloResaltado(d.titulo, d.resaltar)}</h1>
                   ) : (

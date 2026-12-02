@@ -154,6 +154,7 @@
   }
 }
 
+<<<<<<< HEAD
 /* Cajita negra con texto amarillo arriba del título (ej. "Empresas · Colegios · Eventos").
    ".carrusel__texto" delante hace que gane sobre la regla de los párrafos del carrusel */
 .carrusel__texto .carrusel__etiqueta {
@@ -169,6 +170,8 @@
   letter-spacing: 0.01em;
 }
 
+=======
+>>>>>>> eb10191e7c8e84713857fb041369106a1591e6a2
 /* Subrayado amarillo tipo "brochazo" detrás de la palabra clave del título */
 .carrusel__resaltado {
   position: relative;

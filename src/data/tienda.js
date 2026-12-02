@@ -62,7 +62,10 @@ const CRUDO = { nombre: 'Crudo', hex: '#EFE6D2' }
 /* ---------- 4. Carrusel (parte de arriba de la página) ----------
    Puedes tener las diapositivas que quieras. "mensaje" es el texto que
    se escribe solo en WhatsApp al tocar "Cotiza por WhatsApp".
+<<<<<<< HEAD
    - etiqueta: (opcional) texto corto en la cajita negra arriba del título.
+=======
+>>>>>>> eb10191e7c8e84713857fb041369106a1591e6a2
    - resaltar: (opcional) palabra o frase del título que lleva el subrayado
                amarillo. Debe estar escrita igual que en "titulo". */
 export const DIAPOSITIVAS = [

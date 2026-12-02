@@ -13,6 +13,20 @@ const DISTANCIA_MINIMA_DESLIZAR = 50 // píxeles que hay que mover el dedo
 const reducirMovimiento =
   typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
+// Pone el subrayado amarillo detrás de la parte del título indicada en "resaltar".
+// Si "resaltar" está vacío o no aparece en el título, lo deja igual.
+function tituloResaltado(titulo, resaltar) {
+  if (!resaltar || !titulo.includes(resaltar)) return titulo
+  const [antes, ...despues] = titulo.split(resaltar)
+  return (
+    <>
+      {antes}
+      <span className="carrusel__resaltado">{resaltar}</span>
+      {despues.join(resaltar)}
+    </>
+  )
+}
+
 export default function Carrusel() {
   const total = DIAPOSITIVAS.length
   // Carrusel "infinito": se pone una copia de la última diapositiva al principio
@@ -124,7 +138,12 @@ export default function Carrusel() {
               <div className="contenedor carrusel__contenido">
                 <div className="carrusel__texto">
                   {/* Solo la primera diapositiva (la real, no su copia) es el título principal (h1) */}
-                  {i === 0 && !esCopia ? <h1>{d.titulo}</h1> : <h2>{d.titulo}</h2>}
+                  {d.etiqueta && <p className="carrusel__etiqueta">{d.etiqueta}</p>}
+                  {i === 0 && !esCopia ? (
+                    <h1>{tituloResaltado(d.titulo, d.resaltar)}</h1>
+                  ) : (
+                    <h2>{tituloResaltado(d.titulo, d.resaltar)}</h2>
+                  )}
                   <p>{d.texto}</p>
                   <a className="boton boton--whatsapp" href={enlaceWhatsApp(d.mensaje)} target="_blank" rel="noopener noreferrer">
                     <Icono nombre="whatsapp" />

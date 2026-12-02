@@ -67,19 +67,61 @@
 }
 
 .producto__foto {
+  position: relative; /* para ubicar la etiqueta encima de la foto */
   aspect-ratio: 1 / 1;
   overflow: hidden;
 }
 
-.producto__foto img {
+/* La foto (o el marcador "Foto próximamente") */
+.producto__foto > img,
+.producto__foto > .imagen-marcador {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
 }
 
-.producto:hover .producto__foto img {
-  transform: scale(1.06);
+/* Brillo suave con los colores de la marca que aparece al pasar el mouse */
+.producto__foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(230, 0, 126, 0.18), transparent 50%, rgba(0, 174, 239, 0.18));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* Al pasar el mouse: la foto se acerca y gira un poquito, y aparece el brillo */
+.producto:hover .producto__foto > img,
+.producto:hover .producto__foto > .imagen-marcador {
+  transform: scale(1.08) rotate(-1.5deg);
+}
+.producto:hover .producto__foto::after {
+  opacity: 1;
+}
+
+/* Cinta "Más vendido", "Nuevo"… arriba a la izquierda de la foto.
+   Magenta oscuro con letra blanca para que cumpla el contraste. */
+.producto__etiqueta {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 1;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: var(--magenta-texto);
+  color: var(--blanco);
+  font-family: var(--fuente-titulos);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 14px rgba(184, 0, 106, 0.3);
+  transition: transform 0.3s ease;
+}
+
+.producto:hover .producto__etiqueta {
+  transform: rotate(-4deg) scale(1.05);
 }
 
 .producto__cuerpo {

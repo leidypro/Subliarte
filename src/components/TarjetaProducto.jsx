@@ -35,6 +35,7 @@ export default function TarjetaProducto({ producto, tono }) {
     <article className="producto">
       <div className="producto__foto">
         <Imagen src={producto.imagen} alt={producto.nombre} icono={icono} tono={tono} />
+        {producto.etiqueta && <span className="producto__etiqueta">{producto.etiqueta}</span>}
       </div>
 
       <div className="producto__cuerpo">

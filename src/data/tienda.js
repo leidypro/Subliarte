@@ -61,11 +61,16 @@ const CRUDO = { nombre: 'Crudo', hex: '#EFE6D2' }
 
 /* ---------- 4. Carrusel (parte de arriba de la página) ----------
    Puedes tener las diapositivas que quieras. "mensaje" es el texto que
-   se escribe solo en WhatsApp al tocar "Cotiza por WhatsApp". */
+   se escribe solo en WhatsApp al tocar "Cotiza por WhatsApp".
+   - etiqueta: (opcional) texto corto en la cajita negra arriba del título.
+   - resaltar: (opcional) palabra o frase del título que lleva el subrayado
+               amarillo. Debe estar escrita igual que en "titulo". */
 export const DIAPOSITIVAS = [
   {
     id: 'principal',
+    etiqueta: 'Sublimación · DTF',
     titulo: 'Tus ideas a todo color',
+    resaltar: 'a todo color',
     texto: 'Estampamos camisetas, buzos, pocillos, gorras y bolsos con sublimación y DTF en Paipa. Enviamos a toda Colombia.',
     imagen: '', // ejemplo: '/img/carrusel/principal.jpg'
     alt: 'Camisetas y pocillos estampados a todo color',
@@ -74,7 +79,9 @@ export const DIAPOSITIVAS = [
   },
   {
     id: 'regalos',
+    etiqueta: 'Cumpleaños · Aniversarios · Fechas especiales',
     titulo: 'Regalos que se recuerdan',
+    resaltar: 'se recuerdan',
     texto: 'Pocillos, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
     imagen: '',
     alt: 'Pocillos personalizados para regalar',
@@ -83,7 +90,9 @@ export const DIAPOSITIVAS = [
   },
   {
     id: 'grupos',
+    etiqueta: 'Empresas · Colegios · Eventos',
     titulo: 'Uniformes para tu equipo',
+    resaltar: 'equipo',
     texto: 'Camisetas y buzos para empresas, colegios, equipos y eventos. Pregunta por precios especiales por cantidad.',
     imagen: '',
     alt: 'Uniformes estampados para equipos y empresas',
@@ -92,7 +101,9 @@ export const DIAPOSITIVAS = [
   },
   {
     id: 'otra-idea',
+    etiqueta: 'Cojines · Termos · Mousepads · Y más',
     titulo: '¿Tienes otra idea? ¡Cuéntanos!',
+    resaltar: '¡Cuéntanos!',
     texto: 'También estampamos cojines, termos, mousepads, rompecabezas, llaveros y mucho más.',
     imagen: '',
     alt: 'Productos personalizados variados',
@@ -125,6 +136,7 @@ export const CATEGORIAS = [
    - tallas:      (opcional) una lista de tallas.
    - nombreTalla: (opcional) cómo se llama la opción. Por defecto "Talla".
    - colores:     (opcional) lista de colores.
+   - etiqueta:    (opcional) cinta sobre la foto, ej. 'Más vendido' o 'Nuevo'.
    ⚠️ LOS PRECIOS SON DE EJEMPLO: cámbialos por tus precios reales. */
 export const PRODUCTOS = [
   {
@@ -132,6 +144,7 @@ export const PRODUCTOS = [
     nombre: 'Camiseta adulto',
     categoria: 'camisetas',
     precio: 30000,
+    etiqueta: 'Más vendido', // ejemplo: cámbiala o bórrala según tus ventas reales
     descripcion: 'Camiseta cuello redondo con tu diseño en DTF o sublimación.',
     imagen: '', // ejemplo: '/img/productos/camiseta-adulto.jpg'
     tallas: TALLAS_ADULTO,
@@ -193,6 +206,7 @@ export const PRODUCTOS = [
     nombre: 'Pocillo mágico',
     categoria: 'pocillos',
     precio: 30000,
+    etiqueta: 'Nuevo', // ejemplo: cámbiala o bórrala
     descripcion: 'Es negro y, al servir una bebida caliente, aparece tu diseño.',
     imagen: '',
     colores: [NEGRO],

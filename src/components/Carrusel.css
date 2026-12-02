@@ -154,21 +154,6 @@
   }
 }
 
-/* Cajita negra con texto amarillo arriba del título (ej. "Empresas · Colegios · Eventos").
-   ".carrusel__texto" delante hace que gane sobre la regla de los párrafos del carrusel */
-.carrusel__texto .carrusel__etiqueta {
-  display: inline-block;
-  margin: 0 0 0.9rem;
-  padding: 0.35rem 0.95rem;
-  border-radius: 999px;
-  background: var(--negro);
-  color: var(--amarillo); /* amarillo sobre negro: buen contraste */
-  font-family: var(--fuente-titulos);
-  font-size: 0.95rem;
-  font-weight: 600;
-  letter-spacing: 0.01em;
-}
-
 /* Subrayado amarillo tipo "brochazo" detrás de la palabra clave del título */
 .carrusel__resaltado {
   position: relative;

@@ -63,13 +63,11 @@ const CRUDO = { nombre: 'Crudo', hex: '#EFE6D2' }
 /* ---------- 4. Carrusel (parte de arriba de la página) ----------
    Puedes tener las diapositivas que quieras. "mensaje" es el texto que
    se escribe solo en WhatsApp al tocar "Cotiza por WhatsApp".
-   - etiqueta: (opcional) texto corto en la cajita negra arriba del título.
    - resaltar: (opcional) palabra o frase del título que lleva el subrayado
                amarillo. Debe estar escrita igual que en "titulo". */
 export const DIAPOSITIVAS = [
   {
     id: 'principal',
-    etiqueta: 'Sublimación · DTF',
     titulo: 'Tus ideas a todo color',
     resaltar: 'a todo color',
     texto: 'Estampamos camisetas, buzos, pocillos, gorras y bolsos con sublimación y DTF en Paipa. Enviamos a toda Colombia.',
@@ -80,7 +78,6 @@ export const DIAPOSITIVAS = [
   },
   {
     id: 'regalos',
-    etiqueta: 'Cumpleaños · Aniversarios · Fechas especiales',
     titulo: 'Regalos que se recuerdan',
     resaltar: 'se recuerdan',
     texto: 'Pocillos, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
@@ -91,7 +88,6 @@ export const DIAPOSITIVAS = [
   },
   {
     id: 'grupos',
-    etiqueta: 'Empresas · Colegios · Eventos',
     titulo: 'Uniformes para tu equipo',
     resaltar: 'equipo',
     texto: 'Camisetas y buzos para empresas, colegios, equipos y eventos. Pregunta por precios especiales por cantidad.',
@@ -102,7 +98,6 @@ export const DIAPOSITIVAS = [
   },
   {
     id: 'otra-idea',
-    etiqueta: 'Cojines · Termos · Mousepads · Y más',
     titulo: '¿Tienes otra idea? ¡Cuéntanos!',
     resaltar: '¡Cuéntanos!',
     texto: 'También estampamos cojines, termos, mousepads, rompecabezas, llaveros y mucho más.',

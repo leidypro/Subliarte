@@ -27,11 +27,11 @@
 /* Computador: hay más espacio en los bordes, así que se ven las cuatro */
 @media (min-width: 900px) {
   .mancha {
-    width: 210px;
-    height: 210px;
+    width: 250px;
+    height: 250px;
   }
-  .mancha--arriba-der { top: -70px; right: -60px; }
-  .mancha--abajo-izq  { bottom: -80px; left: -70px; }
+  .mancha--arriba-der { top: -60px; right: -55px; }
+  .mancha--abajo-izq  { bottom: -75px; left: -60px; }
 
   /* Asomada por detrás de la foto, abajo a la derecha */
   .mancha--abajo-der {

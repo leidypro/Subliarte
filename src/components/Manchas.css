@@ -6,31 +6,49 @@
   pointer-events: none; /* no estorba los clics */
 }
 
+/* El texto, los botones y la foto siempre quedan encima de las manchas */
+.manchas ~ .carrusel__contenido {
+  position: relative;
+}
+
 .mancha {
   position: absolute;
-  width: clamp(150px, 22vw, 300px);
-  height: auto;
-  filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.08));
+  width: 120px;
+  height: 120px;
+  opacity: 0.9;
 }
 
-/* Medio fuera de la pantalla en las esquinas, como en un taller de pintura */
-.mancha--arriba-izq { top: -18%; left: -9%; transform: rotate(20deg); }
-.mancha--arriba-der { top: -14%; right: -8%; transform: rotate(-35deg) scale(0.85); }
-.mancha--abajo-izq  { bottom: -20%; left: -10%; transform: rotate(140deg) scale(0.95); }
-.mancha--abajo-der  { bottom: -22%; right: -9%; transform: rotate(250deg); }
+/* Celular: solo dos manchas pequeñas, asomadas desde las esquinas */
+.mancha--arriba-der { top: -45px; right: -40px; transform: rotate(15deg); }
+.mancha--abajo-izq  { bottom: -45px; left: -40px; transform: rotate(-20deg); }
+.mancha--abajo-der,
+.mancha--arriba-centro { display: none; }
 
-.gota {
-  position: absolute;
-  border-radius: 50%;
-  opacity: 0.85;
-}
-.gota--g1 { width: 14px; height: 14px; top: 12%; left: 44%; }
-.gota--g2 { width: 9px;  height: 9px;  top: 20%; left: 41%; }
-.gota--g3 { width: 18px; height: 18px; top: 14%; left: 70%; }
-.gota--g4 { width: 10px; height: 10px; top: 30%; left: 66%; }
-.gota--g5 { width: 12px; height: 12px; bottom: 16%; left: 30%; }
+/* Computador: hay más espacio en los bordes, así que se ven las cuatro */
+@media (min-width: 900px) {
+  .mancha {
+    width: 210px;
+    height: 210px;
+  }
+  .mancha--arriba-der { top: -70px; right: -60px; }
+  .mancha--abajo-izq  { bottom: -80px; left: -70px; }
 
-/* En celular el texto ocupa todo el ancho: las gotitas solo estorbarían */
-@media (max-width: 899px) {
-  .gota { display: none; }
+  /* Asomada por detrás de la foto, abajo a la derecha */
+  .mancha--abajo-der {
+    display: block;
+    width: 170px;
+    height: 170px;
+    bottom: -60px;
+    right: 14%;
+    transform: rotate(40deg);
+  }
+
+  /* Pintura que "chorrea" desde el borde de arriba, entre el texto y la foto */
+  .mancha--arriba-centro {
+    display: block;
+    width: 120px;
+    height: 120px;
+    top: -40px;
+    left: 44%;
+  }
 }

@@ -75,7 +75,8 @@ export default function Carrusel() {
             aria-hidden={i !== actual}
             inert={i !== actual ? true : undefined}
           >
-            {d.manchas && <Manchas />}
+            {/* Manchas de pintura en todas las diapositivas (para quitarlas en una: manchas: false) */}
+            {d.manchas !== false && <Manchas />}
             <div className="contenedor carrusel__contenido">
               <div className="carrusel__texto">
                 {/* Solo la primera diapositiva es el título principal (h1) de la página */}

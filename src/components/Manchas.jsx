@@ -3,7 +3,8 @@
    Adorno de fondo para el carrusel: salpicaduras de pintura con los
    colores del logo. Son SVG (se ven nítidas en cualquier pantalla) y
    puramente decorativas (aria-hidden): el lector de pantalla no las lee.
-   Se activan poniendo  manchas: true  en una diapositiva de tienda.js.
+   Salen en todas las diapositivas; para quitarlas de una, pon
+   manchas: false  en esa diapositiva de tienda.js.
    ===================================================================== */
 import './Manchas.css'
 

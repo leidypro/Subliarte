@@ -21,8 +21,7 @@ export const NEGOCIO = {
   nombre: 'SUBLIARTE',
   eslogan: 'Tus ideas a todo color',
   // Número de WhatsApp con indicativo de Colombia (57), sin +, espacios ni guiones.
-  // Ejemplo: '573001234567'
-  whatsapp: '57XXXXXXXXXX',
+  whatsapp: '573118995497',
   ciudad: 'Paipa, Boyacá',
   direccion: '[Dirección en Paipa]',
   horario: [

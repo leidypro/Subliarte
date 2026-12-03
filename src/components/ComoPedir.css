@@ -72,3 +72,12 @@
   color: var(--gris-texto);
   margin: 0;
 }
+
+/* Celular: más margen a los lados del texto para que el botón
+   flotante de WhatsApp no lo tape */
+@media (max-width: 767px) {
+  .paso {
+    padding-left: 2.25rem;
+    padding-right: 2.25rem;
+  }
+}

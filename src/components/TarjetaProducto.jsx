@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { CATEGORIAS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { formatearPrecio } from '../utils/formato.js'
-import Icono from './Icono.jsx'
 import Imagen from './Imagen.jsx'
 import VentanaProducto from './VentanaProducto.jsx'
 
@@ -42,9 +41,9 @@ export default function TarjetaProducto({ producto, tono }) {
           onClick={alTocar}
           aria-haspopup={tieneOpciones ? 'dialog' : undefined}
         >
-          <Icono nombre="carrito" tamano={20} />
-          {tieneOpciones ? 'Elegir opciones' : 'Agregar al pedido'}
-          {tieneOpciones && <span className="solo-lector"> de {producto.nombre}</span>}
+          {/* Texto corto para que quepa en una línea; el lector de pantalla oye el texto completo */}
+          {tieneOpciones ? 'Elegir opciones' : 'Agregar'}
+          <span className="solo-lector">{tieneOpciones ? ` de ${producto.nombre}` : ` ${producto.nombre} al pedido`}</span>
         </button>
       </div>
 

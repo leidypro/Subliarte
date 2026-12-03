@@ -27,8 +27,8 @@
 /* Computador: hay más espacio en los bordes, así que se ven las cuatro */
 @media (min-width: 900px) {
   .mancha {
-    width: 250px;
-    height: 250px;
+    width: 210px;
+    height: 210px;
   }
   .mancha--arriba-der { top: -60px; right: -55px; }
   .mancha--abajo-izq  { bottom: -75px; left: -60px; }
@@ -43,14 +43,14 @@
     transform: rotate(40deg);
   }
 
-  /* Salpicadura pequeña asomada desde el borde de arriba, entre el texto y la foto */
+  /* Mancha pequeña que "chorrea" desde el borde de arriba, entre el texto y la foto */
   .mancha--arriba-centro {
     display: block;
     width: 140px;
     height: 140px;
-    top: -62px;
+    top: -70px;
     left: 44%;
-    transform: rotate(25deg);
+    /* sin girar: así su chorrito queda cayendo hacia abajo */
   }
 }
 
@@ -77,8 +77,8 @@
   .manchita {
     display: block;
     position: absolute;
-    width: 170px;
-    height: 170px;
+    width: 140px;
+    height: 140px;
     opacity: 0.85;
   }
   .manchita--izq { left: -70px; }

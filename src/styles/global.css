@@ -184,6 +184,14 @@ button {
   margin-top: 0.75rem;
 }
 
+/* Celular: el subtítulo centrado deja libre la esquina derecha,
+   donde está el botón flotante de WhatsApp */
+@media (max-width: 767px) {
+  .seccion__subtitulo {
+    padding: 0 2.4rem;
+  }
+}
+
 /* ---------- Botones ---------- */
 .boton {
   display: inline-flex;

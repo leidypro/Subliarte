@@ -34,3 +34,19 @@
   background: var(--verde-whatsapp-hover);
   color: var(--blanco);
 }
+
+/* Celular: botón más pequeño y pegado a la esquina, sobre el margen
+   de la página, para que no tape el final de los textos */
+@media (max-width: 767px) {
+  .boton-flotante {
+    right: 0.6rem;
+    bottom: 0.75rem;
+    width: 52px;
+    height: 52px;
+  }
+
+  .boton-flotante svg {
+    width: 26px;
+    height: 26px;
+  }
+}

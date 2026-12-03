@@ -240,6 +240,11 @@
   margin-top: auto;
 }
 
+/* La foto se puede tocar para ver las opciones */
+.producto__foto {
+  cursor: pointer;
+}
+
 /* En celular la foto es un poco más baja para que la tarjeta no sea tan larga */
 @media (max-width: 520px) {
   .producto__foto {

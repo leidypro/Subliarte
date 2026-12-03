@@ -1,0 +1,91 @@
+/* Fondo oscuro que cubre la página */
+.ventana-producto {
+  position: fixed;
+  inset: 0;
+  z-index: 110; /* encima del header (50) y del carrito (100) */
+  display: grid;
+  place-items: end center; /* en celular sale desde abajo */
+  background: rgba(10, 10, 14, 0.6);
+  animation: ventana-aparecer 0.25s ease;
+}
+
+@keyframes ventana-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ventana-producto__caja {
+  position: relative;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--blanco);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--sombra-hover);
+  animation: ventana-subir 0.3s ease;
+}
+
+@keyframes ventana-subir {
+  from { transform: translateY(30px); }
+  to { transform: none; }
+}
+
+.ventana-producto__cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blanco);
+  color: var(--negro);
+  box-shadow: var(--sombra);
+}
+
+.ventana-producto__foto {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+
+.ventana-producto__foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ventana-producto__info {
+  padding: 1.25rem 1.25rem 1.5rem;
+}
+
+.ventana-producto__nombre {
+  font-size: 1.6rem;
+  margin-bottom: 0.4rem;
+  padding-right: 2.5rem; /* que no choque con el botón cerrar */
+}
+
+/* Computador: ventana centrada, foto a la izquierda y opciones a la derecha */
+@media (min-width: 760px) {
+  .ventana-producto {
+    place-items: center;
+    padding: 1.5rem;
+  }
+  .ventana-producto__caja {
+    width: min(880px, 100%);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .ventana-producto__foto {
+    aspect-ratio: auto;
+    min-height: 100%;
+  }
+  .ventana-producto__info {
+    padding: 2rem;
+    overflow-y: auto;
+  }
+}

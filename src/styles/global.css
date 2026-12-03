@@ -64,6 +64,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Fondo de la página: blanco con manchas suaves (public/img/fondo/).
+   Va en una capa fija detrás de todo, así queda quieto al bajar. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url('/img/fondo/fondo-manchas.svg') center / cover no-repeat;
+  opacity: 0.7; /* suave, para que no compita con el contenido */
+  pointer-events: none;
+}
+
 /* Cuando el carrito o la foto grande están abiertos, no se mueve la página de fondo */
 body.sin-scroll {
   overflow: hidden;
@@ -149,7 +161,8 @@ button {
 }
 
 .seccion--suave {
-  background: var(--fondo-suave);
+  /* Gris suave un poco transparente, para que se asome el fondo de manchas */
+  background: rgba(247, 248, 252, 0.8);
 }
 
 .seccion__encabezado {

@@ -3,6 +3,7 @@ import { CATEGORIAS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { formatearPrecio } from '../utils/formato.js'
 import Imagen from './Imagen.jsx'
+import Icono from './Icono.jsx'
 import VentanaProducto from './VentanaProducto.jsx'
 
 // Tarjeta de un producto en la vitrina: foto, nombre, precio y un botón.
@@ -37,13 +38,15 @@ export default function TarjetaProducto({ producto, tono }) {
 
         <button
           type="button"
-          className="boton boton--principal boton--bloque producto__boton"
+          className="boton boton--bloque producto__boton"
           onClick={alTocar}
           aria-haspopup={tieneOpciones ? 'dialog' : undefined}
         >
-          {/* Texto corto para que quepa en una línea; el lector de pantalla oye el texto completo */}
-          {tieneOpciones ? 'Elegir opciones' : 'Agregar'}
-          <span className="solo-lector">{tieneOpciones ? ` de ${producto.nombre}` : ` ${producto.nombre} al pedido`}</span>
+          {/* Todos dicen "Agregar". Si hay talla o color por elegir, se abre la ventana
+              de opciones; si no, se agrega directo. El lector de pantalla oye el texto completo. */}
+          <Icono nombre="mas" tamano={18} />
+          Agregar
+          <span className="solo-lector">{tieneOpciones ? ` ${producto.nombre} (elegir talla o color)` : ` ${producto.nombre} al pedido`}</span>
         </button>
       </div>
 

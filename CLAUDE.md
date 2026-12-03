@@ -122,7 +122,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - Estado en `src/context/CarritoContext.jsx`; se usa con `useCarrito()`.
 - Cada línea del carrito tiene una `clave` = `id|talla|color`. Agregar el mismo producto con la misma talla y color **suma cantidad**; con otra talla o color crea otra línea.
 - Se guarda en `localStorage` con la clave `subliarte-carrito` (con `try/catch` por si el navegador no deja guardar).
-- La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y botón. Si el producto tiene tallas o varios colores, el botón "Elegir opciones" abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`); si no, "Agregar al pedido" lo agrega directo.
+- La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y un botón discreto "Agregar" (igual en todos). Si el producto tiene tallas o varios colores, el botón abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
 - Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"`).
 - Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`) y el contador del carrito rebota.
 - `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar y **total estimado**.

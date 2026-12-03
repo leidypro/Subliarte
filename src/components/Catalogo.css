@@ -254,6 +254,20 @@
   white-space: nowrap; /* que no se parta en dos líneas */
 }
 
+/* Discreto: solo borde y letra magenta; se rellena al pasar el mouse.
+   ".producto" delante para que gane sobre el estilo general de .boton */
+.producto .producto__boton {
+  background: var(--blanco);
+  color: var(--magenta-texto);
+  border: 1.5px solid var(--magenta-texto);
+}
+
+.producto .producto__boton:hover,
+.producto .producto__boton:focus-visible {
+  background: var(--magenta-texto);
+  color: var(--blanco);
+}
+
 /* La foto se puede tocar para ver las opciones */
 .producto__foto {
   cursor: pointer;

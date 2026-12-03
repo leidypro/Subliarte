@@ -137,8 +137,12 @@ export default function Carrusel() {
               {d.manchas !== false && <Manchas />}
               <div className="contenedor carrusel__contenido">
                 <div className="carrusel__texto">
-                  {/* Solo la primera diapositiva (la real, no su copia) es el título principal (h1) */}
-                  {i === 0 && !esCopia ? (
+                  {/* Solo la primera diapositiva (la real) es el título principal (h1).
+                      Las copias del carrusel infinito usan un div con el mismo estilo,
+                      así Google no las lee como títulos y el primero que encuentra es el h1. */}
+                  {esCopia ? (
+                    <div className="carrusel__titulo">{tituloResaltado(d.titulo, d.resaltar)}</div>
+                  ) : i === 0 ? (
                     <h1>{tituloResaltado(d.titulo, d.resaltar)}</h1>
                   ) : (
                     <h2>{tituloResaltado(d.titulo, d.resaltar)}</h2>

@@ -257,15 +257,19 @@
 /* Discreto: solo borde y letra magenta; se rellena al pasar el mouse.
    ".producto" delante para que gane sobre el estilo general de .boton */
 .producto .producto__boton {
-  background: var(--blanco);
+  background: #FDEBF4; /* rosado muy suave */
   color: var(--magenta-texto);
-  border: 1.5px solid var(--magenta-texto);
+  border: 1.5px solid #F5BFDC;
+  font-weight: 900; /* un poquito más gruesa */
 }
 
+/* Al pasar el mouse: un rosado un poco más fuerte, sin oscurecer.
+   El texto sigue en magenta-texto para que se lea bien (buen contraste) */
 .producto .producto__boton:hover,
 .producto .producto__boton:focus-visible {
-  background: var(--magenta-texto);
-  color: var(--blanco);
+  background: #FAD3E8;
+  border-color: var(--magenta-texto);
+  color: var(--magenta-texto);
 }
 
 /* La foto se puede tocar para ver las opciones */

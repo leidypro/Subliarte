@@ -29,8 +29,8 @@
   --degradado-suave: linear-gradient(135deg, #ffe3f1 0%, #e3f6fe 55%, #fffbd9 100%);
 
   /* Tipografías */
-  --fuente-titulos: 'Fredoka', 'Nunito', system-ui, sans-serif;
-  --fuente-carrusel: 'Paytone One', 'Fredoka', system-ui, sans-serif; /* títulos del carrusel */
+  --fuente-titulos: 'Poppins', 'Nunito', system-ui, sans-serif;
+  --fuente-carrusel: var(--fuente-titulos); /* títulos del carrusel (la misma letra) */
   --fuente-texto: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Medidas */

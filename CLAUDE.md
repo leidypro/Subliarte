@@ -80,7 +80,7 @@ Vista previa al compartir el enlace (WhatsApp, Facebook): etiquetas `og:` en `in
 - Fondo blanco, con degradados suaves magenta → cian → amarillo (`--degradado-suave`, `--degradado-marca`).
 - ⚠️ Contraste: el cian y el amarillo puros **no** sirven para texto sobre blanco, y el magenta puro con letra blanca queda justo en el límite. Para texto usa las variables `-texto`. Sobre amarillo, el texto va en negro.
 
-**Tipografías:** títulos en **Fredoka** (600–700, redondeada como el logo); textos en **Nunito**.
+**Tipografías:** títulos (también los del carrusel) en **Poppins** (600–700); textos en **Nunito**. Variables `--fuente-titulos` y `--fuente-texto`.
 
 **Logo:**
 - Archivos: `public/img/logo/subliarte-logo.svg` (horizontal, header) y `public/img/logo/subliarte-logo-circular.svg` (circular, footer y favicon).

@@ -12,7 +12,7 @@ import './VentanaProducto.css'
 // useDialogo se encarga de: cerrar con Escape, foco atrapado y bloqueo del scroll.
 // Se dibuja directo en <body> (createPortal): si quedara dentro de la tarjeta,
 // la animación de la tarjeta la encerraría y no cubriría toda la pantalla.
-export default function VentanaProducto({ producto, icono, tono, alCerrar }) {
+export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgregado }) {
   const { agregar } = useCarrito()
   const ref = useDialogo(true, alCerrar)
 
@@ -36,6 +36,7 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar }) {
       return
     }
     agregar(producto, talla, color)
+    alAgregado?.() // la tarjeta muestra el ✓ en su botón
     alCerrar() // el aviso "Agregado" aparece abajo
   }
 

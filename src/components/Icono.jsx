@@ -62,6 +62,7 @@ const TRAZOS = {
   izquierda: <path d="m15 5-7 7 7 7" />,
   derecha: <path d="m9 5 7 7-7 7" />,
   mas: <path d="M12 5v14M5 12h14" />,
+  listo: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   menos: <path d="M5 12h14" />,
   basura: (
     <>

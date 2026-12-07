@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CATEGORIAS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { formatearPrecio } from '../utils/formato.js'
@@ -11,6 +11,17 @@ import VentanaProducto from './VentanaProducto.jsx'
 export default function TarjetaProducto({ producto, tono }) {
   const { agregar } = useCarrito()
   const [abierta, setAbierta] = useState(false)
+  // true por un momento después de agregar: el botón muestra ✓ "Agregado"
+  const [agregado, setAgregado] = useState(false)
+  const temporizador = useRef(null)
+
+  const marcarAgregado = () => {
+    setAgregado(true)
+    clearTimeout(temporizador.current)
+    temporizador.current = setTimeout(() => setAgregado(false), 1200)
+  }
+  // Si la tarjeta desaparece (ej. al cambiar el filtro), se cancela el temporizador
+  useEffect(() => () => clearTimeout(temporizador.current), [])
 
   const icono = CATEGORIAS.find((c) => c.id === producto.categoria)?.icono
   // ¿Hay algo que elegir? (tallas o más de un color)
@@ -19,7 +30,10 @@ export default function TarjetaProducto({ producto, tono }) {
   const alTocar = () => {
     if (tieneOpciones) setAbierta(true)
     // Sin nada que elegir: se agrega directo con su único color (si tiene)
-    else agregar(producto, '', producto.colores?.[0]?.nombre || '')
+    else {
+      agregar(producto, '', producto.colores?.[0]?.nombre || '')
+      marcarAgregado()
+    }
   }
 
   return (
@@ -43,20 +57,20 @@ export default function TarjetaProducto({ producto, tono }) {
 
         <button
           type="button"
-          className="boton boton--bloque producto__boton"
+          className={`boton boton--bloque producto__boton ${agregado ? 'producto__boton--listo' : ''}`}
           onClick={alTocar}
           aria-haspopup={tieneOpciones ? 'dialog' : undefined}
         >
           {/* Todos dicen "Agregar". Si hay talla o color por elegir, se abre la ventana
               de opciones; si no, se agrega directo. El lector de pantalla oye el texto completo. */}
-          <Icono nombre="mas" tamano={18} />
-          Agregar
+          <Icono nombre={agregado ? 'listo' : 'mas'} tamano={18} />
+          {agregado ? 'Agregado' : 'Agregar'}
           <span className="solo-lector">{tieneOpciones ? ` ${producto.nombre} (elegir talla o color)` : ` ${producto.nombre} al pedido`}</span>
         </button>
       </div>
 
       {abierta && (
-        <VentanaProducto producto={producto} icono={icono} tono={tono} alCerrar={() => setAbierta(false)} />
+        <VentanaProducto producto={producto} icono={icono} tono={tono} alCerrar={() => setAbierta(false)} alAgregado={marcarAgregado} />
       )}
     </article>
   )

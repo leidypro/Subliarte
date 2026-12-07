@@ -29,6 +29,10 @@ export const NEGOCIO = {
     '[Lunes a viernes: 8:00 a. m. – 6:00 p. m.]',
     '[Sábados: 9:00 a. m. – 1:00 p. m.]',
   ],
+  // El mismo horario, pero en el formato que entiende Google (días en inglés:
+  // Mo Tu We Th Fr Sa Su). Ejemplo: ['Mo-Fr 08:00-18:00', 'Sa 09:00-13:00']
+  // Déjalo vacío [] hasta confirmar el horario real.
+  horarioGoogle: [],
   // Deja la dirección en '' si aún no tienes esa red social: no se mostrará.
   redes: {
     instagram: '[https://instagram.com/tu-usuario]',

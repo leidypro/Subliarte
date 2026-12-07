@@ -287,6 +287,21 @@
   color: var(--magenta-texto);
 }
 
+/* Por un momento después de agregar: verde suave con ✓ "Agregado" */
+.producto .producto__boton--listo,
+.producto .producto__boton--listo:hover {
+  background: #E7F6EC;
+  border-color: #9FD8B2;
+  color: var(--verde-whatsapp);
+}
+.producto__boton--listo svg {
+  animation: aparecer-listo 0.35s ease;
+}
+@keyframes aparecer-listo {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
 /* La foto se puede tocar para ver las opciones */
 .producto__foto {
   cursor: pointer;

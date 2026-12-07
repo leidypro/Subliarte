@@ -61,6 +61,10 @@ Publicación: Netlify o Vercel. Comando de build `npm run build`, carpeta de sal
 
 Vista previa al compartir el enlace (WhatsApp, Facebook): etiquetas `og:` en `index.html` con la imagen `public/img/compartir.jpg` (1200×630). `vite.config.js` cambia `%URL_SITIO%` por la dirección de la página al publicar (Netlify y Vercel la dan solos; con dominio propio, define la variable `SITIO_URL`).
 
+Datos para Google (JSON-LD de negocio local): `vite.config.js` los arma solos desde `NEGOCIO` en `tienda.js` al compilar; los datos que siguen entre `[corchetes]` no se incluyen. El horario para Google va en `NEGOCIO.horarioGoogle`.
+
+Ícono al guardar la página en el celular: `public/apple-touch-icon.png`, `public/icono-192.png`, `public/icono-512.png` (hechos con el logo circular, sin modificarlo) y `public/manifest.webmanifest`.
+
 ---
 
 ## 3. Guía de marca
@@ -124,7 +128,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - Se guarda en `localStorage` con la clave `subliarte-carrito` (con `try/catch` por si el navegador no deja guardar).
 - La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y un botón discreto "Agregar" (igual en todos). Si el producto tiene tallas o varios colores, el botón abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
 - Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"`).
-- Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`) y el contador del carrito rebota.
+- Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`), el contador del carrito rebota y el botón de la tarjeta muestra ✓ "Agregado" por un momento.
 - `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar y **total estimado**.
 - "Enviar pedido por WhatsApp": `mensajePedido()` en `src/utils/whatsapp.js` arma el texto (nombre, talla, color, cantidad × precio = subtotal, y total) y `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
 - El carrito **no se vacía** al enviar (por si el cliente vuelve); tiene botón "Vaciar pedido".

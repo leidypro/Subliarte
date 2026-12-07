@@ -11,13 +11,13 @@
   overflow: visible;
 }
 
-/* Marco de colores detrás de la foto */
+/* Marco rosado suave detrás de la foto */
 .historia__foto::before {
   content: '';
   position: absolute;
   inset: 14px -14px -14px 14px;
   border-radius: 28px;
-  background: var(--degradado-marca);
+  background: #F9D3E7;
   z-index: -1;
 }
 

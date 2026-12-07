@@ -7,6 +7,16 @@
   justify-content: flex-start;
 }
 
+/* Celular: el borde derecho se desvanece para que se note que se puede deslizar.
+   El espacio a la derecha deja ver bien el último filtro al llegar al final. */
+@media (max-width: 767px) {
+  .catalogo__filtros {
+    padding-right: 2.5rem;
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+  }
+}
+
 @media (min-width: 768px) {
   .catalogo__filtros {
     justify-content: center;
@@ -110,7 +120,7 @@
 }
 
 /* Cinta "Más vendido", "Nuevo"… arriba a la izquierda de la foto.
-   Magenta oscuro con letra blanca para que cumpla el contraste. */
+   Negro suave con letra blanca; "Nuevo" en amarillo suave con letra negra. */
 .producto__etiqueta {
   position: absolute;
   top: 0.85rem;
@@ -118,14 +128,19 @@
   z-index: 1;
   padding: 0.35rem 0.8rem;
   border-radius: 999px;
-  background: var(--magenta-texto);
+  background: #26262C;
   color: var(--blanco);
   font-family: var(--fuente-titulos);
   font-size: 0.85rem;
   font-weight: 600;
   letter-spacing: 0.02em;
-  box-shadow: 0 6px 14px rgba(184, 0, 106, 0.3);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
   transition: transform 0.3s ease;
+}
+
+.producto__etiqueta--nuevo {
+  background: #FFF1A8; /* amarillo pastel, no fosforescente */
+  color: var(--negro);
 }
 
 .producto:hover .producto__etiqueta {

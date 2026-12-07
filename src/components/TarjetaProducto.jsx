@@ -27,7 +27,12 @@ export default function TarjetaProducto({ producto, tono }) {
       {/* Tocar la foto también abre las opciones (con teclado se usa el botón) */}
       <div className="producto__foto" onClick={tieneOpciones ? () => setAbierta(true) : undefined}>
         <Imagen src={producto.imagen} alt={producto.nombre} icono={icono} tono={tono} />
-        {producto.etiqueta && <span className="producto__etiqueta">{producto.etiqueta}</span>}
+        {producto.etiqueta && (
+          // "Nuevo" va en amarillo; cualquier otra cinta (ej. "Más vendido") va en negro
+          <span className={`producto__etiqueta ${producto.etiqueta === 'Nuevo' ? 'producto__etiqueta--nuevo' : ''}`}>
+            {producto.etiqueta}
+          </span>
+        )}
       </div>
 
       <div className="producto__cuerpo">

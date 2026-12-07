@@ -5,7 +5,6 @@
    puramente decorativas (aria-hidden): el lector de pantalla no las lee.
    Salen en todas las diapositivas; para quitarlas de una, pon
    manchas: false  en esa diapositiva de tienda.js.
-   También exporta ManchasPagina: manchitas sueltas a lo largo de la página.
    ===================================================================== */
 import './Manchas.css'
 
@@ -44,35 +43,6 @@ export default function Manchas() {
     <div className="manchas" aria-hidden="true">
       {MANCHAS.map((m) => (
         <svg key={m.posicion} className={`mancha mancha--${m.posicion}`} viewBox="0 0 200 200" focusable="false">
-          <path d={FORMAS[m.forma]} fill={m.color} fillRule="evenodd" />
-        </svg>
-      ))}
-    </div>
-  )
-}
-
-// Manchitas sueltas a lo largo de la página, asomadas por los bordes.
-// "arriba" es la altura dentro de la página (0% = inicio, 100% = final).
-const MANCHITAS = [
-  { forma: 'mancha1', color: 'var(--amarillo)', lado: 'izq', arriba: '16%', giro: 20 },
-  { forma: 'mancha3', color: 'var(--magenta)', lado: 'der', arriba: '30%', giro: -30 },
-  { forma: 'mancha5', color: 'var(--cian)', lado: 'izq', arriba: '47%', giro: 70 },
-  { forma: 'mancha7', color: 'var(--amarillo)', lado: 'der', arriba: '62%', giro: 140 },
-  { forma: 'mancha2', color: 'var(--cian)', lado: 'izq', arriba: '79%', giro: -10 },
-  { forma: 'mancha6', color: 'var(--magenta)', lado: 'der', arriba: '90%', giro: 45 },
-]
-
-export function ManchasPagina() {
-  return (
-    <div className="manchas-pagina" aria-hidden="true">
-      {MANCHITAS.map((m) => (
-        <svg
-          key={m.arriba}
-          className={`manchita manchita--${m.lado}`}
-          style={{ top: m.arriba, transform: `rotate(${m.giro}deg)` }}
-          viewBox="0 0 200 200"
-          focusable="false"
-        >
           <path d={FORMAS[m.forma]} fill={m.color} fillRule="evenodd" />
         </svg>
       ))}

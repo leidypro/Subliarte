@@ -55,34 +55,3 @@
     /* sin girar: así su chorrito queda cayendo hacia abajo */
   }
 }
-
-/* ---------- Manchitas a lo largo de la página ---------- */
-.principal {
-  position: relative; /* para ubicar las manchitas según la altura de la página */
-}
-
-.manchas-pagina {
-  position: absolute;
-  inset: 0;
-  overflow: hidden; /* que no aparezca barra de desplazamiento hacia los lados */
-  pointer-events: none;
-  z-index: 1;
-}
-
-/* En celular y pantallas medianas no hay espacio libre a los lados: no se muestran */
-.manchita {
-  display: none;
-}
-
-/* Solo en pantallas anchas, donde quedan en el margen sin tapar el contenido */
-@media (min-width: 1300px) {
-  .manchita {
-    display: block;
-    position: absolute;
-    width: 140px;
-    height: 140px;
-    opacity: 0.25; /* transparentes, se notan poquito */
-  }
-  .manchita--izq { left: -70px; }
-  .manchita--der { right: -70px; }
-}

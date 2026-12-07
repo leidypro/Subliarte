@@ -11,7 +11,6 @@ import Footer from './components/Footer.jsx'
 import CarritoPanel from './components/CarritoPanel.jsx'
 import BotonWhatsApp from './components/BotonWhatsApp.jsx'
 import Aviso from './components/Aviso.jsx'
-import { ManchasPagina } from './components/Manchas.jsx'
 
 // Página completa: las secciones van en el mismo orden en que se ven.
 export default function App() {
@@ -31,8 +30,6 @@ export default function App() {
         <ComoPedir />
         <Historia />
         <Trabajos />
-        {/* Adorno: manchitas de pintura en los bordes de la página */}
-        <ManchasPagina />
       </main>
       <Footer />
       <CarritoPanel />

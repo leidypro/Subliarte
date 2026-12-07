@@ -165,7 +165,7 @@ button {
   padding-bottom: 0.4rem;
 }
 
-/* Rayita de colores debajo de cada título de sección */
+/* Rayita magenta debajo de cada título de sección */
 .seccion__titulo::after {
   content: '';
   position: absolute;
@@ -175,7 +175,7 @@ button {
   height: 5px;
   border-radius: 5px;
   transform: translateX(-50%);
-  background: var(--degradado-marca);
+  background: var(--magenta);
 }
 
 .seccion__subtitulo {

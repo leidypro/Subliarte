@@ -15,9 +15,8 @@
   position: absolute;
   width: 120px;
   height: 120px;
-  /* Muy difuminadas: se ven como un brillo de color, no como un dibujo */
-  opacity: 0.45;
-  filter: blur(14px);
+  /* Transparentes: se notan poquito, para no quitarle protagonismo al contenido */
+  opacity: 0.3;
 }
 
 /* Celular: solo dos manchas pequeñas, asomadas desde las esquinas */
@@ -35,8 +34,8 @@
   .mancha--arriba-der { top: -60px; right: -55px; }
   .mancha--abajo-izq  { bottom: -75px; left: -60px; }
 
-  /* Abajo a la derecha queda sobre la ola de color: difuminada se veía
-     sucia, por eso no se muestra (se deja aquí por si la quieres volver a poner) */
+  /* Abajo a la derecha queda encima de la ola de color y, transparente,
+     se ve gris. Por eso no se muestra (cambia "none" por "block" para verla) */
   .mancha--abajo-der {
     display: none;
     width: 170px;
@@ -82,8 +81,7 @@
     position: absolute;
     width: 140px;
     height: 140px;
-    opacity: 0.4;
-    filter: blur(12px); /* muy difuminadas, igual que las del carrusel */
+    opacity: 0.25; /* transparentes, se notan poquito */
   }
   .manchita--izq { left: -70px; }
   .manchita--der { right: -70px; }

@@ -198,42 +198,112 @@
   text-decoration: underline;
 }
 
-/* Pregunta para confirmar antes de vaciar el pedido */
-.carrito__confirmar {
-  margin-top: 0.75rem;
-  padding: 0.9rem;
-  border-radius: 14px;
-  background: #FFF4F4;
-  border: 1px solid #F3C4C4;
-  text-align: center;
+/* Envoltura del contenido: no cambia el diseño, solo sirve para volverlo inerte */
+.carrito__contenido {
+  display: contents;
 }
 
-.carrito__confirmar p {
-  margin: 0 0 0.7rem;
-  font-weight: 700;
+/* ---------- Tarjeta para confirmar antes de vaciar ---------- */
+.confirmar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+/* Velo que oscurece y desenfoca el pedido de atrás */
+.confirmar__fondo {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.45);
+  backdrop-filter: blur(3px);
+  animation: confirmar-velo 0.2s ease;
+}
+
+.confirmar__tarjeta {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 20px;
+  background: var(--blanco);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: confirmar-entra 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* Ícono de basura dentro de un círculo rojo suave */
+.confirmar__icono {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: #FEE4E2;
+  color: #B42318;
+  box-shadow: 0 0 0 8px #FEF3F2;
+}
+
+.confirmar__titulo {
+  margin: 0 0 0.4rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.25rem;
+  font-weight: 600;
   color: var(--negro);
 }
 
-.carrito__confirmar-botones {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.5rem;
+.confirmar__texto {
+  margin: 0 0 1.4rem;
+  color: var(--gris-texto);
+  font-size: 0.95rem;
+  line-height: 1.5;
 }
 
-.carrito__confirmar .boton {
-  min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  font-size: 0.92rem;
+.confirmar__botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.confirmar__boton {
+  min-height: 46px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  font-family: var(--fuente-titulos);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.confirmar__boton--cancelar {
+  background: var(--blanco);
+  border: 1.5px solid var(--gris-borde);
+  color: var(--negro);
+}
+.confirmar__boton--cancelar:hover {
+  background: #F4F4F6;
+  border-color: #C9C9D1;
 }
 
 /* Rojo oscuro con letra blanca: avisa que borra todo (buen contraste) */
-.carrito__si-vaciar {
+.confirmar__boton--peligro {
   background: #B42318;
+  border: 1.5px solid #B42318;
   color: var(--blanco);
-  border: 2px solid #B42318;
+  box-shadow: 0 6px 14px rgba(180, 35, 24, 0.25);
 }
-.carrito__si-vaciar:hover {
+.confirmar__boton--peligro:hover {
   background: #912018;
   border-color: #912018;
-  color: var(--blanco);
+}
+
+@keyframes confirmar-velo {
+  from { opacity: 0; }
+}
+@keyframes confirmar-entra {
+  from { opacity: 0; transform: translateY(12px) scale(0.94); }
 }

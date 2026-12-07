@@ -19,8 +19,11 @@ export function useDialogo(abierto, alCerrar) {
     const contenedor = ref.current
     document.body.classList.add('sin-scroll')
 
+    // Elementos que se pueden enfocar (se ignoran los que están dentro de algo inerte)
     const enfocables = () =>
-      contenedor.querySelectorAll('a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])')
+      [...contenedor.querySelectorAll('a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])')].filter(
+        (el) => !el.closest('[inert]'),
+      )
 
     // Foco al primer elemento (normalmente el botón "Cerrar")
     enfocables()[0]?.focus()

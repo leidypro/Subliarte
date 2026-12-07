@@ -12,7 +12,7 @@ export default function CarritoPanel() {
   const ref = useDialogo(carrito.abierto, carrito.cerrar)
   const vacio = carrito.items.length === 0
 
-  // Confirmación antes de vaciar: se pregunta dentro del panel (sin ventanas del navegador)
+  // Confirmación antes de vaciar: una tarjeta encima del panel (sin ventanas del navegador)
   const [confirmando, setConfirmando] = useState(false)
   const refVaciar = useRef(null)
   const refNo = useRef(null)
@@ -37,7 +37,16 @@ export default function CarritoPanel() {
   const confirmarVaciar = () => {
     carrito.vaciar()
     setConfirmando(false)
-    refCerrar.current?.focus() // el botón de vaciar desaparece: el foco pasa a "Cerrar"
+    // El botón de vaciar desaparece: el foco pasa a "Cerrar" (cuando el panel deja de estar inerte)
+    setTimeout(() => refCerrar.current?.focus(), 0)
+  }
+
+  // Escape cierra solo la tarjeta de confirmación, no todo el panel
+  const teclaEnConfirmacion = (e) => {
+    if (e.key === 'Escape') {
+      e.stopPropagation()
+      cancelarVaciar()
+    }
   }
 
   return (
@@ -46,6 +55,8 @@ export default function CarritoPanel() {
       <div className="carrito__fondo" onClick={carrito.cerrar} aria-hidden="true" />
 
       <aside ref={ref} className="carrito__panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito">
+        {/* Mientras se confirma, el contenido de atrás queda inerte (no se puede tocar ni enfocar) */}
+        <div className="carrito__contenido" inert={confirmando ? true : undefined}>
         <div className="carrito__encabezado">
           <h2 id="titulo-carrito">Tu pedido</h2>
           <button type="button" className="carrito__cerrar" onClick={carrito.cerrar} ref={refCerrar}>
@@ -121,25 +132,43 @@ export default function CarritoPanel() {
                 <Icono nombre="whatsapp" />
                 Enviar pedido por WhatsApp
               </a>
-              {confirmando ? (
-                <div className="carrito__confirmar" role="group" aria-labelledby="pregunta-vaciar">
-                  <p id="pregunta-vaciar">¿Seguro que quieres vaciar todo el pedido?</p>
-                  <div className="carrito__confirmar-botones">
-                    <button type="button" className="boton boton--borde" onClick={cancelarVaciar} ref={refNo}>
-                      No, conservar
-                    </button>
-                    <button type="button" className="boton carrito__si-vaciar" onClick={confirmarVaciar}>
-                      Sí, vaciar
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>
-                  Vaciar pedido
-                </button>
-              )}
+              <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>
+                Vaciar pedido
+              </button>
             </div>
           </>
+        )}
+        </div>
+
+        {/* Tarjeta de confirmación para vaciar el pedido */}
+        {confirmando && (
+          <div className="confirmar" onKeyDown={teclaEnConfirmacion}>
+            <div className="confirmar__fondo" onClick={cancelarVaciar} aria-hidden="true" />
+            <div
+              className="confirmar__tarjeta"
+              role="alertdialog"
+              aria-modal="true"
+              aria-labelledby="confirmar-titulo"
+              aria-describedby="confirmar-texto"
+            >
+              <span className="confirmar__icono" aria-hidden="true">
+                <Icono nombre="basura" tamano={26} />
+              </span>
+              <h3 id="confirmar-titulo" className="confirmar__titulo">¿Vaciar tu pedido?</h3>
+              <p id="confirmar-texto" className="confirmar__texto">
+                Se quitarán {carrito.cantidadTotal === 1 ? '1 producto' : `${carrito.cantidadTotal} productos`} de tu
+                pedido. Esta acción no se puede deshacer.
+              </p>
+              <div className="confirmar__botones">
+                <button type="button" className="confirmar__boton confirmar__boton--cancelar" onClick={cancelarVaciar} ref={refNo}>
+                  Cancelar
+                </button>
+                <button type="button" className="confirmar__boton confirmar__boton--peligro" onClick={confirmarVaciar}>
+                  Sí, vaciar
+                </button>
+              </div>
+            </div>
+          </div>
         )}
       </aside>
     </div>

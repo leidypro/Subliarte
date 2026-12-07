@@ -46,10 +46,15 @@
   padding: 0.3rem 0.8rem;
   margin-bottom: 0.9rem;
   border-radius: 999px;
-  background: var(--negro);
-  color: var(--amarillo);
-  font-weight: 800;
-  font-size: 0.85rem;
+  /* Pastilla blanca con letra magenta: elegante y sin colores fuertes */
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid #F5BFDC;
+  color: var(--magenta-texto);
+  font-family: var(--fuente-titulos);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 
 .personaliza__texto h2 {

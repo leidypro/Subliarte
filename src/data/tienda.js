@@ -70,7 +70,7 @@ export const DIAPOSITIVAS = [
     titulo: 'Tus ideas a todo color',
     resaltar: 'a todo color',
     texto: 'Estampamos camisetas, buzos, pocillos, gorras y bolsos con sublimación y DTF en Paipa. Enviamos a toda Colombia.',
-    imagen: '', // ejemplo: '/img/carrusel/principal.jpg'
+    imagen: '/img/carrusel/principal.jpg', // pon aquí la foto con este nombre
     alt: 'Camisetas y pocillos estampados a todo color',
     icono: 'camiseta',
     mensaje: '¡Hola SUBLIARTE! Quiero cotizar un estampado.',
@@ -80,7 +80,7 @@ export const DIAPOSITIVAS = [
     titulo: 'Regalos que se recuerdan',
     resaltar: 'se recuerdan',
     texto: 'Pocillos, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
-    imagen: '',
+    imagen: '/img/carrusel/regalos.jpg', // pon aquí la foto con este nombre
     alt: 'Pocillos personalizados para regalar',
     icono: 'pocillo',
     mensaje: '¡Hola SUBLIARTE! Quiero cotizar un regalo personalizado.',
@@ -90,7 +90,7 @@ export const DIAPOSITIVAS = [
     titulo: 'Uniformes para tu equipo',
     resaltar: 'equipo',
     texto: 'Camisetas y buzos para empresas, colegios, equipos y eventos. Pregunta por precios especiales por cantidad.',
-    imagen: '',
+    imagen: '/img/carrusel/grupos.jpg', // pon aquí la foto con este nombre
     alt: 'Uniformes estampados para equipos y empresas',
     icono: 'buzo',
     mensaje: '¡Hola SUBLIARTE! Quiero cotizar uniformes o un pedido por cantidad.',
@@ -100,7 +100,7 @@ export const DIAPOSITIVAS = [
     titulo: '¿Tienes otra idea? ¡Cuéntanos!',
     resaltar: '¡Cuéntanos!',
     texto: 'También estampamos cojines, termos, mousepads, rompecabezas, llaveros y mucho más.',
-    imagen: '',
+    imagen: '/img/carrusel/otra-idea.jpg', // pon aquí la foto con este nombre
     alt: 'Productos personalizados variados',
     icono: 'magia',
     mensaje: '¡Hola SUBLIARTE! Tengo una idea y quiero cotizarla.',
@@ -141,7 +141,7 @@ export const PRODUCTOS = [
     precio: 30000,
     etiqueta: 'Más vendido', // ejemplo: cámbiala o bórrala según tus ventas reales
     descripcion: 'Camiseta cuello redondo con tu diseño en DTF o sublimación.',
-    imagen: '', // ejemplo: '/img/productos/camiseta-adulto.jpg'
+    imagen: '/img/productos/camiseta-adulto.jpg',
     tallas: TALLAS_ADULTO,
     colores: [BLANCO, NEGRO, GRIS, AZUL, ROJO],
   },
@@ -151,7 +151,7 @@ export const PRODUCTOS = [
     categoria: 'camisetas',
     precio: 25000,
     descripcion: 'Para cumpleaños, salidas del colegio o el personaje favorito.',
-    imagen: '',
+    imagen: '/img/productos/camiseta-nino.jpg',
     tallas: TALLAS_NINO,
     colores: [BLANCO, ROSADO, CELESTE, GRIS],
   },
@@ -161,7 +161,7 @@ export const PRODUCTOS = [
     categoria: 'camisetas',
     precio: 38000,
     descripcion: 'Sublimación total, ideal para equipos y eventos deportivos.',
-    imagen: '',
+    imagen: '/img/productos/camiseta-deportiva.jpg',
     tallas: [...TALLAS_NINO, ...TALLAS_ADULTO],
     colores: [BLANCO],
   },
@@ -171,7 +171,7 @@ export const PRODUCTOS = [
     categoria: 'buzos',
     precio: 75000,
     descripcion: 'Buzo abrigado con capota y bolsillo canguro, perfecto para el frío de Boyacá.',
-    imagen: '',
+    imagen: '/img/productos/buzo-capota.jpg',
     tallas: TALLAS_ADULTO,
     colores: [NEGRO, GRIS, AZUL, BLANCO],
   },
@@ -181,7 +181,7 @@ export const PRODUCTOS = [
     categoria: 'buzos',
     precio: 60000,
     descripcion: 'Buzo con capota para los más pequeños de la casa.',
-    imagen: '',
+    imagen: '/img/productos/buzo-nino.jpg',
     tallas: TALLAS_NINO,
     colores: [GRIS, ROSADO, CELESTE, NEGRO],
   },
@@ -191,7 +191,7 @@ export const PRODUCTOS = [
     categoria: 'pocillos',
     precio: 20000,
     descripcion: 'Pocillo de cerámica blanco con tu foto o frase.',
-    imagen: '',
+    imagen: '/img/productos/pocillo-clasico.jpg',
     tallas: TAMANOS_POCILLO,
     nombreTalla: 'Tamaño',
     colores: [BLANCO],
@@ -203,7 +203,7 @@ export const PRODUCTOS = [
     precio: 30000,
     etiqueta: 'Nuevo', // ejemplo: cámbiala o bórrala
     descripcion: 'Es negro y, al servir una bebida caliente, aparece tu diseño.',
-    imagen: '',
+    imagen: '/img/productos/pocillo-magico.jpg',
     colores: [NEGRO],
   },
   {
@@ -212,7 +212,7 @@ export const PRODUCTOS = [
     categoria: 'gorras',
     precio: 25000,
     descripcion: 'Gorra con malla y frente estampado. Talla única ajustable.',
-    imagen: '',
+    imagen: '/img/productos/gorra-trucker.jpg',
     colores: [
       { nombre: 'Blanco y negro', hex: '#111111' },
       { nombre: 'Blanco y azul', hex: '#1F2F6B' },
@@ -226,7 +226,7 @@ export const PRODUCTOS = [
     categoria: 'bolsos',
     precio: 22000,
     descripcion: 'Bolso de tela resistente para el mercado, la U o regalar.',
-    imagen: '',
+    imagen: '/img/productos/bolso-tote.jpg',
     colores: [CRUDO, BLANCO, NEGRO],
   },
 ]
@@ -256,17 +256,17 @@ export const HISTORIA = {
     'Trabajamos con sublimación y DTF para que cada diseño quede con colores vivos y duraderos. Revisamos cada pedido con cuidado, como si fuera para nuestra propia familia.',
     'Desde Paipa enviamos a toda Colombia. Escríbenos: con gusto te ayudamos a hacer realidad tu idea.',
   ],
-  imagen: '', // ejemplo: '/img/nosotros/familia.jpg'
+  imagen: '/img/nosotros/taller.jpg', // pon aquí la foto con este nombre
   alt: 'La familia SUBLIARTE trabajando en el taller',
 }
 
 /* ---------- 9. Trabajos realizados (galería) ----------
    Agrega un elemento por cada foto. Al tocarla se ve en grande. */
 export const TRABAJOS = [
-  { id: 't1', titulo: 'Camisetas para cumpleaños', imagen: '', alt: 'Camisetas estampadas para un cumpleaños' },
-  { id: 't2', titulo: 'Pocillos personalizados', imagen: '', alt: 'Pocillos con fotos y frases personalizadas' },
-  { id: 't3', titulo: 'Uniformes deportivos', imagen: '', alt: 'Uniformes deportivos sublimados' },
-  { id: 't4', titulo: 'Buzos de promoción', imagen: '', alt: 'Buzos estampados para una promoción de colegio' },
-  { id: 't5', titulo: 'Gorras para empresa', imagen: '', alt: 'Gorras con el logo de una empresa' },
-  { id: 't6', titulo: 'Bolsos para eventos', imagen: '', alt: 'Bolsos tote estampados para un evento' },
+  { id: 't1', titulo: 'Camisetas para cumpleaños', imagen: '/img/trabajos/camisetas-cumpleanos.jpg', alt: 'Camisetas estampadas para un cumpleaños' },
+  { id: 't2', titulo: 'Pocillos personalizados', imagen: '/img/trabajos/pocillos-personalizados.jpg', alt: 'Pocillos con fotos y frases personalizadas' },
+  { id: 't3', titulo: 'Uniformes deportivos', imagen: '/img/trabajos/uniformes-deportivos.jpg', alt: 'Uniformes deportivos sublimados' },
+  { id: 't4', titulo: 'Buzos de promoción', imagen: '/img/trabajos/buzos-promocion.jpg', alt: 'Buzos estampados para una promoción de colegio' },
+  { id: 't5', titulo: 'Gorras para empresa', imagen: '/img/trabajos/gorras-empresa.jpg', alt: 'Gorras con el logo de una empresa' },
+  { id: 't6', titulo: 'Bolsos para eventos', imagen: '/img/trabajos/bolsos-eventos.jpg', alt: 'Bolsos tote estampados para un evento' },
 ]

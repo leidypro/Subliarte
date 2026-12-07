@@ -129,7 +129,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y un botón discreto "Agregar" (igual en todos). Si el producto tiene tallas o varios colores, el botón abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
 - Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"`).
 - Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`), el contador del carrito rebota y el botón de la tarjeta muestra ✓ "Agregado" por un momento.
-- `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar y **total estimado**.
+- `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar (pide confirmación dentro del panel) y **total estimado**.
 - "Enviar pedido por WhatsApp": `mensajePedido()` en `src/utils/whatsapp.js` arma el texto (nombre, talla, color, cantidad × precio = subtotal, y total) y `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
 - El carrito **no se vacía** al enviar (por si el cliente vuelve); tiene botón "Vaciar pedido".
 

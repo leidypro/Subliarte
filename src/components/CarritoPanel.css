@@ -197,3 +197,43 @@
   font-weight: 700;
   text-decoration: underline;
 }
+
+/* Pregunta para confirmar antes de vaciar el pedido */
+.carrito__confirmar {
+  margin-top: 0.75rem;
+  padding: 0.9rem;
+  border-radius: 14px;
+  background: #FFF4F4;
+  border: 1px solid #F3C4C4;
+  text-align: center;
+}
+
+.carrito__confirmar p {
+  margin: 0 0 0.7rem;
+  font-weight: 700;
+  color: var(--negro);
+}
+
+.carrito__confirmar-botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.carrito__confirmar .boton {
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.92rem;
+}
+
+/* Rojo oscuro con letra blanca: avisa que borra todo (buen contraste) */
+.carrito__si-vaciar {
+  background: #B42318;
+  color: var(--blanco);
+  border: 2px solid #B42318;
+}
+.carrito__si-vaciar:hover {
+  background: #912018;
+  border-color: #912018;
+  color: var(--blanco);
+}

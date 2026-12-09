@@ -181,6 +181,7 @@
   margin: 0 0 0.85rem;
   padding: 0;
   border: 0;
+  min-width: 0; /* un fieldset no se encoge solo: sin esto, la tabla ancha empuja todo hacia la derecha */
 }
 
 .producto__campo > label,
@@ -298,15 +299,20 @@
   from { opacity: 0; transform: translateY(-6px); }
 }
 
+.guia-tallas__tabla {
+  overflow-x: auto;
+}
+
 .guia-tallas table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   text-align: center;
+  white-space: nowrap;
 }
 
 .guia-tallas caption {
-  margin-bottom: 0.5rem;
+  margin-bottom: 0.45rem;
   font-size: 0.82rem;
   font-weight: 700;
   color: var(--gris-texto);
@@ -315,20 +321,32 @@
 
 .guia-tallas th,
 .guia-tallas td {
-  padding: 0.4rem 0.3rem;
-  border-bottom: 1px solid var(--gris-borde);
+  min-width: 36px;
+  padding: 0.35rem 0.3rem;
 }
 
+/* Fila de las tallas con una línea debajo */
 .guia-tallas thead th {
-  font-size: 0.78rem;
+  border-bottom: 1px solid var(--gris-borde);
+  font-weight: 800;
+  color: var(--negro);
+}
+
+/* Primera columna (Talla, Ancho, Largo): a la izquierda y en gris */
+.guia-tallas th[scope='row'] {
+  padding-right: 0.6rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: 0.05em;
+  letter-spacing: 0.04em;
   color: var(--gris-texto);
 }
 
-/* La talla que el cliente ya eligió se resalta en la tabla */
-.guia-tallas__elegida {
+/* La talla que el cliente ya eligió se resalta en la tabla (toda la columna) */
+.guia-tallas .guia-tallas__elegida {
   background: #FDEBF4;
+  color: var(--magenta-texto);
   font-weight: 800;
 }
 

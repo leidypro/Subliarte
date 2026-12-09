@@ -136,25 +136,34 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
 
               {verGuia && (
                 <div id={idGuia} className="guia-tallas">
-                  <table>
-                    <caption>Medidas de la prenda en centímetros</caption>
-                    <thead>
-                      <tr>
-                        <th scope="col">Talla</th>
-                        <th scope="col">Ancho</th>
-                        <th scope="col">Largo</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {medidas.map((t) => (
-                        <tr key={t} className={talla === t ? 'guia-tallas__elegida' : undefined}>
-                          <th scope="row">{t}</th>
-                          <td>{MEDIDAS_TALLAS[t].ancho}</td>
-                          <td>{MEDIDAS_TALLAS[t].largo}</td>
+                  {/* Tabla horizontal (tallas en columnas): ocupa poco alto. Si no cabe, se desliza de lado */}
+                  <div className="guia-tallas__tabla">
+                    <table>
+                      <caption>Medidas de la prenda en centímetros</caption>
+                      <thead>
+                        <tr>
+                          <th scope="row">Talla</th>
+                          {medidas.map((t) => (
+                            <th key={t} scope="col" className={talla === t ? 'guia-tallas__elegida' : undefined}>
+                              {t}
+                            </th>
+                          ))}
                         </tr>
-                      ))}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody>
+                        {['ancho', 'largo'].map((medida) => (
+                          <tr key={medida}>
+                            <th scope="row">{medida === 'ancho' ? 'Ancho' : 'Largo'}</th>
+                            {medidas.map((t) => (
+                              <td key={t} className={talla === t ? 'guia-tallas__elegida' : undefined}>
+                                {MEDIDAS_TALLAS[t][medida]}
+                              </td>
+                            ))}
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                   <p className="guia-tallas__consejo">
                     <strong>¿Cómo medir?</strong> Acuesta una camiseta que te quede bien. Ancho: de axila a axila. Largo:
                     del hombro al borde de abajo.
@@ -193,10 +202,12 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
             </p>
           )}
 
-          <button type="button" className="boton boton--whatsapp boton--bloque" onClick={alAgregar}>
-            <Icono nombre="carrito" tamano={20} />
-            Agregar al pedido
-          </button>
+          <div className="ventana-producto__pie">
+            <button type="button" className="boton boton--whatsapp boton--bloque" onClick={alAgregar}>
+              <Icono nombre="carrito" tamano={20} />
+              Agregar al pedido
+            </button>
+          </div>
         </div>
       </div>
     </div>,

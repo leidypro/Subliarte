@@ -58,7 +58,18 @@
 }
 
 .ventana-producto__info {
-  padding: 1.25rem 1.25rem 1.5rem;
+  padding: 1.25rem 1.25rem 0;
+}
+
+/* Botón "Agregar al pedido" pegado abajo: siempre se ve aunque haya que bajar */
+.ventana-producto__pie {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -1.25rem;
+  padding: 0.85rem 1.25rem 1.1rem;
+  background: var(--blanco);
+  box-shadow: 0 -10px 18px -12px rgba(17, 17, 17, 0.18);
 }
 
 .ventana-producto__nombre {
@@ -73,20 +84,28 @@
     place-items: center;
     padding: 1.5rem;
   }
+  /* La ventana nunca es más alta que la pantalla. La foto se queda quieta
+     y solo la columna de la derecha se desplaza (como en las tiendas grandes). */
   .ventana-producto__caja {
-    width: min(880px, 100%);
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    width: min(900px, 100%);
+    max-height: calc(100vh - 3rem);
+    display: flex;
     border-radius: 24px;
     overflow: hidden;
   }
   .ventana-producto__foto {
+    flex: 0 0 46%;
     aspect-ratio: auto;
-    min-height: 100%;
   }
   .ventana-producto__info {
-    padding: 2rem;
+    flex: 1;
+    min-width: 0;
+    padding: 2rem 2rem 0;
     overflow-y: auto;
+  }
+  .ventana-producto__pie {
+    margin: 0 -2rem;
+    padding: 1rem 2rem 1.5rem;
   }
 }
 

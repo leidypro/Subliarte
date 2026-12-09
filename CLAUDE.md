@@ -43,6 +43,7 @@ subliarte/
     ├── utils/whatsapp.js              (enlace wa.me y texto ordenado del pedido)
     ├── utils/imagenesDiseno.js        (PNG de las maquetas, compartir y descargar)
     ├── utils/almacenImagenes.js       (guarda los PNG en el navegador con IndexedDB)
+    ├── utils/subirImagen.js           (sube el PNG a Cloudinary para mandarlo como enlace)
     ├── styles/global.css              (variables de marca, botones, títulos, utilidades)
     └── components/                    (un componente por sección, cada uno con su .css)
         Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, Personalizador (+ formasProductos.js, Maqueta, Pocillo3D), PruebaDiseno, Personaliza,
@@ -143,6 +144,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
   - La imagen **no se sube a ningún servidor** (`URL.createObjectURL`, se libera con `revokeObjectURL`).
   - PNG del diseño (`utils/imagenesDiseno.js`): al agregar se crea un PNG con la maqueta (frente, espalda…) y se guarda en el carrito (`imagenes`, por `idPersonalizacion`) y en el navegador con IndexedDB (`utils/almacenImagenes.js`), así no se pierde al recargar; se borra cuando el diseño sale del pedido. El PNG se rehace solo medio segundo después de cada cambio, para tenerlo listo al tocar "Cotizar".
   - Envío de las imágenes: en **celular o tableta** se usa el menú "Compartir" (`navigator.share` con los PNG + el mensaje, que también se copia): el cliente elige WhatsApp y el chat de SUBLIARTE, y todo llega junto. En el **computador** (o si compartir falla) se abre `EnviarDiseno.jsx`, una guía de 3 pasos: **Copiar** la imagen (portapapeles; o Descargar), **Abrir WhatsApp** (mensaje ya escrito) y **pegar con Ctrl + V**. Un enlace de WhatsApp no puede llevar archivos.
+  - Imágenes en línea (opcional, `utils/subirImagen.js`): si `PERSONALIZADOR.nube` tiene `cloudName` y `uploadPreset` (preset *Unsigned* de Cloudinary; pasos en el README), en el **computador** la imagen se sube y el mensaje lleva `• Ver diseño: <enlace>` en vez del nombre del archivo, sin guía. Al "Agregar al pedido" se sube en segundo plano (el enlace se guarda con la imagen, `url`), así el carrito ya lo tiene. Para que el navegador no bloquee la pestaña, se abre en blanco dentro del clic y se lleva a WhatsApp cuando termina la subida. Si la subida falla, se usa la guía de copiar y pegar. En el celular se sigue usando "Compartir". Vacíos = no se sube nada.
   - El mensaje **no usa emojis "grandes"** (👋 📎 💰): WhatsApp para computador los muestra como "�" cuando llegan por enlace. Usar solo símbolos como ━ • ◦ ✔.
   - "Agregar al pedido" agrega una línea por talla con `agregar(producto, talla, color, { cantidad, personalizacion, idPersonalizacion })`. `personalizacion` es una lista de textos (zonas, técnica, fecha, notas) que sale en el carrito ("ver diseño") y en el mensaje de WhatsApp. "Cotizar por WhatsApp" envía solo ese diseño.
   - Validación: al menos una zona con diseño y, para agregar, al menos una unidad.
@@ -169,6 +171,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 ## 7. Pendientes e ideas futuras
 
 Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
+- Cuenta de Cloudinary (`PERSONALIZADOR.nube`) para que el diseño llegue como enlace.
 - Número real de WhatsApp, dirección, horario, enlaces de redes y mapa exacto del local.
 - Fotos reales: productos, trabajos, carrusel y foto de la historia.
 - **Precios reales** (los actuales son de ejemplo).
@@ -179,5 +182,5 @@ Ideas futuras (no implementar sin que se pidan):
 - Backend y base de datos para pedidos.
 - Pasarela de pagos (por ejemplo Wompi, Mercado Pago o PSE).
 - Panel de administración para que el negocio gestione productos y fotos sin editar código.
-- Guardar en un servidor el diseño que sube el cliente (hoy el personalizador solo lo muestra en su navegador y el cliente adjunta el PNG en el chat).
+- Guardar en un servidor propio el diseño que sube el cliente (hoy, sin Cloudinary configurado, el cliente adjunta el PNG en el chat).
 - Dominio propio (ej. subliarte.com.co).

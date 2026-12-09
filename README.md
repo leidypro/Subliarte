@@ -36,6 +36,30 @@ Consejos: nombres en minúscula, sin espacios ni tildes; fotos livianas (menos d
 
 Para **agregar un producto nuevo**: en `PRODUCTOS` copia uno parecido, pégalo debajo y cámbiale `id`, `nombre`, `categoria`, `precio`, `tallas`, `colores` e `imagen`. Más detalle en CLAUDE.md, sección 4.
 
+## Imágenes en línea (para que el diseño llegue como enlace a WhatsApp)
+
+WhatsApp no deja que una página web adjunte archivos. Por eso, si conectas una cuenta **gratis** de Cloudinary, la imagen del diseño se sube sola y en el mensaje llega una línea `• Ver diseño: https://res.cloudinary.com/…png`. Tú la tocas y ves el diseño, también desde el computador. Si no la conectas, todo sigue funcionando: en el celular la imagen se comparte con el mensaje y en el computador sale la guía de copiar y pegar.
+
+1. Entra a **cloudinary.com** → *Sign up for free*. Puedes registrarte con tu correo o con Google.
+2. Al entrar, en el **Dashboard** (inicio) busca **Cloud name** (también sale en *Settings → Product environment*). Cópialo; es una palabra como `dxyz12abc`.
+3. Ve a **Settings** (el engranaje ⚙) → **Upload** → **Upload presets** → **Add upload preset**:
+   - **Upload preset name**: `disenos_subliarte`
+   - **Signing mode**: **Unsigned** ← importante; sin esto no funciona.
+   - **Folder** (o *Asset folder*): `disenos` (así quedan todos juntos).
+   - Si aparece **Allowed formats**, escribe `png`.
+   - **Save** (guardar).
+4. En `src/data/tienda.js`, en `PERSONALIZADOR`, llena:
+   ```js
+   nube: {
+     cloudName: 'dxyz12abc',          // tu Cloud name
+     uploadPreset: 'disenos_subliarte', // el nombre del preset
+   },
+   ```
+5. `npm run build` y vuelve a publicar.
+
+Para ver los diseños de tus clientes: en Cloudinary, menú **Media Library** → carpeta `disenos`. El plan gratis alcanza para miles de imágenes; puedes borrar las viejas cuando quieras.
+Estos dos datos **no son contraseñas** (van dentro de la página). Nunca pegues aquí el *API Secret* de Cloudinary.
+
 ## Publicarla gratis
 
 **Opción A — Netlify Drop (la más fácil, sin cuenta de GitHub)**

@@ -297,9 +297,16 @@ export const OTROS_PRODUCTOS = [
    - tamanos: tamaños del estampado. "escala" es qué parte del área ocupa (0 a 1).
    - tecnicas: "soloClaras: true" avisa si se elige en una prenda oscura.
    - ubicaciones: dónde va el diseño del frente. "bolsillo: true" obliga tamaño bolsillo.
-   - letras y coloresTexto: opciones cuando el cliente escribe un texto. */
+   - letras y coloresTexto: opciones cuando el cliente escribe un texto.
+   - nube: datos de tu cuenta de Cloudinary para subir la imagen del diseño y
+     mandarla como enlace en el mensaje de WhatsApp (ver README, "Imágenes en línea").
+     Si los dejas en '', la imagen no se sube: el cliente la adjunta en el chat. */
 export const PERSONALIZADOR = {
   pesoMaximoMB: 10,
+  nube: {
+    cloudName: '', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
+    uploadPreset: '', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'
+  },
   tamanos: [
     { id: 'bolsillo', nombre: 'Bolsillo', detalle: 'Hasta 10 × 10 cm', escala: 0.38 },
     { id: 'carta', nombre: 'Carta', detalle: 'Hasta 21 × 28 cm', escala: 0.72 },

@@ -5,6 +5,7 @@ import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, idDiseno, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
 import { aArchivo, compartir, sePuedeCompartir } from '../utils/imagenesDiseno.js'
+import { abrirPestanaEspera, subidaActiva, subirImagen } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import Icono from './Icono.jsx'
 import './CarritoPanel.css'
@@ -26,10 +27,11 @@ export default function CarritoPanel() {
     const imagen = carrito.imagenes[idDiseno(item)]
     if (imagen) imagenesParaEnviar[idDiseno(item)] = imagen
   })
-  const nombresImagenes = Object.fromEntries(Object.entries(imagenesParaEnviar).map(([id, img]) => [id, img.nombre]))
   const cantidadImagenes = Object.keys(imagenesParaEnviar).length
+  // ¿Todas las imágenes ya están subidas a internet? Entonces el mensaje lleva sus enlaces
+  const conEnlaces = cantidadImagenes > 0 && Object.values(imagenesParaEnviar).every((img) => img.url)
 
-  const mensaje = mensajePedido(seleccionados, { imagenes: nombresImagenes })
+  const mensaje = mensajePedido(seleccionados, { imagenes: imagenesParaEnviar })
   const enlace = enlaceWhatsApp(mensaje)
   const archivos = Object.values(imagenesParaEnviar).map(aArchivo)
   // En el celular las imágenes se envían junto con el mensaje (menú "Compartir")
@@ -42,8 +44,28 @@ export default function CarritoPanel() {
       return
     }
     if (cantidadImagenes === 0) return // solo texto: el enlace abre WhatsApp
+    if (!conCompartir && conEnlaces) return // computador con las imágenes ya subidas: el mensaje lleva los enlaces
     e.preventDefault()
-    if (conCompartir) {
+    if (!conCompartir && subidaActiva) {
+      // Computador: sube las imágenes que falten y abre WhatsApp con sus enlaces
+      const pestana = abrirPestanaEspera()
+      const ids = Object.keys(imagenesParaEnviar)
+      Promise.all(ids.map((id) => subirImagen(imagenesParaEnviar[id].blob, imagenesParaEnviar[id].nombre)))
+        .then((urls) => {
+          const conUrl = {}
+          ids.forEach((id, i) => {
+            conUrl[id] = { ...imagenesParaEnviar[id], url: urls[i] }
+            carrito.guardarImagen(id, conUrl[id])
+          })
+          if (!pestana) throw new Error('Pestaña bloqueada')
+          pestana.location.href = enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: conUrl }))
+        })
+        .catch(() => {
+          // Si no se pudo subir, la guía para copiar y pegar la imagen
+          pestana?.close()
+          setGuiaEnvio(true)
+        })
+    } else if (conCompartir) {
       // Celular: imágenes + mensaje de una vez. Si falla, se muestra la guía.
       compartir(archivos, mensaje).then((resultado) => resultado === 'error' && setGuiaEnvio(true))
     } else {
@@ -233,7 +255,9 @@ export default function CarritoPanel() {
                 <p className="carrito__nota carrito__nota--imagenes">
                   {conCompartir
                     ? `${cantidadImagenes === 1 ? 'La imagen' : `Las ${cantidadImagenes} imágenes`} de tu diseño se envían con el mensaje: elige WhatsApp y el chat de ${NEGOCIO.nombre}.`
-                    : `Incluye ${cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño: te mostramos cómo enviarla${cantidadImagenes === 1 ? '' : 's'}.`}
+                    : subidaActiva
+                      ? `${cantidadImagenes === 1 ? 'La imagen' : 'Las imágenes'} de tu diseño se guarda${cantidadImagenes === 1 ? '' : 'n'} en línea y su enlace va en el mensaje.`
+                      : `Incluye ${cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño: te mostramos cómo enviarla${cantidadImagenes === 1 ? '' : 's'}.`}
                 </p>
               )}
               <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>

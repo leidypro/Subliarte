@@ -6,6 +6,7 @@ import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
 import { aArchivo, compartir, crearPNG, esCelular, sePuedeCompartir, svgALienzo } from '../utils/imagenesDiseno.js'
+import { abrirPestanaEspera, subidaActiva, subirImagen } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
 import Maqueta, { colorLetra as colorLetraDe, esOscuro, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
@@ -277,6 +278,12 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       // Mismo id para todas las tallas de este diseño (así no se mezcla con otros)
       idPersonalizacion = imagen.id
       guardarImagen(idPersonalizacion, { blob: imagen.blob, nombre: imagen.nombre })
+      // La imagen se sube a internet sin esperar: así, al cotizar desde el carrito, el enlace ya está listo
+      if (subidaActiva) {
+        subirImagen(imagen.blob, imagen.nombre)
+          .then((url) => guardarImagen(imagen.id, { blob: imagen.blob, nombre: imagen.nombre, url }))
+          .catch(() => {})
+      }
     } catch {
       // Si el PNG no se pudo crear, el pedido igual se agrega (el cliente envía su diseño por el chat)
     }
@@ -295,21 +302,33 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     if (png) {
       const archivos = [aArchivo(png)]
       if (sePuedeCompartir(archivos)) {
-        const mensaje = mensajePedido(lineasPedido(png.id), { imagenes: { [png.id]: png.nombre } })
+        const mensaje = mensajePedido(lineasPedido(png.id), { imagenes: { [png.id]: png } })
         const resultado = await compartir(archivos, mensaje)
         if (resultado !== 'error') return
       }
     }
 
-    // Computador (o si compartir falla): guía para copiar la imagen, abrir el chat y pegarla
+    // Computador: si la subida está configurada, la imagen se sube y su enlace va en el mensaje.
+    // La pestaña se abre ya (dentro del clic) para que el navegador no la bloquee.
+    const pestana = subidaActiva ? abrirPestanaEspera() : null
     setProcesando(true)
     try {
       const imagen = await imagenActual()
-      const enlace = enlaceWhatsApp(mensajePedido(lineasPedido(imagen.id), { imagenes: { [imagen.id]: imagen.nombre } }))
-      setEnvio({ imagenes: [imagen], enlace })
+      const lineas = lineasPedido(imagen.id)
+      try {
+        if (!pestana) throw new Error('Sin subida')
+        const url = await subirImagen(imagen.blob, imagen.nombre)
+        pestana.location.href = enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: { ...imagen, url } } }))
+      } catch {
+        // Sin subida (o falló): guía para copiar la imagen, abrir el chat y pegarla
+        pestana?.close()
+        setEnvio({ imagenes: [imagen], enlace: enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: imagen } })) })
+      }
     } catch {
       // Sin imagen: se abre el chat solo con el mensaje
-      window.open(enlaceWhatsApp(mensajePedido(lineasPedido(Date.now().toString(36)))), '_blank', 'noopener')
+      const enlace = enlaceWhatsApp(mensajePedido(lineasPedido(Date.now().toString(36))))
+      if (pestana) pestana.location.href = enlace
+      else window.open(enlace, '_blank', 'noopener')
     }
     setProcesando(false)
   }
@@ -790,7 +809,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
           <p className="perso__nota">
             {esTactil
               ? 'Al cotizar, tu diseño se envía como imagen junto con el mensaje.'
-              : 'Al cotizar te mostramos cómo enviar la imagen de tu diseño por WhatsApp.'}{' '}
+              : subidaActiva
+                ? 'Al cotizar, la imagen de tu diseño se guarda en línea y su enlace va en el mensaje de WhatsApp.'
+                : 'Al cotizar te mostramos cómo enviar la imagen de tu diseño por WhatsApp.'}{' '}
             Las zonas extra pueden cambiar el precio.
           </p>
         </div>

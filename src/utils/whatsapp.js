@@ -45,7 +45,9 @@ const SEPARADOR = '━━━━━━━━━━━━━━'
 
 /* Arma el mensaje ordenado del pedido o la cotización.
    - items: líneas del carrito (las tallas de un mismo diseño se juntan en un bloque)
-   - imagenes: { idPersonalizacion: 'nombre-del-archivo.png' } de los PNG que el cliente adjunta */
+   - imagenes: { idPersonalizacion: { nombre, url } } de los PNG del diseño.
+     Si la imagen se subió a internet (url), va su enlace; si no, el nombre del
+     archivo que el cliente adjunta en el chat. */
 export function mensajePedido(items, { imagenes = {} } = {}) {
   // Junta las líneas de un mismo diseño personalizado (una por talla)
   const grupos = []
@@ -82,13 +84,16 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
       p?.fecha && `• Lo necesito para el: ${p.fecha}`,
       p?.notas && `• Notas: ${p.notas}`,
       unidades > 0 && `• Valor: ${unidades} × ${formatearPrecio(primero.precio)} = *${formatearPrecio(subtotal)}*`,
-      imagenes[grupo.llave] && `• Imagen del diseño: ${imagenes[grupo.llave]}`,
+      imagenes[grupo.llave]?.url
+        ? `• Ver diseño: ${imagenes[grupo.llave].url}`
+        : imagenes[grupo.llave] && `• Imagen del diseño: ${imagenes[grupo.llave].nombre}`,
     ]
       .filter(Boolean)
       .join('\n')
   })
 
   const cantidadImagenes = grupos.filter((g) => imagenes[g.llave]).length
+  const todasConEnlace = cantidadImagenes > 0 && grupos.every((g) => !imagenes[g.llave] || imagenes[g.llave].url)
   const hayPersonalizados = grupos.some((g) => g.items[0].personalizacion)
 
   return [
@@ -102,7 +107,9 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
     total > 0 && `*Total estimado: ${formatearPrecio(total)}* (${unidadesTotales} ${unidadesTotales === 1 ? 'unidad' : 'unidades'})`,
     total > 0 && '_El precio final me lo confirman por aquí._',
     total > 0 && '',
-    cantidadImagenes > 0
+    todasConEnlace
+      ? `✔ ${cantidadImagenes === 1 ? 'La imagen de mi diseño está en el enlace' : 'Las imágenes de mis diseños están en los enlaces'} "Ver diseño".`
+      : cantidadImagenes > 0
       ? `✔ Te envío ${cantidadImagenes === 1 ? 'la imagen' : `las ${cantidadImagenes} imágenes`} del diseño por aquí.`
       : hayPersonalizados
         ? '✔ Te envío mi diseño por aquí.'

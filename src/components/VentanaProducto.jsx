@@ -77,14 +77,12 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
 
           {/* Entrega y pago en una línea: responde dudas antes de agregar */}
           <ul className="ventana-producto__datos">
-            <li>
-              <Icono nombre="reloj" tamano={17} />
-              Entrega en {INFO_COMPRA.entrega}
-            </li>
-            <li>
-              <Icono nombre="pago" tamano={17} />
-              {INFO_COMPRA.pagos.join(', ')}
-            </li>
+            {INFO_COMPRA.filter((dato) => dato.enVentana).map((dato) => (
+              <li key={dato.titulo}>
+                <Icono nombre={dato.icono} tamano={17} />
+                {dato.titulo}
+              </li>
+            ))}
           </ul>
 
           {tieneTallas && (

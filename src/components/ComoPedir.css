@@ -128,19 +128,12 @@
   }
 }
 
-/* ---------- Antes de pedir: pago, entrega, mínimo y envíos ---------- */
+/* ---------- Barra de confianza: pago, entrega, mínimo y envíos ---------- */
 .info-compra {
   margin-top: 2.5rem;
-  padding: 1.75rem;
+  border: 1px solid var(--gris-borde);
   border-radius: var(--radio);
   background: var(--blanco);
-  box-shadow: var(--sombra);
-}
-
-.info-compra__titulo {
-  margin: 0 0 1.5rem;
-  text-align: center;
-  font-size: 1.15rem;
 }
 
 .info-compra__lista {
@@ -148,105 +141,84 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 1.25rem;
+  grid-template-columns: repeat(2, 1fr); /* celular: 2 × 2 */
 }
 
-/* Cada dato: ícono a la izquierda y el texto al lado */
+/* Cada dato centrado: ícono arriba, frase en negrita y nota corta */
 .info-compra__dato {
-  display: grid;
-  grid-template-columns: 48px 1fr;
-  gap: 0.9rem;
-  align-items: start;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.25rem 0.75rem;
+  text-align: center;
+}
+
+/* Líneas finas entre los datos (en celular forman una cruz) */
+.info-compra__dato:nth-child(odd) {
+  border-right: 1px solid var(--gris-borde);
+}
+.info-compra__dato:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--gris-borde);
 }
 
 .info-compra__icono {
   display: grid;
   place-items: center;
-  width: 48px;
-  height: 48px;
-  border-radius: 14px;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.2rem;
+  border-radius: 50%;
   background: #FDEBF4;
   color: var(--magenta-texto);
 }
 
-.info-compra__nombre {
-  margin: 0 0 0.2rem;
-  font-family: var(--fuente-texto);
-  font-size: 0.78rem;
-  font-weight: 800;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--gris-texto);
-}
-
-.info-compra__valor {
-  margin: 0 0 0.2rem;
-  font-family: var(--fuente-titulos);
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: var(--negro);
-}
-
-/* Medios de pago como pastillas pequeñas */
-.info-compra__pagos {
-  list-style: none;
-  margin: 0.15rem 0 0.35rem;
-  padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-}
-
-.info-compra__pagos li {
-  padding: 0.2rem 0.65rem;
-  border: 1px solid var(--gris-borde);
-  border-radius: 999px;
-  background: var(--fondo-suave);
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--negro);
-}
-
-.info-compra__nota {
+.info-compra__titulo {
   margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.45;
+  font-family: var(--fuente-titulos);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--negro);
+  text-wrap: balance; /* si se parte en dos líneas, que queden parejas */
+}
+
+.info-compra__detalle {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
   color: var(--gris-texto);
+  text-wrap: balance;
 }
 
-/* Tableta: 2 columnas */
-@media (min-width: 640px) {
+/* Computador: los 4 en una fila, separados por líneas finas */
+@media (min-width: 900px) {
   .info-compra__lista {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 1.5rem 2rem;
-  }
-}
-
-/* Computador: 4 columnas separadas por una línea delgada */
-@media (min-width: 1024px) {
-  .info-compra {
-    padding: 2rem 1.5rem;
-  }
-  .info-compra__lista {
-    /* La columna de pagos es un poco más ancha para que quepan las pastillas */
-    grid-template-columns: 1.35fr 1fr 1fr 1fr;
-    gap: 0;
+    grid-template-columns: repeat(4, 1fr);
   }
   .info-compra__dato {
-    padding: 0 1.25rem;
+    padding: 1.6rem 1.25rem;
+  }
+  .info-compra__dato:nth-child(-n + 2) {
+    border-bottom: 0;
   }
   .info-compra__dato + .info-compra__dato {
-    border-left: 1px solid var(--gris-borde);
+    border-left: 0;
+  }
+  .info-compra__dato:not(:last-child) {
+    border-right: 1px solid var(--gris-borde);
+  }
+  .info-compra__titulo {
+    font-size: 1rem;
+  }
+  .info-compra__detalle {
+    font-size: 0.85rem;
   }
 }
 
-/* Celular: un poco más compacto */
+/* Celular: un poco más cerca de los pasos */
 @media (max-width: 767px) {
   .info-compra {
     margin-top: 1.75rem;
-    padding: 1.35rem 1.15rem;
-  }
-  .info-compra__titulo {
-    margin-bottom: 1.15rem;
   }
 }

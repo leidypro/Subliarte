@@ -1,0 +1,284 @@
+/* ---------- Prueba tu diseño ---------- */
+.prueba {
+  display: grid;
+  gap: 1.5rem;
+  align-items: start;
+}
+
+/* Computador: vista previa a la izquierda y controles a la derecha */
+@media (min-width: 900px) {
+  .prueba {
+    grid-template-columns: 1.1fr 1fr;
+    gap: 2.5rem;
+  }
+  /* La vista previa acompaña mientras se baja por los controles */
+  .prueba__vista {
+    position: sticky;
+    top: 100px;
+  }
+}
+
+/* ----- Vista previa ----- */
+.prueba__vista {
+  padding: 1.5rem 1.5rem 1rem;
+  border-radius: 24px;
+  background: var(--fondo-suave);
+  border: 1px solid var(--gris-borde);
+}
+
+.prueba__svg {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* El producto cambia de color suavemente */
+.prueba__svg path,
+.prueba__svg rect {
+  transition: fill 0.3s ease;
+}
+
+.prueba__aviso {
+  margin: 0.5rem 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--gris-texto);
+}
+
+/* ----- Controles ----- */
+.prueba__controles {
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+}
+
+.prueba__grupo {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+/* Título de cada paso con su número en un círculo */
+.prueba__paso {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.6rem;
+  padding: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--negro);
+}
+
+.prueba__paso > span[aria-hidden] {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--negro);
+  color: var(--blanco);
+  font-size: 0.8rem;
+}
+
+.prueba__paso--simple {
+  font-size: 0.95rem;
+}
+
+.prueba__elegido {
+  font-family: var(--fuente-texto);
+  font-weight: 600;
+  color: var(--gris-texto);
+}
+
+/* Botones de producto y de "imagen / texto": radios escondidos con una caja visible */
+.prueba__opciones,
+.prueba__pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.prueba__opcion,
+.prueba__pestana {
+  position: relative;
+  flex: 1 1 auto;
+  cursor: pointer;
+}
+
+.prueba__opcion input,
+.prueba__pestana input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.prueba__opcion-caja,
+.prueba__pestana-caja {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 46px;
+  padding: 0.5rem 0.9rem;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 12px;
+  background: var(--blanco);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--negro);
+  white-space: nowrap;
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.prueba__opcion:hover .prueba__opcion-caja,
+.prueba__pestana:hover .prueba__pestana-caja {
+  border-color: var(--negro);
+}
+
+/* Elegido: negro con letra blanca (igual que las tallas) */
+.prueba__opcion input:checked + .prueba__opcion-caja,
+.prueba__pestana input:checked + .prueba__pestana-caja {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.prueba__opcion input:focus-visible + .prueba__opcion-caja,
+.prueba__pestana input:focus-visible + .prueba__pestana-caja {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+/* ----- Zona para subir la imagen ----- */
+.prueba__subir {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin-top: 0.75rem;
+  padding: 1rem 1.1rem;
+  border: 2px dashed #F5BFDC;
+  border-radius: 16px;
+  background: #FFF7FB;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.prueba__subir:hover,
+.prueba__subir--encima {
+  border-color: var(--magenta-texto);
+  background: #FDEBF4;
+}
+
+/* El input real cubre toda la zona (invisible): sirve para tocar, arrastrar y usar el teclado */
+.prueba__archivo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.prueba__subir:focus-within {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.prueba__subir-icono {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--blanco);
+  color: var(--magenta-texto);
+  box-shadow: var(--sombra);
+}
+
+.prueba__subir-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+  font-size: 0.82rem;
+  color: var(--gris-texto);
+}
+
+.prueba__subir-texto strong {
+  font-size: 0.95rem;
+  color: var(--negro);
+}
+
+/* Nombre del archivo: si es muy largo, se corta con "…" */
+.prueba__archivo-nombre {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ----- Texto ----- */
+.prueba__texto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.75rem;
+}
+
+.prueba__texto input[type='text'] {
+  flex: 1 1 220px;
+  min-height: 46px;
+  padding: 0.55rem 0.85rem;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 12px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--negro);
+}
+
+.prueba__texto input[type='text']:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 1px;
+  border-color: var(--negro);
+}
+
+.prueba__colores-texto {
+  display: flex;
+  gap: 0.2rem;
+}
+
+.prueba__error {
+  margin: 0.6rem 0 0;
+}
+
+/* ----- Tamaño (deslizador) ----- */
+.prueba__rango {
+  width: 100%;
+  accent-color: var(--magenta-texto);
+  cursor: pointer;
+}
+
+.prueba__nota {
+  margin: -0.6rem 0 0;
+  text-align: center;
+  font-size: 0.82rem;
+  color: var(--gris-texto);
+}
+
+/* Celular: la vista previa un poco más compacta */
+@media (max-width: 767px) {
+  .prueba__vista {
+    padding: 1rem 1rem 0.75rem;
+  }
+  .prueba__svg {
+    max-width: 320px;
+  }
+}

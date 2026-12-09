@@ -74,19 +74,19 @@ export const MEDIDAS_TALLAS = {
   XXL: { ancho: 61, largo: 78 },
 }
 
-/* Cómo se paga, cuánto se demora y pedido mínimo.
-   Sale en "¿Cómo pedir?" y en la ventana de cada producto.
+/* Cómo se paga, cuánto se demora, pedido mínimo y envíos.
+   Sale como una barra en "¿Cómo pedir?". Los que tienen enVentana: true
+   también salen debajo del precio en la ventana de cada producto.
+   - icono:   nombre de un ícono de Icono.jsx
+   - titulo:  frase corta en negrita (mejor si cabe en una línea)
+   - detalle: nota corta debajo
    ⚠️ EJEMPLO: confirma cada dato con el negocio antes de publicar. */
-export const INFO_COMPRA = {
-  pagos: ['Nequi', 'Daviplata', 'Bancolombia', 'Efectivo'],
-  notaPago: 'Pagas el 50 % para empezar y el resto al entregar.',
-  entrega: '2 a 3 días hábiles',
-  notaEntrega: 'En pedidos grandes te confirmamos la fecha por WhatsApp.',
-  minimo: 'Desde 1 unidad',
-  notaMinimo: 'Pregunta por precios especiales por cantidad.',
-  envios: 'A toda Colombia',
-  notaEnvios: 'O recoge tu pedido en Paipa.',
-}
+export const INFO_COMPRA = [
+  { icono: 'pago', titulo: 'Paga con Nequi o Daviplata', detalle: 'También Bancolombia y efectivo · Anticipo del 50 %', enVentana: true },
+  { icono: 'reloj', titulo: 'Entrega en 2 a 3 días hábiles', detalle: 'En pedidos grandes, según la cantidad', enVentana: true },
+  { icono: 'capas', titulo: 'Pedidos desde 1 unidad', detalle: 'Precio especial por cantidad' },
+  { icono: 'camion', titulo: 'Envíos a toda Colombia', detalle: 'O recoge tu pedido en Paipa' },
+]
 
 /* ---------- 3. Colores ----------
    Colores disponibles para elegir. "hex" es el color del circulito. */
@@ -286,6 +286,17 @@ export const OTROS_PRODUCTOS = [
   'Uniformes deportivos',
   'Dotación para empresas',
 ]
+
+/* ---------- Prueba tu diseño ----------
+   El cliente sube su foto/logo o escribe un texto y lo ve sobre el producto.
+   La imagen NO se sube a internet: se queda en su celular o computador.
+   - productos: ids de PRODUCTOS que se pueden probar (camisetas, pocillos o bolsos).
+                Los colores salen de cada producto.
+   - pesoMaximoMB: tamaño máximo de la imagen. */
+export const PRUEBA_DISENO = {
+  productos: ['camiseta-adulto', 'pocillo-clasico', 'bolso-tote'],
+  pesoMaximoMB: 10,
+}
 
 /* ---------- 8. Nuestra historia ---------- */
 export const HISTORIA = {

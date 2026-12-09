@@ -4,6 +4,7 @@ import Carrusel from './components/Carrusel.jsx'
 import Categorias from './components/Categorias.jsx'
 import Catalogo from './components/Catalogo.jsx'
 import Personaliza from './components/Personaliza.jsx'
+import PruebaDiseno from './components/PruebaDiseno.jsx'
 import ComoPedir from './components/ComoPedir.jsx'
 import Historia from './components/Historia.jsx'
 import Trabajos from './components/Trabajos.jsx'
@@ -26,6 +27,7 @@ export default function App() {
         <Carrusel />
         <Categorias activa={categoria} alElegir={setCategoria} />
         <Catalogo categoria={categoria} alElegir={setCategoria} />
+        <PruebaDiseno />
         <Personaliza />
         <ComoPedir />
         <Historia />

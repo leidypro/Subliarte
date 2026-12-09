@@ -115,12 +115,13 @@
   width: 26px;
   height: 26px;
   border-radius: 50%;
-  background: var(--negro);
+  background: var(--magenta-texto);
   color: var(--blanco);
   font-size: 0.8rem;
 }
 
-.perso__opcional {
+.perso__opcional,
+.perso__ayuda {
   font-family: var(--fuente-texto);
   font-size: 0.85rem;
   font-weight: 600;
@@ -152,11 +153,10 @@
 .perso__editor {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.1rem;
   padding: 1rem;
-  border: 1px solid var(--gris-borde);
   border-radius: 18px;
-  background: var(--blanco);
+  background: var(--fondo-suave);
 }
 
 /* ----- Botones de opción ("chips"): radios escondidos con una caja visible ----- */
@@ -176,15 +176,76 @@
   flex: 1 1 0;
 }
 
-/* Zonas: 2 por fila en el celular, todas en una fila si caben */
-.perso__chips--zonas .perso__chip {
-  flex: 1 1 calc(50% - 0.5rem);
+/* Cuadrículas parejas: todas las opciones del mismo ancho */
+.perso__chips--productos,
+.perso__chips--zonas,
+.perso__chips--tres {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.perso__chips--productos {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 165px), 1fr));
+}
+
+/* Celular: los productos en una fila que se desliza de lado (cada uno en una línea) */
+@media (max-width: 559px) {
+  .perso__chips--productos {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin: 0 -1.25rem;
+    padding: 2px 1.25rem 6px;
+    scroll-padding-inline: 1.25rem;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+    /* Se desvanece en el borde derecho: invita a deslizar */
+    -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent);
+    mask-image: linear-gradient(90deg, #000 85%, transparent);
+  }
+  .perso__chips--productos::-webkit-scrollbar {
+    display: none;
+  }
+  .perso__chips--productos .perso__chip {
+    flex: 0 0 auto;
+    scroll-snap-align: start;
+  }
+  .perso__chips--productos .perso__chip-caja {
+    white-space: nowrap;
+  }
+}
+
+.perso__chips--productos .perso__chip-caja {
+  justify-content: flex-start;
+  height: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+}
+
+/* Zonas: 2 por fila en el celular, 4 en una fila si caben */
+.perso__chips--zonas {
+  grid-template-columns: repeat(2, 1fr);
 }
 
 @media (min-width: 560px) {
-  .perso__chips--zonas .perso__chip {
-    flex-basis: 0;
+  .perso__chips--zonas {
+    grid-template-columns: repeat(4, 1fr);
   }
+}
+
+/* Ubicación y tipo de letra: 3 columnas iguales; el texto largo baja de línea */
+.perso__chips--tres {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.perso__chips--zonas .perso__chip-caja,
+.perso__chips--tres .perso__chip-caja {
+  height: 100%;
+  padding-inline: 0.4rem;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.15;
 }
 
 .perso__chip input,
@@ -287,11 +348,10 @@
   border-color: var(--negro);
 }
 
-/* Elegida: borde magenta y fondo rosado suave */
+/* Elegida: borde negro grueso (igual que los botones de opción y las tallas) */
 .perso__tarjeta input:checked + .perso__tarjeta-caja {
-  border-color: var(--magenta-texto);
-  background: #FFF4FA;
-  box-shadow: inset 0 0 0 1px var(--magenta-texto);
+  border-color: var(--negro);
+  box-shadow: inset 0 0 0 1px var(--negro);
 }
 
 /* Desactivada (ej. tamaño carta cuando el diseño va en el pecho) */
@@ -326,7 +386,7 @@
 }
 
 .perso__tarjeta--fila input:checked + .perso__tarjeta-caja::before {
-  border: 5px solid var(--magenta-texto);
+  border: 5px solid var(--negro);
 }
 
 /* Dibujito del tamaño: el cuadro de adentro crece según el tamaño */
@@ -342,8 +402,12 @@
 
 .perso__tamano-dibujo span {
   border-radius: 3px;
+  background: #C9CAD3;
+  transition: background-color 0.2s;
+}
+
+.perso__tarjeta input:checked + .perso__tarjeta-caja .perso__tamano-dibujo span {
   background: var(--magenta);
-  opacity: 0.75;
 }
 
 /* ----- Subir imagen ----- */
@@ -659,6 +723,7 @@
 
 .perso__total-etiqueta {
   font-weight: 800;
+  font-size: 0.95rem;
   color: var(--negro);
 }
 
@@ -669,7 +734,8 @@
 
 .perso__total strong {
   font-family: var(--fuente-titulos);
-  font-size: 1.45rem;
+  font-size: 1.4rem;
+  line-height: 1.1;
   color: var(--negro);
   white-space: nowrap;
 }
@@ -785,7 +851,28 @@
 }
 
 .perso--ventana .perso__svg {
-  max-height: 30vh;
+  max-height: 24vh;
+}
+
+.perso--ventana .perso__lados {
+  position: absolute;
+  top: 0.6rem;
+  left: 0.75rem;
+  z-index: 1;
+  margin: 0;
+  flex-direction: column;
+  border-radius: 14px;
+}
+
+.perso--ventana .perso__lados button {
+  min-height: 32px;
+  padding: 0.2rem 0.8rem;
+  border-radius: 10px;
+  font-size: 0.8rem;
+}
+
+.perso--ventana .pocillo3d__ayuda {
+  display: none;
 }
 
 .perso--ventana .perso__aviso {
@@ -801,8 +888,9 @@
   position: sticky;
   bottom: 0;
   z-index: 2;
+  gap: 0.6rem;
   margin: 0 -1.25rem;
-  padding: 0.85rem 1.25rem 1rem;
+  padding: 0.7rem 1.25rem 0.85rem;
   border: 0;
   border-radius: 0;
   background: var(--blanco);
@@ -872,6 +960,22 @@
     max-height: none;
   }
   .perso--ventana .perso__aviso {
+    display: block;
+  }
+  /* En el computador, Frente/Espalda vuelven arriba y centrados */
+  .perso--ventana .perso__lados {
+    position: static;
+    flex-direction: row;
+    margin: 0 auto 0.5rem;
+    border-radius: 999px;
+  }
+  .perso--ventana .perso__lados button {
+    min-height: 36px;
+    padding: 0.3rem 1.1rem;
+    border-radius: 999px;
+    font-size: 0.88rem;
+  }
+  .perso--ventana .pocillo3d__ayuda {
     display: block;
   }
   /* Solo la columna de opciones se desliza */

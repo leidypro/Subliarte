@@ -5,7 +5,7 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
-import { crearPNG, descargar, svgALienzo } from '../utils/imagenesDiseno.js'
+import { aArchivo, compartir, crearPNG, descargar, esCelular, sePuedeCompartir, svgALienzo } from '../utils/imagenesDiseno.js'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
 import Maqueta, { colorLetra as colorLetraDe, esOscuro, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
 import Pocillo3D, { crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
@@ -76,6 +76,10 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   const refCantidades = useRef(null)
   const refsExportar = useRef({}) // los SVG escondidos que se convierten en PNG
   const [procesando, setProcesando] = useState(false)
+  // PNG del diseño actual, listo de antemano: así "Cotizar" puede compartirlo al instante
+  // (el menú "Compartir" del celular solo se abre directo desde el clic). { id, blob, nombre }
+  const [png, setPng] = useState(null)
+  const refCrearImagen = useRef(null)
 
   // Al cerrar o salir de la página se liberan todas las imágenes de la memoria
   const refDisenos = useRef(disenos)
@@ -84,6 +88,20 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     () => () => Object.values(refDisenos.current).forEach((d) => d.imagen && URL.revokeObjectURL(d.imagen.url)),
     [],
   )
+
+  // Cada vez que cambia el diseño, se rehace el PNG (medio segundo después de dejar de editar)
+  useEffect(() => {
+    setPng(null)
+    const temporizador = setTimeout(() => {
+      const crear = refCrearImagen.current
+      if (!crear) return
+      const id = Date.now().toString(36)
+      crear(id)
+        .then((imagen) => setPng({ id, ...imagen }))
+        .catch(() => {}) // si falla, se intenta de nuevo al agregar o cotizar
+    }, 500)
+    return () => clearTimeout(temporizador)
+  }, [disenos, color, producto, tecnica])
 
   if (!producto) return null
   const forma = FORMAS[producto.categoria]
@@ -229,6 +247,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     return { blob, nombre: `subliarte-${producto.id}-${idPersonalizacion}.png` }
   }
 
+  refCrearImagen.current = zonasConDiseno.length > 0 ? crearImagen : null
+
   // ---------- Validar, agregar y cotizar ----------
   const validar = (conCantidad) => {
     if (zonasConDiseno.length === 0) {
@@ -246,13 +266,22 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     return true
   }
 
+  // El PNG listo o, si todavía no está, uno nuevo
+  const imagenActual = async () => {
+    if (png) return png
+    const id = Date.now().toString(36)
+    return { id, ...(await crearImagen(id)) }
+  }
+
   const alAgregar = async () => {
     if (!validar(true) || procesando) return
     setProcesando(true)
-    // Mismo id para todas las tallas de este diseño (así no se mezcla con otros)
-    const idPersonalizacion = Date.now().toString(36)
+    let idPersonalizacion = Date.now().toString(36)
     try {
-      guardarImagen(idPersonalizacion, await crearImagen(idPersonalizacion))
+      const imagen = await imagenActual()
+      // Mismo id para todas las tallas de este diseño (así no se mezcla con otros)
+      idPersonalizacion = imagen.id
+      guardarImagen(idPersonalizacion, { blob: imagen.blob, nombre: imagen.nombre })
     } catch {
       // Si el PNG no se pudo crear, el pedido igual se agrega (el cliente envía su diseño por el chat)
     }
@@ -263,17 +292,30 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     alTerminar?.()
   }
 
-  // Cotizar solo este diseño: descarga el PNG y abre WhatsApp con el mensaje ordenado
+  // Cotizar solo este diseño
   const alCotizar = async () => {
     if (!validar(false) || procesando) return
+
+    // Celular con el PNG listo: imágenes + mensaje de una vez (menú "Compartir")
+    if (png) {
+      const archivos = [aArchivo(png)]
+      if (sePuedeCompartir(archivos)) {
+        const mensaje = mensajePedido(lineasPedido(png.id), { imagenes: { [png.id]: png.nombre } })
+        const resultado = await compartir(archivos, mensaje)
+        if (resultado !== 'error') return
+      }
+    }
+
+    // Computador (o si compartir falla): descarga el PNG y abre el chat con el mensaje
     const pestana = abrirPestana()
     setProcesando(true)
-    const idPersonalizacion = Date.now().toString(36)
     let imagenes = {}
+    let idPersonalizacion = Date.now().toString(36)
     try {
-      const imagen = await crearImagen(idPersonalizacion)
+      const imagen = await imagenActual()
+      idPersonalizacion = imagen.id
       descargar(imagen.blob, imagen.nombre)
-      imagenes = { [idPersonalizacion]: imagen.nombre }
+      imagenes = { [imagen.id]: imagen.nombre }
     } catch {
       // Sin PNG: el mensaje pide enviar el diseño por el chat
     }
@@ -291,6 +333,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   ).toLowerCase()}. ${
     zonasDeLaVista.filter(([z]) => tieneDiseno(disenos[z])).map(([z]) => describirZona(z)).join('. ') || 'Sin diseño todavía.'
   }`
+
+  // ¿Celular o tableta? Ahí las imágenes se comparten junto con el mensaje
+  const esTactil = esCelular()
 
   // Número de cada paso (el paso de producto solo sale fuera de la ventana)
   let paso = 0
@@ -394,7 +439,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
 
           {Object.keys(forma.zonas).length > 1 && (
             <fieldset className="perso__grupo">
-              <legend className="perso__etiqueta">¿Dónde lo quieres? Puedes personalizar varias zonas</legend>
+              <legend className="perso__etiqueta">
+                Zona <span className="perso__ayuda">· puedes personalizar varias</span>
+              </legend>
               <div className="perso__chips perso__chips--zonas">
                 {Object.entries(forma.zonas).map(([z, zn]) => (
                   <label key={z} className="perso__chip">
@@ -497,7 +544,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
 
                 <fieldset className="perso__grupo">
                   <legend className="perso__etiqueta">Tipo de letra</legend>
-                  <div className="perso__chips">
+                  <div className="perso__chips perso__chips--tres">
                     {LETRAS.map((l) => (
                       <label key={l.id} className="perso__chip">
                         <input type="radio" name={`${id}-letra`} checked={diseno.letra === l.id} onChange={() => cambiarDiseno({ letra: l.id })} />
@@ -535,7 +582,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
             {zona.conUbicacion && (
               <fieldset className="perso__grupo">
                 <legend className="perso__etiqueta">Ubicación</legend>
-                <div className="perso__chips">
+                <div className="perso__chips perso__chips--tres">
                   {UBICACIONES.map((u) => (
                     <label key={u.id} className="perso__chip">
                       <input
@@ -544,7 +591,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                         checked={diseno.ubicacion === u.id}
                         onChange={() => cambiarDiseno({ ubicacion: u.id })}
                       />
-                      <span className="perso__chip-caja">{u.nombre}</span>
+                      <span className="perso__chip-caja">
+                        {u.nombre}
+                      </span>
                     </label>
                   ))}
                 </div>
@@ -726,16 +775,14 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
           <div className="perso__total">
             {/* Sin cantidades todavía se muestra el precio por unidad */}
             <div>
-              <span className="perso__total-etiqueta">{unidades > 0 ? 'Total estimado' : 'Precio por unidad'}</span>
+              <span className="perso__total-etiqueta">{unidades > 0 ? 'Total estimado' : 'Precio desde'}</span>
               <span className="perso__total-detalle">
                 {unidades > 0
-                  ? `${unidades} ${unidades === 1 ? 'unidad' : 'unidades'} · desde ${formatearPrecio(producto.precio)} c/u`
-                  : `Elige cuántas quieres de cada ${nombreTalla.toLowerCase()}`}
+                  ? `${unidades} ${unidades === 1 ? 'unidad' : 'unidades'} × ${formatearPrecio(producto.precio)}`
+                  : 'por unidad'}
               </span>
             </div>
-            <strong aria-live="polite">
-              {unidades > 0 ? formatearPrecio(producto.precio * unidades) : `Desde ${formatearPrecio(producto.precio)}`}
-            </strong>
+            <strong aria-live="polite">{formatearPrecio(producto.precio * Math.max(unidades, 1))}</strong>
           </div>
           <div className="perso__acciones">
             <button type="button" className="boton boton--principal" onClick={alAgregar} aria-busy={procesando}>
@@ -751,8 +798,10 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
             </button>
           </div>
           <p className="perso__nota">
-            Las zonas extra pueden cambiar el precio: te lo confirmamos por WhatsApp.
-            {' '}Al cotizar se descarga una imagen con tu diseño para que la adjuntes en el chat.
+            {esTactil
+              ? 'Al cotizar, tu diseño se envía como imagen junto con el mensaje.'
+              : 'Al cotizar se descarga una imagen de tu diseño para adjuntarla en el chat.'}{' '}
+            Las zonas extra pueden cambiar el precio.
           </p>
         </div>
       </div>

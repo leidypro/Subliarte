@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import { NEGOCIO } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
-import { descargar } from '../utils/imagenesDiseno.js'
+import { aArchivo, compartir, descargar, sePuedeCompartir } from '../utils/imagenesDiseno.js'
 import Icono from './Icono.jsx'
 import './CarritoPanel.css'
 
@@ -26,13 +27,14 @@ export default function CarritoPanel() {
   const nombresImagenes = Object.fromEntries(Object.entries(imagenesParaEnviar).map(([id, img]) => [id, img.nombre]))
   const cantidadImagenes = Object.keys(imagenesParaEnviar).length
 
-  // Al enviar: descarga los PNG (para adjuntarlos en el chat) y deja que se abra WhatsApp
-  const alEnviar = (e) => {
-    if (seleccionados.length === 0) {
-      e.preventDefault()
-      setErrorEnvio('Marca al menos un producto para cotizar.')
-      return
-    }
+  const mensaje = mensajePedido(seleccionados, { imagenes: nombresImagenes })
+  const enlace = enlaceWhatsApp(mensaje)
+  const archivos = Object.values(imagenesParaEnviar).map(aArchivo)
+  // En el celular las imágenes se envían junto con el mensaje (menú "Compartir")
+  const conCompartir = sePuedeCompartir(archivos)
+
+  // Plan B (computador o si compartir falla): descarga los PNG y abre el chat con el mensaje
+  const descargarImagenes = () => {
     Object.values(imagenesParaEnviar).forEach((img) => descargar(img.blob, img.nombre))
     if (cantidadImagenes > 0) {
       carrito.avisar(
@@ -41,6 +43,25 @@ export default function CarritoPanel() {
           : `Se descargaron ${cantidadImagenes} imágenes: adjúntalas en el chat 📎`,
       )
     }
+  }
+
+  const alEnviar = (e) => {
+    if (seleccionados.length === 0) {
+      e.preventDefault()
+      setErrorEnvio('Marca al menos un producto para cotizar.')
+      return
+    }
+    if (conCompartir) {
+      e.preventDefault()
+      compartir(archivos, mensaje).then((resultado) => {
+        if (resultado === 'error') {
+          descargarImagenes()
+          window.open(enlace, '_blank', 'noopener')
+        }
+      })
+      return
+    }
+    descargarImagenes() // el enlace sigue y abre WhatsApp
   }
 
   // Confirmación antes de vaciar: una tarjeta encima del panel (sin ventanas del navegador)
@@ -212,7 +233,7 @@ export default function CarritoPanel() {
               )}
               <a
                 className="boton boton--whatsapp boton--bloque"
-                href={enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: nombresImagenes }))}
+                href={enlace}
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={alEnviar}
@@ -222,8 +243,9 @@ export default function CarritoPanel() {
               </a>
               {cantidadImagenes > 0 && (
                 <p className="carrito__nota carrito__nota--imagenes">
-                  📎 Se descargará {cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño para
-                  que la{cantidadImagenes === 1 ? '' : 's'} adjuntes en el chat.
+                  {conCompartir
+                    ? `📎 ${cantidadImagenes === 1 ? 'La imagen' : `Las ${cantidadImagenes} imágenes`} de tu diseño se envían con el mensaje: elige WhatsApp y el chat de ${NEGOCIO.nombre}.`
+                    : `📎 Se descargará${cantidadImagenes === 1 ? ' la imagen' : `n ${cantidadImagenes} imágenes`} de tu diseño para que la${cantidadImagenes === 1 ? '' : 's'} adjuntes en el chat.`}
                 </p>
               )}
               <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>

@@ -116,3 +116,46 @@ export function descargar(blob, nombre) {
   enlace.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
+
+/* ---------- Enviar las imágenes JUNTO con el mensaje ----------
+   Un enlace de WhatsApp (wa.me) solo puede llevar texto. Para mandar las
+   imágenes de una vez se usa el menú "Compartir" del celular (Web Share):
+   el cliente toca WhatsApp, elige el chat de SUBLIARTE y se envían las
+   imágenes con el mensaje. En el computador no hay ese menú con WhatsApp,
+   así que allá las imágenes se descargan para adjuntarlas. */
+
+// Convierte { blob, nombre } en un archivo que se puede compartir
+export const aArchivo = (imagen) => new File([imagen.blob], imagen.nombre, { type: 'image/png' })
+
+// ¿Es un celular o una tableta? (pantalla táctil o el navegador dice que es móvil;
+// el iPad se presenta como Mac, pero con pantalla táctil)
+export function esCelular() {
+  const agente = navigator.userAgent || ''
+  return Boolean(
+    navigator.userAgentData?.mobile ||
+      /Android|iPhone|iPad|iPod/i.test(agente) ||
+      (/Macintosh/.test(agente) && navigator.maxTouchPoints > 1) ||
+      window.matchMedia?.('(pointer: coarse)').matches,
+  )
+}
+
+// ¿Este equipo puede compartir estas imágenes con otras apps? (celulares y tabletas)
+export function sePuedeCompartir(archivos) {
+  try {
+    return archivos.length > 0 && esCelular() && Boolean(navigator.canShare?.({ files: archivos }))
+  } catch {
+    return false
+  }
+}
+
+// Abre el menú "Compartir" con las imágenes y el mensaje.
+// El mensaje también se copia, por si la app lo deja por fuera (se pega en el chat).
+// Debe llamarse directo desde el clic (sin esperar nada antes).
+// Devuelve: 'compartido', 'cancelado' o 'error'.
+export function compartir(archivos, mensaje) {
+  navigator.clipboard?.writeText(mensaje).catch(() => {})
+  return navigator
+    .share({ files: archivos, text: mensaje })
+    .then(() => 'compartido')
+    .catch((error) => (error.name === 'AbortError' ? 'cancelado' : 'error'))
+}

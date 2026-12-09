@@ -116,6 +116,8 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 
 ### Otros
 - Otros productos que se cotizan por WhatsApp: lista de textos `OTROS_PRODUCTOS`.
+- Formas de pago, tiempo de entrega, pedido mínimo y envíos: objeto `INFO_COMPRA` (sale en "¿Cómo pedir?" y en la ventana de cada producto).
+- Guía de tallas: `MEDIDAS_TALLAS` (ancho y largo en cm por talla). La ventana del producto muestra "Guía de tallas" solo si sus tallas tienen medidas.
 - Historia: objeto `HISTORIA` (párrafos + foto en `public/img/nosotros/`).
 - Datos del negocio (WhatsApp, dirección, horario, redes, mapa): objeto `NEGOCIO`. Si una red social queda en `''`, no se muestra.
 
@@ -127,7 +129,8 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - Cada línea del carrito tiene una `clave` = `id|talla|color`. Agregar el mismo producto con la misma talla y color **suma cantidad**; con otra talla o color crea otra línea.
 - Se guarda en `localStorage` con la clave `subliarte-carrito` (con `try/catch` por si el navegador no deja guardar).
 - La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y un botón discreto "Agregar" (igual en todos). Si el producto tiene tallas o varios colores, el botón abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
-- Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"`).
+- Las tallas se eligen con botones (radios escondidos dentro de un `fieldset`); "Guía de tallas" abre una tabla de medidas dentro de la misma ventana.
+- Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"` y el foco va a las tallas).
 - Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`), el contador del carrito rebota y el botón de la tarjeta muestra ✓ "Agregado" por un momento.
 - `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar (pide confirmación con una tarjeta encima del panel, `role="alertdialog"`) y **total estimado**.
 - "Enviar pedido por WhatsApp": `mensajePedido()` en `src/utils/whatsapp.js` arma el texto (nombre, talla, color, cantidad × precio = subtotal, y total) y `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
@@ -156,6 +159,7 @@ Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
 - Número real de WhatsApp, dirección, horario, enlaces de redes y mapa exacto del local.
 - Fotos reales: productos, trabajos, carrusel y foto de la historia.
 - **Precios reales** (los actuales son de ejemplo).
+- Confirmar `INFO_COMPRA` (medios de pago, anticipo, tiempo de entrega, pedido mínimo) y medir las prendas para `MEDIDAS_TALLAS` (ambos son de ejemplo).
 - Revisar que el texto de "Nuestra historia" cuente la historia real de la familia.
 
 Ideas futuras (no implementar sin que se pidan):

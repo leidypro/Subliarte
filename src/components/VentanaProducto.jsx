@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { INFO_COMPRA, MEDIDAS_TALLAS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
@@ -23,16 +24,22 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
   const [talla, setTalla] = useState('') // empieza vacía: el cliente debe elegirla
   const [color, setColor] = useState(tieneColores ? producto.colores[0].nombre : '')
   const [error, setError] = useState('')
+  const [verGuia, setVerGuia] = useState(false)
+  const refTallas = useRef(null)
+
+  // Guía de tallas: solo las tallas de este producto que tienen medidas en tienda.js
+  const medidas = tieneTallas ? producto.tallas.filter((t) => MEDIDAS_TALLAS[t]) : []
 
   const idTitulo = `ventana-titulo-${producto.id}`
   const idTalla = `ventana-talla-${producto.id}`
+  const idGuia = `ventana-guia-${producto.id}`
   const idError = `ventana-error-${producto.id}`
 
   const alAgregar = () => {
     // Validación: si el producto tiene tallas, hay que elegir una.
     if (tieneTallas && !talla) {
       setError(`Elige una ${nombreTalla.toLowerCase()} antes de agregar.`)
-      document.getElementById(idTalla)?.focus()
+      refTallas.current?.querySelector('input')?.focus() // lleva al usuario a las tallas
       return
     }
     agregar(producto, talla, color)
@@ -68,27 +75,93 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
             Desde <strong>{formatearPrecio(producto.precio)}</strong>
           </p>
 
+          {/* Entrega y pago en una línea: responde dudas antes de agregar */}
+          <ul className="ventana-producto__datos">
+            <li>
+              <Icono nombre="reloj" tamano={17} />
+              Entrega en {INFO_COMPRA.entrega}
+            </li>
+            <li>
+              <Icono nombre="pago" tamano={17} />
+              {INFO_COMPRA.pagos.join(', ')}
+            </li>
+          </ul>
+
           {tieneTallas && (
-            <div className="producto__campo">
-              <label htmlFor={idTalla}>{nombreTalla}</label>
-              <select
-                id={idTalla}
-                value={talla}
-                onChange={(e) => {
-                  setTalla(e.target.value)
-                  setError('')
-                }}
-                aria-invalid={error ? 'true' : undefined}
-                aria-describedby={error ? idError : undefined}
-              >
-                <option value="">Elige tu {nombreTalla.toLowerCase()}</option>
+            <fieldset
+              ref={refTallas}
+              id={idTalla}
+              className="producto__campo producto__campo--tallas"
+              aria-describedby={error ? idError : undefined}
+            >
+              {/* La legend nombra el grupo para el lector de pantalla; la fila de abajo es la parte visible */}
+              <legend className="solo-lector">{nombreTalla}</legend>
+              <div className="producto__fila-talla">
+                <span className="producto__nombre-campo" aria-hidden="true">
+                  {nombreTalla}
+                  {talla && <span className="producto__color-elegido">: {talla}</span>}
+                </span>
+                {medidas.length > 0 && (
+                  <button
+                    type="button"
+                    className="producto__guia-boton"
+                    onClick={() => setVerGuia(!verGuia)}
+                    aria-expanded={verGuia}
+                    aria-controls={idGuia}
+                  >
+                    <Icono nombre="regla" tamano={16} />
+                    Guía de tallas
+                  </button>
+                )}
+              </div>
+
+              {/* Cada talla es un "radio" escondido con un botón visible encima */}
+              <div className={`tallas ${error ? 'tallas--error' : ''}`}>
                 {producto.tallas.map((t) => (
-                  <option key={t} value={t}>
-                    {t}
-                  </option>
+                  <label key={t} className="talla">
+                    <input
+                      type="radio"
+                      name={`ventana-talla-${producto.id}`}
+                      value={t}
+                      checked={talla === t}
+                      onChange={() => {
+                        setTalla(t)
+                        setError('')
+                      }}
+                    />
+                    <span className="talla__caja">{t}</span>
+                  </label>
                 ))}
-              </select>
-            </div>
+              </div>
+
+              {verGuia && (
+                <div id={idGuia} className="guia-tallas">
+                  <table>
+                    <caption>Medidas de la prenda en centímetros</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Talla</th>
+                        <th scope="col">Ancho</th>
+                        <th scope="col">Largo</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {medidas.map((t) => (
+                        <tr key={t} className={talla === t ? 'guia-tallas__elegida' : undefined}>
+                          <th scope="row">{t}</th>
+                          <td>{MEDIDAS_TALLAS[t].ancho}</td>
+                          <td>{MEDIDAS_TALLAS[t].largo}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="guia-tallas__consejo">
+                    <strong>¿Cómo medir?</strong> Acuesta una camiseta que te quede bien. Ancho: de axila a axila. Largo:
+                    del hombro al borde de abajo.
+                  </p>
+                </div>
+              )}
+            </fieldset>
           )}
 
           {tieneColores && (

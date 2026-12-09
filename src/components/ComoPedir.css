@@ -127,3 +127,126 @@
     padding-right: 0.5rem;
   }
 }
+
+/* ---------- Antes de pedir: pago, entrega, mínimo y envíos ---------- */
+.info-compra {
+  margin-top: 2.5rem;
+  padding: 1.75rem;
+  border-radius: var(--radio);
+  background: var(--blanco);
+  box-shadow: var(--sombra);
+}
+
+.info-compra__titulo {
+  margin: 0 0 1.5rem;
+  text-align: center;
+  font-size: 1.15rem;
+}
+
+.info-compra__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Cada dato: ícono a la izquierda y el texto al lado */
+.info-compra__dato {
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  gap: 0.9rem;
+  align-items: start;
+}
+
+.info-compra__icono {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+  background: #FDEBF4;
+  color: var(--magenta-texto);
+}
+
+.info-compra__nombre {
+  margin: 0 0 0.2rem;
+  font-family: var(--fuente-texto);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--gris-texto);
+}
+
+.info-compra__valor {
+  margin: 0 0 0.2rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--negro);
+}
+
+/* Medios de pago como pastillas pequeñas */
+.info-compra__pagos {
+  list-style: none;
+  margin: 0.15rem 0 0.35rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.info-compra__pagos li {
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--gris-borde);
+  border-radius: 999px;
+  background: var(--fondo-suave);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--negro);
+}
+
+.info-compra__nota {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--gris-texto);
+}
+
+/* Tableta: 2 columnas */
+@media (min-width: 640px) {
+  .info-compra__lista {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem 2rem;
+  }
+}
+
+/* Computador: 4 columnas separadas por una línea delgada */
+@media (min-width: 1024px) {
+  .info-compra {
+    padding: 2rem 1.5rem;
+  }
+  .info-compra__lista {
+    /* La columna de pagos es un poco más ancha para que quepan las pastillas */
+    grid-template-columns: 1.35fr 1fr 1fr 1fr;
+    gap: 0;
+  }
+  .info-compra__dato {
+    padding: 0 1.25rem;
+  }
+  .info-compra__dato + .info-compra__dato {
+    border-left: 1px solid var(--gris-borde);
+  }
+}
+
+/* Celular: un poco más compacto */
+@media (max-width: 767px) {
+  .info-compra {
+    margin-top: 1.75rem;
+    padding: 1.35rem 1.15rem;
+  }
+  .info-compra__titulo {
+    margin-bottom: 1.15rem;
+  }
+}

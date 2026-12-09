@@ -84,6 +84,26 @@ const TRAZOS = {
       <path d="M12 7v5l3 2" />
     </>
   ),
+  pago: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3 10h18M7 15h3" />
+    </>
+  ),
+  capas: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+    </>
+  ),
+  camion: (
+    <>
+      <path d="M2 6h12v10H2zM14 9.5h4l3 3.5v3h-7" />
+      <circle cx="6.5" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </>
+  ),
+  regla: <path d="M3 16.5 16.5 3 21 7.5 7.5 21 3 16.5ZM7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2" />,
   instagram: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="5" />

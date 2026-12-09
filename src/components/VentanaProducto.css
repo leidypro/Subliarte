@@ -89,3 +89,26 @@
     overflow-y: auto;
   }
 }
+
+/* Línea con entrega y formas de pago debajo del precio */
+.ventana-producto__datos {
+  list-style: none;
+  margin: -0.35rem 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: 0.85rem;
+  color: var(--gris-texto);
+}
+
+.ventana-producto__datos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ventana-producto__datos svg {
+  color: var(--magenta-texto);
+  flex-shrink: 0;
+}

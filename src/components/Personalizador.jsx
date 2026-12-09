@@ -5,7 +5,8 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
-import { aArchivo, compartir, crearPNG, descargar, esCelular, sePuedeCompartir, svgALienzo } from '../utils/imagenesDiseno.js'
+import { aArchivo, compartir, crearPNG, esCelular, sePuedeCompartir, svgALienzo } from '../utils/imagenesDiseno.js'
+import EnviarDiseno from './EnviarDiseno.jsx'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
 import Maqueta, { colorLetra as colorLetraDe, esOscuro, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
 import Pocillo3D, { crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
@@ -48,13 +49,6 @@ const fechaLegible = (iso) => iso.split('-').reverse().join('/')
 // Diseño vacío de una zona. colorTexto '' = automático (blanco o negro según la prenda)
 const DISENO_NUEVO = { modo: 'imagen', imagen: null, texto: '', letra: LETRAS[0].id, colorTexto: '', tamano: 'carta', ubicacion: 'centro' }
 
-// Abre una pestaña en blanco (en el mismo clic, para que el navegador no la bloquee)
-// y luego la lleva a WhatsApp cuando el PNG está listo.
-function abrirPestana() {
-  const pestana = window.open('', '_blank')
-  if (pestana) pestana.opener = null
-  return pestana
-}
 
 export default function Personalizador({ productoInicial, enVentana = false, alTerminar }) {
   const id = useId()
@@ -80,6 +74,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   // (el menú "Compartir" del celular solo se abre directo desde el clic). { id, blob, nombre }
   const [png, setPng] = useState(null)
   const refCrearImagen = useRef(null)
+  const [envio, setEnvio] = useState(null) // { imagenes, enlace } para la guía "Último paso"
 
   // Al cerrar o salir de la página se liberan todas las imágenes de la memoria
   const refDisenos = useRef(disenos)
@@ -306,22 +301,16 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       }
     }
 
-    // Computador (o si compartir falla): descarga el PNG y abre el chat con el mensaje
-    const pestana = abrirPestana()
+    // Computador (o si compartir falla): guía para copiar la imagen, abrir el chat y pegarla
     setProcesando(true)
-    let imagenes = {}
-    let idPersonalizacion = Date.now().toString(36)
     try {
       const imagen = await imagenActual()
-      idPersonalizacion = imagen.id
-      descargar(imagen.blob, imagen.nombre)
-      imagenes = { [imagen.id]: imagen.nombre }
+      const enlace = enlaceWhatsApp(mensajePedido(lineasPedido(imagen.id), { imagenes: { [imagen.id]: imagen.nombre } }))
+      setEnvio({ imagenes: [imagen], enlace })
     } catch {
-      // Sin PNG: el mensaje pide enviar el diseño por el chat
+      // Sin imagen: se abre el chat solo con el mensaje
+      window.open(enlaceWhatsApp(mensajePedido(lineasPedido(Date.now().toString(36)))), '_blank', 'noopener')
     }
-    const enlace = enlaceWhatsApp(mensajePedido(lineasPedido(idPersonalizacion), { imagenes }))
-    if (pestana) pestana.location.href = enlace
-    else window.open(enlace, '_blank', 'noopener')
     setProcesando(false)
   }
 
@@ -797,10 +786,11 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
               </span>
             </button>
           </div>
+          {envio && <EnviarDiseno imagenes={envio.imagenes} enlace={envio.enlace} alCerrar={() => setEnvio(null)} />}
           <p className="perso__nota">
             {esTactil
               ? 'Al cotizar, tu diseño se envía como imagen junto con el mensaje.'
-              : 'Al cotizar se descarga una imagen de tu diseño para adjuntarla en el chat.'}{' '}
+              : 'Al cotizar te mostramos cómo enviar la imagen de tu diseño por WhatsApp.'}{' '}
             Las zonas extra pueden cambiar el precio.
           </p>
         </div>

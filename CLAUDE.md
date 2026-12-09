@@ -41,12 +41,13 @@ subliarte/
     ├── hooks/useDialogo.js            (Escape, foco atrapado, bloqueo de scroll para carrito y lightbox)
     ├── utils/formato.js               (precios en COP)
     ├── utils/whatsapp.js              (enlace wa.me y texto ordenado del pedido)
-    ├── utils/imagenesDiseno.js        (PNG de las maquetas para adjuntar en WhatsApp)
+    ├── utils/imagenesDiseno.js        (PNG de las maquetas, compartir y descargar)
+    ├── utils/almacenImagenes.js       (guarda los PNG en el navegador con IndexedDB)
     ├── styles/global.css              (variables de marca, botones, títulos, utilidades)
     └── components/                    (un componente por sección, cada uno con su .css)
         Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, Personalizador (+ formasProductos.js, Maqueta, Pocillo3D), PruebaDiseno, Personaliza,
         ComoPedir, Historia, Trabajos, Lightbox, Footer, CarritoPanel,
-        BotonWhatsApp, Aviso, Imagen (foto o marcador), Icono, Revelar
+        BotonWhatsApp, EnviarDiseno (guía para enviar las imágenes), Aviso, Imagen (foto o marcador), Icono, Revelar
 ```
 
 Comandos (requiere Node.js 20 o superior):
@@ -140,8 +141,9 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
   - Pasos: producto y color → diseño por zona (imagen o texto con letra y color; ubicación y tamaño bolsillo/carta/doble carta en frente y espalda) → técnica (DTF, sublimación, asesoría; avisa si se elige sublimación en prenda oscura) → cantidad por talla → detalles del pedido (fecha y notas, opcionales).
   - Vista previa en SVG (`Maqueta.jsx`) con botones Frente/Espalda. El pocillo (`en3d: true` en `formasProductos.js`) se ve en 3D con `Pocillo3D.jsx`: un `<canvas>` que dibuja el cilindro columna por columna con el diseño envuelto; gira solo (salvo "menos movimiento"), se arrastra o se gira con un deslizador.
   - La imagen **no se sube a ningún servidor** (`URL.createObjectURL`, se libera con `revokeObjectURL`).
-  - PNG del diseño (`utils/imagenesDiseno.js`): al agregar se crea un PNG con la maqueta (frente, espalda…) y se guarda **solo en memoria** en el carrito (`imagenes`, por `idPersonalizacion`; se pierde al recargar). El PNG se rehace solo medio segundo después de cada cambio, para tenerlo listo al tocar "Cotizar".
-  - Envío de las imágenes: en **celular o tableta** se usa el menú "Compartir" (`navigator.share` con los PNG + el mensaje, que también se copia): el cliente elige WhatsApp y el chat de SUBLIARTE, y todo llega junto. En el **computador** (o si compartir falla) los PNG se descargan y se abre `wa.me` con el mensaje, porque un enlace de WhatsApp no puede llevar archivos.
+  - PNG del diseño (`utils/imagenesDiseno.js`): al agregar se crea un PNG con la maqueta (frente, espalda…) y se guarda en el carrito (`imagenes`, por `idPersonalizacion`) y en el navegador con IndexedDB (`utils/almacenImagenes.js`), así no se pierde al recargar; se borra cuando el diseño sale del pedido. El PNG se rehace solo medio segundo después de cada cambio, para tenerlo listo al tocar "Cotizar".
+  - Envío de las imágenes: en **celular o tableta** se usa el menú "Compartir" (`navigator.share` con los PNG + el mensaje, que también se copia): el cliente elige WhatsApp y el chat de SUBLIARTE, y todo llega junto. En el **computador** (o si compartir falla) se abre `EnviarDiseno.jsx`, una guía de 3 pasos: **Copiar** la imagen (portapapeles; o Descargar), **Abrir WhatsApp** (mensaje ya escrito) y **pegar con Ctrl + V**. Un enlace de WhatsApp no puede llevar archivos.
+  - El mensaje **no usa emojis "grandes"** (👋 📎 💰): WhatsApp para computador los muestra como "�" cuando llegan por enlace. Usar solo símbolos como ━ • ◦ ✔.
   - "Agregar al pedido" agrega una línea por talla con `agregar(producto, talla, color, { cantidad, personalizacion, idPersonalizacion })`. `personalizacion` es una lista de textos (zonas, técnica, fecha, notas) que sale en el carrito ("ver diseño") y en el mensaje de WhatsApp. "Cotizar por WhatsApp" envía solo ese diseño.
   - Validación: al menos una zona con diseño y, para agregar, al menos una unidad.
 - "Cotizar por WhatsApp": `mensajePedido(items, { imagenes })` en `src/utils/whatsapp.js` arma un mensaje ordenado por bloques (las tallas de un mismo diseño se juntan: color, tallas, diseño por zona, técnica, fecha, notas, valor, nombre del PNG) y el total; `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.

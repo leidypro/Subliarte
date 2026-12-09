@@ -7,6 +7,10 @@ import { useEffect, useRef } from 'react'
    - Mueve el foco a la ventana y lo mantiene dentro mientras está abierta (Tab).
    - Al cerrar, devuelve el foco al botón que la abrió.
    Uso: const ref = useDialogo(abierto, alCerrar)  y  <div ref={ref}>...</div> */
+// Cuántas ventanas hay abiertas (una puede abrirse encima de otra):
+// el scroll de la página se libera solo cuando se cierra la última.
+let ventanasAbiertas = 0
+
 export function useDialogo(abierto, alCerrar) {
   const ref = useRef(null)
   // Guardamos alCerrar en una ref para no reiniciar el efecto en cada render.
@@ -17,6 +21,7 @@ export function useDialogo(abierto, alCerrar) {
     if (!abierto) return
     const anterior = document.activeElement
     const contenedor = ref.current
+    ventanasAbiertas++
     document.body.classList.add('sin-scroll')
 
     // Elementos que se pueden enfocar (se ignoran los que están dentro de algo inerte)
@@ -47,7 +52,8 @@ export function useDialogo(abierto, alCerrar) {
     document.addEventListener('keydown', alPresionar)
     return () => {
       document.removeEventListener('keydown', alPresionar)
-      document.body.classList.remove('sin-scroll')
+      ventanasAbiertas--
+      if (ventanasAbiertas === 0) document.body.classList.remove('sin-scroll')
       anterior?.focus?.()
     }
   }, [abierto])

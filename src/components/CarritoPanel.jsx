@@ -3,8 +3,9 @@ import { NEGOCIO } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
-import { enlaceWhatsApp, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
-import { aArchivo, compartir, descargar, sePuedeCompartir } from '../utils/imagenesDiseno.js'
+import { enlaceWhatsApp, idDiseno, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
+import { aArchivo, compartir, sePuedeCompartir } from '../utils/imagenesDiseno.js'
+import EnviarDiseno from './EnviarDiseno.jsx'
 import Icono from './Icono.jsx'
 import './CarritoPanel.css'
 
@@ -17,12 +18,13 @@ export default function CarritoPanel() {
   const { seleccionados } = carrito
   const todosMarcados = seleccionados.length === carrito.items.length
   const [errorEnvio, setErrorEnvio] = useState('')
+  const [guiaEnvio, setGuiaEnvio] = useState(false) // ventana "Último paso: envía tu diseño"
 
   // PNG de los diseños marcados que todavía están en memoria (se pierden al recargar la página)
   const imagenesParaEnviar = {}
   seleccionados.forEach((item) => {
-    const imagen = item.idPersonalizacion && carrito.imagenes[item.idPersonalizacion]
-    if (imagen) imagenesParaEnviar[item.idPersonalizacion] = imagen
+    const imagen = carrito.imagenes[idDiseno(item)]
+    if (imagen) imagenesParaEnviar[idDiseno(item)] = imagen
   })
   const nombresImagenes = Object.fromEntries(Object.entries(imagenesParaEnviar).map(([id, img]) => [id, img.nombre]))
   const cantidadImagenes = Object.keys(imagenesParaEnviar).length
@@ -33,35 +35,21 @@ export default function CarritoPanel() {
   // En el celular las imágenes se envían junto con el mensaje (menú "Compartir")
   const conCompartir = sePuedeCompartir(archivos)
 
-  // Plan B (computador o si compartir falla): descarga los PNG y abre el chat con el mensaje
-  const descargarImagenes = () => {
-    Object.values(imagenesParaEnviar).forEach((img) => descargar(img.blob, img.nombre))
-    if (cantidadImagenes > 0) {
-      carrito.avisar(
-        cantidadImagenes === 1
-          ? 'Se descargó la imagen de tu diseño: adjúntala en el chat 📎'
-          : `Se descargaron ${cantidadImagenes} imágenes: adjúntalas en el chat 📎`,
-      )
-    }
-  }
-
   const alEnviar = (e) => {
     if (seleccionados.length === 0) {
       e.preventDefault()
       setErrorEnvio('Marca al menos un producto para cotizar.')
       return
     }
+    if (cantidadImagenes === 0) return // solo texto: el enlace abre WhatsApp
+    e.preventDefault()
     if (conCompartir) {
-      e.preventDefault()
-      compartir(archivos, mensaje).then((resultado) => {
-        if (resultado === 'error') {
-          descargarImagenes()
-          window.open(enlace, '_blank', 'noopener')
-        }
-      })
-      return
+      // Celular: imágenes + mensaje de una vez. Si falla, se muestra la guía.
+      compartir(archivos, mensaje).then((resultado) => resultado === 'error' && setGuiaEnvio(true))
+    } else {
+      // Computador: guía para copiar la imagen, abrir el chat y pegarla
+      setGuiaEnvio(true)
     }
-    descargarImagenes() // el enlace sigue y abre WhatsApp
   }
 
   // Confirmación antes de vaciar: una tarjeta encima del panel (sin ventanas del navegador)
@@ -244,8 +232,8 @@ export default function CarritoPanel() {
               {cantidadImagenes > 0 && (
                 <p className="carrito__nota carrito__nota--imagenes">
                   {conCompartir
-                    ? `📎 ${cantidadImagenes === 1 ? 'La imagen' : `Las ${cantidadImagenes} imágenes`} de tu diseño se envían con el mensaje: elige WhatsApp y el chat de ${NEGOCIO.nombre}.`
-                    : `📎 Se descargará${cantidadImagenes === 1 ? ' la imagen' : `n ${cantidadImagenes} imágenes`} de tu diseño para que la${cantidadImagenes === 1 ? '' : 's'} adjuntes en el chat.`}
+                    ? `${cantidadImagenes === 1 ? 'La imagen' : `Las ${cantidadImagenes} imágenes`} de tu diseño se envían con el mensaje: elige WhatsApp y el chat de ${NEGOCIO.nombre}.`
+                    : `Incluye ${cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño: te mostramos cómo enviarla${cantidadImagenes === 1 ? '' : 's'}.`}
                 </p>
               )}
               <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>
@@ -287,6 +275,10 @@ export default function CarritoPanel() {
           </div>
         )}
       </aside>
+
+      {guiaEnvio && (
+        <EnviarDiseno imagenes={Object.values(imagenesParaEnviar)} enlace={enlace} alCerrar={() => setGuiaEnvio(false)} />
+      )}
     </div>
   )
 }

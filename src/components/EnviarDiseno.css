@@ -1,0 +1,170 @@
+/* ---------- Ventana "Último paso: envía tu diseño" ---------- */
+.enviar {
+  position: fixed;
+  inset: 0;
+  z-index: 130; /* encima del carrito y del personalizador */
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.enviar__caja {
+  position: relative;
+  width: min(520px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 24px;
+  background: var(--blanco);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+}
+
+.enviar__cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fondo-suave);
+  color: var(--negro);
+  cursor: pointer;
+}
+
+.enviar__titulo {
+  margin: 0 2.5rem 0.35rem 0;
+  font-size: 1.35rem;
+}
+
+.enviar__texto {
+  margin: 0 0 1.25rem;
+  font-size: 0.92rem;
+  color: var(--gris-texto);
+}
+
+.enviar__pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enviar__pasos > li {
+  display: flex;
+  gap: 0.8rem;
+}
+
+.enviar__numero {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--magenta-texto);
+  color: var(--blanco);
+  font-weight: 800;
+  font-size: 0.85rem;
+}
+
+.enviar__paso {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  flex: 1;
+  min-width: 0;
+  padding-top: 0.2rem;
+  font-size: 0.9rem;
+  color: var(--gris-texto);
+}
+
+.enviar__paso strong {
+  font-size: 0.98rem;
+  color: var(--negro);
+}
+
+.enviar__paso kbd {
+  padding: 0.05rem 0.4rem;
+  border: 1px solid var(--gris-borde);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--fondo-suave);
+  font-family: inherit;
+  font-size: 0.9em;
+}
+
+.enviar__imagenes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin: 0.25rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.enviar__imagen {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem;
+  border: 1px solid var(--gris-borde);
+  border-radius: 14px;
+}
+
+.enviar__imagen img {
+  width: 96px;
+  height: 56px;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 8px;
+  background: var(--fondo-suave);
+}
+
+.enviar__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.enviar__boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 40px;
+  padding: 0.35rem 0.95rem;
+  border: 1.5px solid var(--negro);
+  border-radius: 999px;
+  background: var(--negro);
+  font: inherit;
+  font-weight: 800;
+  font-size: 0.88rem;
+  color: var(--blanco);
+  cursor: pointer;
+}
+
+.enviar__boton--suave {
+  background: var(--blanco);
+  color: var(--negro);
+}
+
+.enviar__boton--listo {
+  border-color: var(--verde-whatsapp);
+  background: var(--verde-whatsapp);
+}
+
+.enviar__boton:focus-visible,
+.enviar__cerrar:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.enviar__whatsapp {
+  align-self: flex-start;
+  margin-top: 0.2rem;
+}

@@ -9,12 +9,23 @@ export function enlaceWhatsApp(mensaje) {
 }
 
 // Datos del personalizador de una línea del carrito: { zonas, tecnica, fecha, notas }.
-// (Los pedidos guardados con la versión anterior traen una lista de textos.)
+// Los pedidos guardados con una versión anterior traen una lista de textos:
+// se separan las líneas de técnica, fecha y notas del resto (las zonas).
 export function datosPersonalizacion(personalizacion) {
   if (!personalizacion) return null
-  if (Array.isArray(personalizacion)) return { zonas: personalizacion }
-  return personalizacion
+  if (!Array.isArray(personalizacion)) return personalizacion
+  const datos = { zonas: [], tecnica: '', fecha: '', notas: '' }
+  personalizacion.forEach((linea) => {
+    if (linea.startsWith('Técnica: ')) datos.tecnica = linea.slice(9)
+    else if (linea.startsWith('Entrega deseada: ')) datos.fecha = linea.slice(17)
+    else if (linea.startsWith('Notas: ')) datos.notas = linea.slice(7)
+    else datos.zonas.push(linea)
+  })
+  return datos
 }
+
+// Id del diseño personalizado de una línea (los pedidos viejos lo tienen solo en la clave "…|p:id")
+export const idDiseno = (item) => item.idPersonalizacion || item.clave?.split('|p:')[1] || ''
 
 // Lo mismo, como lista de textos (para mostrar en el carrito)
 export function textosPersonalizacion(personalizacion) {
@@ -29,6 +40,8 @@ export function textosPersonalizacion(personalizacion) {
 }
 
 const SEPARADOR = '━━━━━━━━━━━━━━'
+// OJO: sin emojis "grandes" (👋 📎 💰…): WhatsApp para computador los muestra como "�"
+// cuando llegan desde un enlace. Los símbolos de aquí (━ • ◦ ✔) sí se ven bien.
 
 /* Arma el mensaje ordenado del pedido o la cotización.
    - items: líneas del carrito (las tallas de un mismo diseño se juntan en un bloque)
@@ -37,7 +50,7 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
   // Junta las líneas de un mismo diseño personalizado (una por talla)
   const grupos = []
   items.forEach((item) => {
-    const llave = item.idPersonalizacion || item.clave
+    const llave = idDiseno(item) || item.clave
     let grupo = grupos.find((g) => g.llave === llave)
     if (!grupo) {
       grupo = { llave, items: [] }
@@ -69,7 +82,7 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
       p?.fecha && `• Lo necesito para el: ${p.fecha}`,
       p?.notas && `• Notas: ${p.notas}`,
       unidades > 0 && `• Valor: ${unidades} × ${formatearPrecio(primero.precio)} = *${formatearPrecio(subtotal)}*`,
-      imagenes[grupo.llave] && `🖼️ Imagen: ${imagenes[grupo.llave]}`,
+      imagenes[grupo.llave] && `• Imagen del diseño: ${imagenes[grupo.llave]}`,
     ]
       .filter(Boolean)
       .join('\n')
@@ -79,20 +92,20 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
   const hayPersonalizados = grupos.some((g) => g.items[0].personalizacion)
 
   return [
-    `¡Hola ${NEGOCIO.nombre}! 👋`,
+    `¡Hola ${NEGOCIO.nombre}!`,
     grupos.length === 1 ? 'Quiero cotizar este producto:' : `Quiero cotizar estos ${grupos.length} productos:`,
     '',
     SEPARADOR,
     bloques.join(`\n${SEPARADOR}\n`),
     SEPARADOR,
     '',
-    total > 0 && `💰 *Total estimado: ${formatearPrecio(total)}* (${unidadesTotales} ${unidadesTotales === 1 ? 'unidad' : 'unidades'})`,
+    total > 0 && `*Total estimado: ${formatearPrecio(total)}* (${unidadesTotales} ${unidadesTotales === 1 ? 'unidad' : 'unidades'})`,
     total > 0 && '_El precio final me lo confirman por aquí._',
     total > 0 && '',
     cantidadImagenes > 0
-      ? `📎 Te adjunto ${cantidadImagenes === 1 ? 'la imagen' : `las ${cantidadImagenes} imágenes`} del diseño.`
+      ? `✔ Te envío ${cantidadImagenes === 1 ? 'la imagen' : `las ${cantidadImagenes} imágenes`} del diseño por aquí.`
       : hayPersonalizados
-        ? '📎 Ahora te envío mi diseño por aquí.'
+        ? '✔ Te envío mi diseño por aquí.'
         : '¡Gracias!',
   ]
     .filter((linea) => linea !== false)

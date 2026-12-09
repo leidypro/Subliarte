@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { borrarImagenGuardada, guardarImagenGuardada, leerImagenesGuardadas } from '../utils/almacenImagenes.js'
+import { idDiseno } from '../utils/whatsapp.js'
 
 /* =====================================================================
    CARRITO
@@ -26,8 +28,27 @@ export function CarritoProvider({ children }) {
   // Texto que se anuncia a lectores de pantalla y se muestra como aviso.
   const [aviso, setAviso] = useState('')
   // PNG de los diseños personalizados: { idPersonalizacion: { blob, nombre } }.
-  // Solo se guardan mientras la página está abierta (son muy pesados para localStorage).
+  // Se guardan en el navegador con IndexedDB (son muy pesados para localStorage).
   const [imagenes, setImagenes] = useState({})
+  const [imagenesLeidas, setImagenesLeidas] = useState(false)
+
+  // Al abrir la página se recuperan las imágenes guardadas
+  useEffect(() => {
+    leerImagenesGuardadas().then((guardadas) => {
+      setImagenes((actuales) => ({ ...guardadas, ...actuales }))
+      setImagenesLeidas(true)
+    })
+  }, [])
+
+  // Si un diseño ya no está en el pedido (se quitó o se vació), se borra su imagen
+  useEffect(() => {
+    if (!imagenesLeidas) return
+    const enUso = new Set(items.map(idDiseno).filter(Boolean))
+    const sobrantes = Object.keys(imagenes).filter((id) => !enUso.has(id))
+    if (sobrantes.length === 0) return
+    sobrantes.forEach(borrarImagenGuardada)
+    setImagenes((actuales) => Object.fromEntries(Object.entries(actuales).filter(([id]) => enUso.has(id))))
+  }, [items, imagenes, imagenesLeidas])
 
   // Cada vez que cambian los productos, se guardan en localStorage.
   useEffect(() => {
@@ -101,6 +122,7 @@ export function CarritoProvider({ children }) {
 
   function guardarImagen(idPersonalizacion, imagen) {
     setImagenes((actuales) => ({ ...actuales, [idPersonalizacion]: imagen }))
+    guardarImagenGuardada(idPersonalizacion, imagen)
   }
 
   function quitar(clave) {

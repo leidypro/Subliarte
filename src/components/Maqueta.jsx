@@ -1,0 +1,231 @@
+import { PERSONALIZADOR } from '../data/tienda.js'
+
+/* =====================================================================
+   MAQUETA (dibujo SVG del producto con los diseños del cliente)
+   La usa el personalizador para la vista previa y también para crear
+   los PNG que se envían por WhatsApp (por eso no depende de nada de la
+   pantalla). Aquí también están las funciones de ayuda del diseño.
+   ===================================================================== */
+
+const { tamanos: TAMANOS, ubicaciones: UBICACIONES, letras: LETRAS, coloresTexto: COLORES_TEXTO } = PERSONALIZADOR
+
+// ¿El color es oscuro? (para poner letra blanca o negra y avisar sobre la sublimación)
+export function esOscuro(hex) {
+  const n = parseInt(hex.slice(1), 16)
+  return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 140
+}
+
+// Parte un texto largo en dos líneas, cortando en el espacio más cercano a la mitad
+export function partirTexto(texto) {
+  if (texto.length <= 12 || !texto.includes(' ')) return [texto]
+  const mitad = texto.length / 2
+  let corte = -1
+  for (let i = 0; i < texto.length; i++) {
+    if (texto[i] === ' ' && (corte === -1 || Math.abs(i - mitad) < Math.abs(corte - mitad))) corte = i
+  }
+  return [texto.slice(0, corte), texto.slice(corte + 1)]
+}
+
+export const tieneDiseno = (d) => Boolean(d && (d.modo === 'imagen' ? d.imagen : d.texto.trim()))
+
+// La ubicación "pecho" solo admite tamaño bolsillo
+export const tamanoDe = (d) => (UBICACIONES.find((u) => u.id === d.ubicacion)?.bolsillo ? 'bolsillo' : d.tamano)
+
+// Fondo donde va el diseño (en la gorra trucker siempre es el panel blanco)
+export const fondoZona = (zona, fondo) => (zona.sobreBlanco ? '#FFFFFF' : fondo)
+
+// Color de la letra elegido o, si está en automático, blanco o negro según el fondo
+export const colorLetra = (zona, d, fondo) =>
+  COLORES_TEXTO.find((c) => c.nombre === d.colorTexto) ||
+  (esOscuro(fondoZona(zona, fondo)) ? COLORES_TEXTO[1] : COLORES_TEXTO[0])
+
+export const letraDe = (d) => LETRAS.find((l) => l.id === d.letra) || LETRAS[0]
+
+// Tamaño de letra para que el texto quepa en un rectángulo de ancho w y alto h
+export const tamanoLetraPara = (lineas, w, h) =>
+  Math.min(h / (lineas.length * 1.25), (w * 1.75) / Math.max(...lineas.map((l) => l.length), 3))
+
+// Rectángulo donde se dibuja el diseño dentro del área de impresión de la zona
+export function rectDiseno(zona, d) {
+  const a = zona.area
+  const escala = zona.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d))?.escala || 1 : 1
+  const w = a.w * escala
+  const h = a.h * escala
+  // Pecho izquierdo de quien la usa = lado derecho del dibujo (la vemos de frente)
+  if (zona.conUbicacion && d.ubicacion === 'pecho-izquierdo') return { x: a.x + a.w - w, y: a.y, w, h }
+  if (zona.conUbicacion && d.ubicacion === 'pecho-derecho') return { x: a.x, y: a.y, w, h }
+  // Centrado de lado a lado y un poco hacia arriba (como se estampa normalmente)
+  return { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) * 0.3, w, h }
+}
+
+/* Props:
+   - forma, vista: dibujo del producto (formasProductos.js) y lado a mostrar
+   - fondo: color del producto
+   - disenos: { zona: diseño }
+   - idBase: texto único para los ids internos del SVG
+   - zonaGuia: zona con el marco punteado (o null para no mostrarlo)
+   - descripcion: texto para lectores de pantalla (sin él, el SVG queda oculto para ellos)
+   - alErrorImagen(zona): si una imagen no se puede mostrar */
+export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia = null, descripcion, alErrorImagen, className }) {
+  const v = forma.vistas[vista]
+  const zonas = Object.entries(forma.zonas).filter(([, z]) => z.vista === vista)
+  const colorGuia = zonaGuia && esOscuro(fondoZona(zonaGuia, fondo)) ? '#fff' : '#111'
+
+  return (
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 400 400"
+      className={className}
+      {...(descripcion ? { role: 'img', 'aria-label': descripcion } : { 'aria-hidden': true })}
+    >
+      <defs>
+        {/* Para la luz: la silueta completa del producto */}
+        <clipPath id={`${idBase}-cuerpo`}>
+          {v.cuerpo.map((parte, i) => (
+            <path key={i} d={parte.d} />
+          ))}
+        </clipPath>
+        {zonas.map(([z, zn]) => (
+          <clipPath key={z} id={`${idBase}-zona-${z}`}>
+            <rect x={zn.area.x} y={zn.area.y} width={zn.area.w} height={zn.area.h} />
+          </clipPath>
+        ))}
+        {/* Sombra suave a los lados para dar volumen */}
+        <linearGradient id={`${idBase}-luz`} x1="0" x2="1">
+          <stop offset="0" stopColor="#000" stopOpacity="0.16" />
+          <stop offset="0.25" stopColor="#fff" stopOpacity="0.14" />
+          <stop offset="0.7" stopColor="#000" stopOpacity="0" />
+          <stop offset="1" stopColor="#000" stopOpacity="0.18" />
+        </linearGradient>
+        {/* Puntitos de la malla de la gorra */}
+        <pattern id={`${idBase}-malla`} width="8" height="8" patternUnits="userSpaceOnUse">
+          <circle cx="4" cy="4" r="1.6" fill="#fff" fillOpacity="0.35" />
+        </pattern>
+      </defs>
+
+      {/* Sombra en el piso */}
+      <ellipse cx="200" cy="364" rx="130" ry="10" fill="#000" opacity="0.08" />
+
+      {v.malla && (
+        <>
+          <path d={v.malla} fill={fondo} stroke="#000" strokeOpacity="0.14" strokeWidth="2" />
+          <path d={v.malla} fill={`url(#${idBase}-malla)`} />
+        </>
+      )}
+
+      {/* Asa (bolso) */}
+      {v.asa && (
+        <>
+          <path d={v.asa} fill="none" stroke={fondo} strokeWidth="18" strokeLinecap="round" />
+          <path d={v.asa} fill="none" stroke="#000" strokeOpacity="0.15" strokeWidth="18" strokeLinecap="round" />
+        </>
+      )}
+
+      {/* Cuerpo del producto */}
+      {v.cuerpo.map((parte, i) => (
+        <g key={i}>
+          <path
+            d={parte.d}
+            fill={parte.blanco ? '#FFFFFF' : fondo}
+            stroke="#000"
+            strokeOpacity="0.14"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+          {parte.sombra && <path d={parte.d} fill="#000" fillOpacity="0.12" />}
+        </g>
+      ))}
+
+      {/* Interior (cuello de la camiseta, capota) un poco más oscuro */}
+      {v.interior && (
+        <>
+          <path d={v.interior} fill={fondo} />
+          <path d={v.interior} fill="#000" fillOpacity="0.2" />
+        </>
+      )}
+
+      {/* Diseños del cliente, cada uno recortado a su zona */}
+      {zonas.map(([z, zn]) => {
+        const d = disenos[z]
+        if (!tieneDiseno(d)) return null
+        const r = rectDiseno(zn, d)
+        if (d.modo === 'imagen') {
+          return (
+            <g key={z} clipPath={`url(#${idBase}-zona-${z})`}>
+              <image
+                href={d.imagen.url}
+                x={r.x}
+                y={r.y}
+                width={r.w}
+                height={r.h}
+                preserveAspectRatio="xMidYMid meet"
+                onError={alErrorImagen ? () => alErrorImagen(z) : undefined}
+              />
+            </g>
+          )
+        }
+        // Texto: en una o dos líneas, con la letra tan grande como quepa
+        const lineas = partirTexto(d.texto.trim())
+        const letra = letraDe(d)
+        return (
+          <g key={z} clipPath={`url(#${idBase}-zona-${z})`}>
+            <text
+              x={r.x + r.w / 2}
+              y={r.y + r.h / 2}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontFamily={letra.familia}
+              fontWeight={letra.peso}
+              fontSize={tamanoLetraPara(lineas, r.w, r.h)}
+              fill={colorLetra(zn, d, fondo).hex}
+            >
+              {lineas.map((linea, i) => (
+                <tspan key={i} x={r.x + r.w / 2} dy={i === 0 ? `${-(lineas.length - 1) * 0.55}em` : '1.1em'}>
+                  {linea}
+                </tspan>
+              ))}
+            </text>
+          </g>
+        )
+      })}
+
+      {/* Luz y sombra encima de todo (también sobre el diseño, para que se vea "puesto") */}
+      <rect x="0" y="0" width="400" height="400" fill={`url(#${idBase}-luz)`} clipPath={`url(#${idBase}-cuerpo)`} />
+      {v.lineas && <path d={v.lineas} fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />}
+      {v.boton && <circle {...v.boton} fill={fondo} stroke="#000" strokeOpacity="0.2" strokeWidth="2" />}
+
+      {/* Marco punteado: muestra dónde va la zona que se está editando */}
+      {zonaGuia && zonaGuia.vista === vista && (
+        <g className="perso__guia">
+          <rect
+            x={zonaGuia.area.x - 3}
+            y={zonaGuia.area.y - 3}
+            width={zonaGuia.area.w + 6}
+            height={zonaGuia.area.h + 6}
+            rx="8"
+            fill="none"
+            stroke={colorGuia}
+            strokeOpacity="0.5"
+            strokeWidth="2"
+            strokeDasharray="7 6"
+          />
+          {!zonas.some(([z, zn]) => zn === zonaGuia && tieneDiseno(disenos[z])) && zonaGuia.area.w > 60 && (
+            <text
+              x={zonaGuia.area.x + zonaGuia.area.w / 2}
+              y={zonaGuia.area.y + zonaGuia.area.h / 2}
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fontFamily="Nunito, sans-serif"
+              fontWeight="800"
+              fontSize="14"
+              fill={colorGuia}
+              fillOpacity="0.6"
+            >
+              Tu diseño aquí
+            </text>
+          )}
+        </g>
+      )}
+    </svg>
+  )
+}

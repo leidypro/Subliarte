@@ -8,33 +8,93 @@ export function enlaceWhatsApp(mensaje) {
   return `https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(mensaje)}`
 }
 
-// Arma el texto del pedido con cada producto del carrito y el total.
-export function mensajePedido(items, total) {
-  const lineas = items.map((item, i) => {
-    const detalles = []
-    if (item.talla) detalles.push(`${item.nombreTalla || 'Talla'}: ${item.talla}`)
-    if (item.color) detalles.push(`Color: ${item.color}`)
-    const subtotal = item.precio * item.cantidad
+// Datos del personalizador de una línea del carrito: { zonas, tecnica, fecha, notas }.
+// (Los pedidos guardados con la versión anterior traen una lista de textos.)
+export function datosPersonalizacion(personalizacion) {
+  if (!personalizacion) return null
+  if (Array.isArray(personalizacion)) return { zonas: personalizacion }
+  return personalizacion
+}
+
+// Lo mismo, como lista de textos (para mostrar en el carrito)
+export function textosPersonalizacion(personalizacion) {
+  const p = datosPersonalizacion(personalizacion)
+  if (!p) return []
+  return [
+    ...p.zonas,
+    p.tecnica && `Técnica: ${p.tecnica}`,
+    p.fecha && `Para el: ${p.fecha}`,
+    p.notas && `Notas: ${p.notas}`,
+  ].filter(Boolean)
+}
+
+const SEPARADOR = '━━━━━━━━━━━━━━'
+
+/* Arma el mensaje ordenado del pedido o la cotización.
+   - items: líneas del carrito (las tallas de un mismo diseño se juntan en un bloque)
+   - imagenes: { idPersonalizacion: 'nombre-del-archivo.png' } de los PNG que el cliente adjunta */
+export function mensajePedido(items, { imagenes = {} } = {}) {
+  // Junta las líneas de un mismo diseño personalizado (una por talla)
+  const grupos = []
+  items.forEach((item) => {
+    const llave = item.idPersonalizacion || item.clave
+    let grupo = grupos.find((g) => g.llave === llave)
+    if (!grupo) {
+      grupo = { llave, items: [] }
+      grupos.push(grupo)
+    }
+    grupo.items.push(item)
+  })
+
+  let unidadesTotales = 0
+  let total = 0
+  const bloques = grupos.map((grupo, i) => {
+    const primero = grupo.items[0]
+    const unidades = grupo.items.reduce((suma, item) => suma + item.cantidad, 0)
+    const subtotal = grupo.items.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
+    unidadesTotales += unidades
+    total += subtotal
+    const tallas = grupo.items.filter((item) => item.talla && item.cantidad > 0)
+    const p = datosPersonalizacion(primero.personalizacion)
+
     return [
-      `${i + 1}. *${item.nombre}*`,
-      detalles.length ? `   ${detalles.join(' | ')}` : null,
-      // Productos del personalizador: cada zona, técnica, fecha y notas
-      ...(item.personalizacion || []).map((linea) => `   - ${linea}`),
-      `   Cantidad: ${item.cantidad} x ${formatearPrecio(item.precio)} = ${formatearPrecio(subtotal)}`,
+      `*${i + 1}. ${primero.nombre}*${p ? ' (personalizado)' : ''}`,
+      primero.color && `• Color: ${primero.color}`,
+      tallas.length
+        ? `• ${primero.nombreTalla || 'Talla'}: ${tallas.map((item) => `${item.talla} × ${item.cantidad}`).join('  ·  ')}`
+        : `• Cantidad: ${unidades > 0 ? unidades : 'por definir'}`,
+      p?.zonas.length && '• Diseño:',
+      ...(p?.zonas || []).map((zona) => `    ◦ ${zona}`),
+      p?.tecnica && `• Técnica: ${p.tecnica}`,
+      p?.fecha && `• Lo necesito para el: ${p.fecha}`,
+      p?.notas && `• Notas: ${p.notas}`,
+      unidades > 0 && `• Valor: ${unidades} × ${formatearPrecio(primero.precio)} = *${formatearPrecio(subtotal)}*`,
+      imagenes[grupo.llave] && `🖼️ Imagen: ${imagenes[grupo.llave]}`,
     ]
       .filter(Boolean)
       .join('\n')
   })
 
+  const cantidadImagenes = grupos.filter((g) => imagenes[g.llave]).length
+  const hayPersonalizados = grupos.some((g) => g.items[0].personalizacion)
+
   return [
-    `¡Hola ${NEGOCIO.nombre}! 👋 Quiero hacer este pedido:`,
+    `¡Hola ${NEGOCIO.nombre}! 👋`,
+    grupos.length === 1 ? 'Quiero cotizar este producto:' : `Quiero cotizar estos ${grupos.length} productos:`,
     '',
-    lineas.join('\n\n'),
+    SEPARADOR,
+    bloques.join(`\n${SEPARADOR}\n`),
+    SEPARADOR,
     '',
-    `*Total estimado: ${formatearPrecio(total)}*`,
-    '',
-    items.some((item) => item.personalizacion?.some((linea) => linea.includes('imagen "')))
-      ? 'Ahora te envío mis imágenes por aquí. ¡Gracias!'
-      : 'Ahora te envío mi diseño por aquí. ¡Gracias!',
-  ].join('\n')
+    total > 0 && `💰 *Total estimado: ${formatearPrecio(total)}* (${unidadesTotales} ${unidadesTotales === 1 ? 'unidad' : 'unidades'})`,
+    total > 0 && '_El precio final me lo confirman por aquí._',
+    total > 0 && '',
+    cantidadImagenes > 0
+      ? `📎 Te adjunto ${cantidadImagenes === 1 ? 'la imagen' : `las ${cantidadImagenes} imágenes`} del diseño.`
+      : hayPersonalizados
+        ? '📎 Ahora te envío mi diseño por aquí.'
+        : '¡Gracias!',
+  ]
+    .filter((linea) => linea !== false)
+    .join('\n')
 }

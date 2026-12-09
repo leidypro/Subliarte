@@ -908,3 +908,79 @@
     max-width: 320px;
   }
 }
+
+/* ---------- Pocillo en 3D ---------- */
+.pocillo3d {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 0;
+}
+
+.pocillo3d__lienzo {
+  aspect-ratio: 1 / 1;
+  height: auto;
+  cursor: grab;
+  touch-action: pan-y; /* se puede bajar la página con el dedo; de lado, gira */
+}
+
+.pocillo3d__lienzo:active {
+  cursor: grabbing;
+}
+
+.pocillo3d__controles {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: min(300px, 100%);
+}
+
+.pocillo3d__boton {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 50%;
+  background: var(--blanco);
+  color: var(--negro);
+  cursor: pointer;
+}
+
+.pocillo3d__boton:focus-visible,
+.pocillo3d__rango input:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.pocillo3d__rango {
+  flex: 1;
+}
+
+.pocillo3d__rango input {
+  width: 100%;
+  accent-color: var(--magenta-texto);
+  cursor: pointer;
+}
+
+.pocillo3d__ayuda {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--gris-texto);
+}
+
+/* En la ventana del computador el pocillo ocupa el alto libre */
+@media (min-width: 900px) {
+  .perso--ventana .pocillo3d {
+    flex: 1 1 0;
+    justify-content: center;
+  }
+  .perso--ventana .pocillo3d__lienzo {
+    flex: 0 1 auto;
+    width: auto;
+    max-width: 100%;
+    max-height: calc(100% - 80px);
+  }
+}

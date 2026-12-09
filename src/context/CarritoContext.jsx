@@ -25,6 +25,9 @@ export function CarritoProvider({ children }) {
   const [abierto, setAbierto] = useState(false)
   // Texto que se anuncia a lectores de pantalla y se muestra como aviso.
   const [aviso, setAviso] = useState('')
+  // PNG de los diseños personalizados: { idPersonalizacion: { blob, nombre } }.
+  // Solo se guardan mientras la página está abierta (son muy pesados para localStorage).
+  const [imagenes, setImagenes] = useState({})
 
   // Cada vez que cambian los productos, se guardan en localStorage.
   useEffect(() => {
@@ -53,7 +56,7 @@ export function CarritoProvider({ children }) {
       const existente = actuales.find((item) => item.clave === clave)
       if (existente) {
         return actuales.map((item) =>
-          item.clave === clave ? { ...item, cantidad: item.cantidad + cantidad } : item
+          item.clave === clave ? { ...item, cantidad: item.cantidad + cantidad, seleccionado: true } : item
         )
       }
       return [
@@ -68,6 +71,8 @@ export function CarritoProvider({ children }) {
           color,
           cantidad,
           personalizacion,
+          idPersonalizacion,
+          seleccionado: true, // marcado para cotizar
         },
       ]
     })
@@ -83,6 +88,21 @@ export function CarritoProvider({ children }) {
     )
   }
 
+  // Marca o desmarca un producto para incluirlo (o no) en la cotización
+  function alternarSeleccion(clave) {
+    setItems((actuales) =>
+      actuales.map((item) => (item.clave === clave ? { ...item, seleccionado: item.seleccionado === false } : item))
+    )
+  }
+
+  function seleccionarTodo(valor) {
+    setItems((actuales) => actuales.map((item) => ({ ...item, seleccionado: valor })))
+  }
+
+  function guardarImagen(idPersonalizacion, imagen) {
+    setImagenes((actuales) => ({ ...actuales, [idPersonalizacion]: imagen }))
+  }
+
   function quitar(clave) {
     setItems((actuales) => actuales.filter((item) => item.clave !== clave))
   }
@@ -92,12 +112,15 @@ export function CarritoProvider({ children }) {
   }
 
   const cantidadTotal = items.reduce((suma, item) => suma + item.cantidad, 0)
-  const total = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
+  // Los productos guardados antes de existir la selección cuentan como marcados
+  const seleccionados = items.filter((item) => item.seleccionado !== false)
+  const total = seleccionados.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
 
   const valor = {
     items,
     cantidadTotal,
-    total,
+    seleccionados,
+    total, // solo de los productos marcados para cotizar
     abierto,
     abrir: () => setAbierto(true),
     cerrar: () => setAbierto(false),
@@ -105,7 +128,12 @@ export function CarritoProvider({ children }) {
     cambiarCantidad,
     quitar,
     vaciar,
+    alternarSeleccion,
+    seleccionarTodo,
+    imagenes,
+    guardarImagen,
     aviso,
+    avisar: setAviso,
   }
 
   return <CarritoContext.Provider value={valor}>{children}</CarritoContext.Provider>

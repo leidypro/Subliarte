@@ -72,6 +72,8 @@ export const FORMAS = {
 
   pocillos: {
     icono: 'pocillo',
+    // en3d: se muestra con Pocillo3D.jsx (cilindro que gira) en vez del dibujo plano
+    en3d: true,
     vistas: {
       frente: {
         asa: 'M279,150 C345,142 348,280 279,272',
@@ -81,7 +83,7 @@ export const FORMAS = {
       },
     },
     zonas: {
-      frente: { nombre: 'Diseño', vista: 'frente', area: { x: 122, y: 145, w: 136, h: 150 } },
+      frente: { nombre: 'Frente', vista: 'frente', area: { x: 122, y: 145, w: 136, h: 150 } },
     },
     tecnicas: ['sublimacion'],
   },

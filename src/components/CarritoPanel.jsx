@@ -2,15 +2,46 @@ import { useEffect, useRef, useState } from 'react'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
-import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
+import { enlaceWhatsApp, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
+import { descargar } from '../utils/imagenesDiseno.js'
 import Icono from './Icono.jsx'
 import './CarritoPanel.css'
 
-// Panel lateral con el pedido. Desde aquí se envía todo por WhatsApp.
+// Panel lateral con el pedido. Cada producto tiene una casilla para elegir
+// si entra en la cotización; solo los marcados se envían por WhatsApp.
 export default function CarritoPanel() {
   const carrito = useCarrito()
   const ref = useDialogo(carrito.abierto, carrito.cerrar)
   const vacio = carrito.items.length === 0
+  const { seleccionados } = carrito
+  const todosMarcados = seleccionados.length === carrito.items.length
+  const [errorEnvio, setErrorEnvio] = useState('')
+
+  // PNG de los diseños marcados que todavía están en memoria (se pierden al recargar la página)
+  const imagenesParaEnviar = {}
+  seleccionados.forEach((item) => {
+    const imagen = item.idPersonalizacion && carrito.imagenes[item.idPersonalizacion]
+    if (imagen) imagenesParaEnviar[item.idPersonalizacion] = imagen
+  })
+  const nombresImagenes = Object.fromEntries(Object.entries(imagenesParaEnviar).map(([id, img]) => [id, img.nombre]))
+  const cantidadImagenes = Object.keys(imagenesParaEnviar).length
+
+  // Al enviar: descarga los PNG (para adjuntarlos en el chat) y deja que se abra WhatsApp
+  const alEnviar = (e) => {
+    if (seleccionados.length === 0) {
+      e.preventDefault()
+      setErrorEnvio('Marca al menos un producto para cotizar.')
+      return
+    }
+    Object.values(imagenesParaEnviar).forEach((img) => descargar(img.blob, img.nombre))
+    if (cantidadImagenes > 0) {
+      carrito.avisar(
+        cantidadImagenes === 1
+          ? 'Se descargó la imagen de tu diseño: adjúntala en el chat 📎'
+          : `Se descargaron ${cantidadImagenes} imágenes: adjúntalas en el chat 📎`,
+      )
+    }
+  }
 
   // Confirmación antes de vaciar: una tarjeta encima del panel (sin ventanas del navegador)
   const [confirmando, setConfirmando] = useState(false)
@@ -75,9 +106,45 @@ export default function CarritoPanel() {
           </div>
         ) : (
           <>
+            {/* Marcar o desmarcar todo de una vez */}
+            <div className="carrito__seleccion">
+              <span>
+                {seleccionados.length} de {carrito.items.length} para cotizar
+              </span>
+              <button
+                type="button"
+                onClick={() => {
+                  carrito.seleccionarTodo(!todosMarcados)
+                  setErrorEnvio('')
+                }}
+              >
+                {todosMarcados ? 'Desmarcar todo' : 'Marcar todo'}
+              </button>
+            </div>
             <ul className="carrito__lista">
               {carrito.items.map((item) => (
-                <li key={item.clave} className="carrito__item">
+                <li
+                  key={item.clave}
+                  className={`carrito__item ${item.seleccionado === false ? 'carrito__item--fuera' : ''}`}
+                >
+                  {/* Casilla: ¿entra en la cotización? */}
+                  <label className="carrito__marcar">
+                    <input
+                      type="checkbox"
+                      checked={item.seleccionado !== false}
+                      onChange={() => {
+                        carrito.alternarSeleccion(item.clave)
+                        setErrorEnvio('')
+                      }}
+                    />
+                    <span className="carrito__casilla" aria-hidden="true">
+                      <Icono nombre="listo" tamano={14} />
+                    </span>
+                    <span className="solo-lector">
+                      Cotizar {item.nombre}
+                      {item.talla ? ` talla ${item.talla}` : ''}
+                    </span>
+                  </label>
                   <div className="carrito__info">
                     <p className="carrito__nombre">{item.nombre}</p>
                     <p className="carrito__detalle">
@@ -87,14 +154,14 @@ export default function CarritoPanel() {
                     </p>
                     {/* Producto del personalizador: zonas, técnica, fecha y notas */}
                     {/* (se despliega al tocar, para que la lista no quede tan larga) */}
-                    {item.personalizacion?.length > 0 && (
+                    {item.personalizacion && (
                       <details className="carrito__personalizacion">
                         <summary>
                           <Icono nombre="pincel" tamano={14} />
                           Personalizado · ver diseño
                         </summary>
                         <ul>
-                          {item.personalizacion.map((linea) => (
+                          {textosPersonalizacion(item.personalizacion).map((linea) => (
                             <li key={linea}>{linea}</li>
                           ))}
                         </ul>
@@ -132,21 +199,33 @@ export default function CarritoPanel() {
 
             <div className="carrito__pie">
               <p className="carrito__total">
-                <span>Total estimado</span>
+                <span>{todosMarcados ? 'Total estimado' : 'Total de lo marcado'}</span>
                 <strong>{formatearPrecio(carrito.total)}</strong>
               </p>
               <p className="carrito__nota">
                 El precio final se confirma por WhatsApp según tu diseño y la cantidad. El envío se cotiza aparte.
               </p>
+              {errorEnvio && (
+                <p className="producto__error carrito__error" role="alert">
+                  {errorEnvio}
+                </p>
+              )}
               <a
                 className="boton boton--whatsapp boton--bloque"
-                href={enlaceWhatsApp(mensajePedido(carrito.items, carrito.total))}
+                href={enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: nombresImagenes }))}
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={alEnviar}
               >
                 <Icono nombre="whatsapp" />
-                Enviar pedido por WhatsApp
+                {todosMarcados ? 'Cotizar todo por WhatsApp' : 'Cotizar lo marcado por WhatsApp'}
               </a>
+              {cantidadImagenes > 0 && (
+                <p className="carrito__nota carrito__nota--imagenes">
+                  📎 Se descargará {cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño para
+                  que la{cantidadImagenes === 1 ? '' : 's'} adjuntes en el chat.
+                </p>
+              )}
               <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>
                 Vaciar pedido
               </button>

@@ -1,11 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { NEGOCIO, PERSONALIZADOR, PRODUCTOS } from '../data/tienda.js'
+import { PERSONALIZADOR, PRODUCTOS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
-import { enlaceWhatsApp } from '../utils/whatsapp.js'
+import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
+import { crearPNG, descargar, svgALienzo } from '../utils/imagenesDiseno.js'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
+import Maqueta, { colorLetra as colorLetraDe, esOscuro, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
+import Pocillo3D, { crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
 import Icono from './Icono.jsx'
 import './Personalizador.css'
 
@@ -20,6 +23,9 @@ import './Personalizador.css'
      (VentanaPersonalizador, más abajo).
    Las imágenes NUNCA salen del navegador: se muestran con
    URL.createObjectURL y se liberan con URL.revokeObjectURL.
+   Al agregar o cotizar se crea un PNG con la maqueta (frente, espalda…)
+   para que el cliente lo adjunte en WhatsApp.
+   El dibujo está en Maqueta.jsx (SVG) y el pocillo en 3D en Pocillo3D.jsx.
    ===================================================================== */
 
 const { tamanos: TAMANOS, tecnicas: TECNICAS, ubicaciones: UBICACIONES, letras: LETRAS, coloresTexto: COLORES_TEXTO } =
@@ -28,23 +34,6 @@ const { tamanos: TAMANOS, tecnicas: TECNICAS, ubicaciones: UBICACIONES, letras: 
 // Productos que tienen dibujo (camisetas, buzos, pocillos, gorras y bolsos)
 export const PRODUCTOS_PERSONALIZABLES = PRODUCTOS.filter((p) => FORMAS[p.categoria])
 export const sePuedePersonalizar = (producto) => Boolean(FORMAS[producto.categoria])
-
-// ¿El color es oscuro? (para poner letra blanca o negra y avisar sobre la sublimación)
-function esOscuro(hex) {
-  const n = parseInt(hex.slice(1), 16)
-  return 0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255) < 140
-}
-
-// Parte un texto largo en dos líneas, cortando en el espacio más cercano a la mitad
-function partirTexto(texto) {
-  if (texto.length <= 12 || !texto.includes(' ')) return [texto]
-  const mitad = texto.length / 2
-  let corte = -1
-  for (let i = 0; i < texto.length; i++) {
-    if (texto[i] === ' ' && (corte === -1 || Math.abs(i - mitad) < Math.abs(corte - mitad))) corte = i
-  }
-  return [texto.slice(0, corte), texto.slice(corte + 1)]
-}
 
 // Fecha de hoy en formato AAAA-MM-DD (hora de Colombia del navegador), para el calendario
 function hoyISO() {
@@ -59,27 +48,17 @@ const fechaLegible = (iso) => iso.split('-').reverse().join('/')
 // Diseño vacío de una zona. colorTexto '' = automático (blanco o negro según la prenda)
 const DISENO_NUEVO = { modo: 'imagen', imagen: null, texto: '', letra: LETRAS[0].id, colorTexto: '', tamano: 'carta', ubicacion: 'centro' }
 
-const tieneDiseno = (d) => Boolean(d && (d.modo === 'imagen' ? d.imagen : d.texto.trim()))
-
-// La ubicación "pecho" solo admite tamaño bolsillo
-const tamanoDe = (d) => (UBICACIONES.find((u) => u.id === d.ubicacion)?.bolsillo ? 'bolsillo' : d.tamano)
-
-// Rectángulo donde se dibuja el diseño dentro del área de impresión de la zona
-function rectDiseno(zona, d) {
-  const a = zona.area
-  const escala = zona.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d))?.escala || 1 : 1
-  const w = a.w * escala
-  const h = a.h * escala
-  // Pecho izquierdo de quien la usa = lado derecho del dibujo (la vemos de frente)
-  if (zona.conUbicacion && d.ubicacion === 'pecho-izquierdo') return { x: a.x + a.w - w, y: a.y, w, h }
-  if (zona.conUbicacion && d.ubicacion === 'pecho-derecho') return { x: a.x, y: a.y, w, h }
-  // Centrado de lado a lado y un poco hacia arriba (como se estampa normalmente)
-  return { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) * 0.3, w, h }
+// Abre una pestaña en blanco (en el mismo clic, para que el navegador no la bloquee)
+// y luego la lleva a WhatsApp cuando el PNG está listo.
+function abrirPestana() {
+  const pestana = window.open('', '_blank')
+  if (pestana) pestana.opener = null
+  return pestana
 }
 
 export default function Personalizador({ productoInicial, enVentana = false, alTerminar }) {
   const id = useId()
-  const { agregar } = useCarrito()
+  const { agregar, guardarImagen } = useCarrito()
 
   const [producto, setProducto] = useState(productoInicial || PRODUCTOS_PERSONALIZABLES[0])
   const [color, setColor] = useState(producto.colores?.[0])
@@ -95,6 +74,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
 
   const refDiseno = useRef(null)
   const refCantidades = useRef(null)
+  const refsExportar = useRef({}) // los SVG escondidos que se convierten en PNG
+  const [procesando, setProcesando] = useState(false)
 
   // Al cerrar o salir de la página se liberan todas las imágenes de la memoria
   const refDisenos = useRef(disenos)
@@ -109,10 +90,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   const zona = forma.zonas[zonaId] || forma.zonas.frente
   const diseno = disenos[zonaId] || DISENO_NUEVO
   const fondo = color?.hex || '#FFFFFF'
-  // El fondo donde va el diseño (en la gorra trucker siempre es el panel blanco)
-  const fondoZona = (z) => (z.sobreBlanco ? '#FFFFFF' : fondo)
-  const colorLetra = (z, d) =>
-    COLORES_TEXTO.find((c) => c.nombre === d.colorTexto) || (esOscuro(fondoZona(z)) ? COLORES_TEXTO[1] : COLORES_TEXTO[0])
+  const colorLetra = (z, d) => colorLetraDe(z, d, fondo)
 
   const tieneTallas = producto.tallas?.length > 0
   const nombreTalla = producto.nombreTalla || 'Talla'
@@ -196,35 +174,60 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     const que =
       d.modo === 'imagen'
         ? `imagen "${d.imagen.nombre}"`
-        : `texto "${d.texto.trim()}" (letra ${LETRAS.find((l) => l.id === d.letra).nombre.toLowerCase()}, color ${colorLetra(zn, d).nombre.toLowerCase()})`
+        : `texto "${d.texto.trim()}" (letra ${letraDe(d).nombre.toLowerCase()}, color ${colorLetra(zn, d).nombre.toLowerCase()})`
     return `${zn.nombre}${partes.length ? ` (${partes.join(', ')})` : ''}: ${que}`
   }
 
-  const lineasPersonalizacion = [
-    ...zonasConDiseno.map(describirZona),
-    `Técnica: ${tecnicaElegida.nombre}`,
-    fecha && `Entrega deseada: ${fechaLegible(fecha)}`,
-    notas.trim() && `Notas: ${notas.trim()}`,
-  ].filter(Boolean)
+  // Lo que se guarda en el carrito y sale en el mensaje
+  const personalizacion = {
+    zonas: zonasConDiseno.map(describirZona),
+    tecnica: tecnicaElegida.nombre,
+    fecha: fecha ? fechaLegible(fecha) : '',
+    notas: notas.trim(),
+  }
 
-  const hayImagenes = zonasConDiseno.some((z) => disenos[z].modo === 'imagen')
-  const detalleCantidades = tieneTallas
-    ? producto.tallas.filter((t) => cantidades[t] > 0).map((t) => `${t} × ${cantidades[t]}`).join(', ')
-    : String(unidades)
+  // Las líneas que tendría en el carrito (una por talla con unidades)
+  const lineasPedido = (idPersonalizacion) => {
+    const base = {
+      id: producto.id,
+      nombre: producto.nombre,
+      precio: producto.precio,
+      nombreTalla: producto.nombreTalla,
+      color: color?.nombre || '',
+      personalizacion,
+      idPersonalizacion,
+    }
+    if (!tieneTallas) return [{ ...base, talla: '', cantidad: unidades }]
+    const conUnidades = producto.tallas.filter((t) => cantidades[t] > 0)
+    // Para cotizar sin cantidades todavía: una sola línea "por definir"
+    if (conUnidades.length === 0) return [{ ...base, talla: '', cantidad: 0 }]
+    return conUnidades.map((t) => ({ ...base, talla: t, cantidad: cantidades[t] }))
+  }
 
-  const mensaje = [
-    `¡Hola ${NEGOCIO.nombre}! Diseñé esto en la página y quiero cotizarlo:`,
-    '',
-    `• Producto: ${producto.nombre}`,
-    color && `• Color: ${color.nombre}`,
-    unidades > 0 && `• Cantidad: ${detalleCantidades}${tieneTallas ? ` (${unidades} en total)` : ''}`,
-    ...lineasPersonalizacion.map((l) => `• ${l}`),
-    '',
-    unidades > 0 && `Precio de referencia: ${formatearPrecio(producto.precio * unidades)} (desde ${formatearPrecio(producto.precio)} c/u)`,
-    hayImagenes && 'Ahora te envío mis imágenes por este chat.',
-  ]
-    .filter((linea) => linea !== false && linea !== undefined)
-    .join('\n')
+  // ---------- PNG con la maqueta (frente, espalda…) ----------
+  const vistasConDiseno = Object.keys(forma.vistas).filter((v) =>
+    zonasConDiseno.some((z) => forma.zonas[z].vista === v),
+  )
+  const crearImagen = async (idPersonalizacion) => {
+    const vistas = []
+    if (forma.en3d) {
+      // Pocillo: se dibuja de frente en un lienzo grande
+      const lienzo = document.createElement('canvas')
+      lienzo.width = lienzo.height = 900
+      dibujarPocillo(lienzo, await crearTextura(fondo, disenos.frente, forma.zonas.frente), fondo, 0)
+      vistas.push({ lienzo, nombre: 'Frente' })
+    } else {
+      for (const v of vistasConDiseno) {
+        vistas.push({ lienzo: await svgALienzo(refsExportar.current[v], 900), nombre: NOMBRES_VISTAS[v] || v })
+      }
+    }
+    const blob = await crearPNG({
+      vistas,
+      titulo: producto.nombre,
+      detalle: [color?.nombre, tecnicaElegida.nombre].filter(Boolean).join(' · '),
+    })
+    return { blob, nombre: `subliarte-${producto.id}-${idPersonalizacion}.png` }
+  }
 
   // ---------- Validar, agregar y cotizar ----------
   const validar = (conCantidad) => {
@@ -243,23 +246,45 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     return true
   }
 
-  const alAgregar = () => {
-    if (!validar(true)) return
+  const alAgregar = async () => {
+    if (!validar(true) || procesando) return
+    setProcesando(true)
     // Mismo id para todas las tallas de este diseño (así no se mezcla con otros)
-    const extra = { personalizacion: lineasPersonalizacion, idPersonalizacion: Date.now().toString(36) }
-    if (tieneTallas) {
-      producto.tallas
-        .filter((t) => cantidades[t] > 0)
-        .forEach((t) => agregar(producto, t, color?.nombre || '', { ...extra, cantidad: cantidades[t] }))
-    } else {
-      agregar(producto, '', color?.nombre || '', { ...extra, cantidad: unidades })
+    const idPersonalizacion = Date.now().toString(36)
+    try {
+      guardarImagen(idPersonalizacion, await crearImagen(idPersonalizacion))
+    } catch {
+      // Si el PNG no se pudo crear, el pedido igual se agrega (el cliente envía su diseño por el chat)
     }
+    lineasPedido(idPersonalizacion).forEach((linea) =>
+      agregar(producto, linea.talla, linea.color, { cantidad: linea.cantidad, personalizacion, idPersonalizacion }),
+    )
+    setProcesando(false)
     alTerminar?.()
   }
 
+  // Cotizar solo este diseño: descarga el PNG y abre WhatsApp con el mensaje ordenado
+  const alCotizar = async () => {
+    if (!validar(false) || procesando) return
+    const pestana = abrirPestana()
+    setProcesando(true)
+    const idPersonalizacion = Date.now().toString(36)
+    let imagenes = {}
+    try {
+      const imagen = await crearImagen(idPersonalizacion)
+      descargar(imagen.blob, imagen.nombre)
+      imagenes = { [idPersonalizacion]: imagen.nombre }
+    } catch {
+      // Sin PNG: el mensaje pide enviar el diseño por el chat
+    }
+    const enlace = enlaceWhatsApp(mensajePedido(lineasPedido(idPersonalizacion), { imagenes }))
+    if (pestana) pestana.location.href = enlace
+    else window.open(enlace, '_blank', 'noopener')
+    setProcesando(false)
+  }
+
   // ---------- Vista previa ----------
-  const vistaActual = forma.vistas[vista]
-  const nombresVistas = Object.keys(forma.vistas)
+  const nombresVistas = forma.en3d ? [] : Object.keys(forma.vistas)
   const zonasDeLaVista = Object.entries(forma.zonas).filter(([, z]) => z.vista === vista)
   const descripcion = `Vista previa: ${producto.nombre.toLowerCase()}${color ? ` color ${color.nombre.toLowerCase()}` : ''}, ${(
     NOMBRES_VISTAS[vista] || vista
@@ -285,169 +310,34 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
           </div>
         )}
 
-        <svg viewBox="0 0 400 400" role="img" aria-label={descripcion} className="perso__svg">
-          <defs>
-            {/* Para la luz: la silueta completa del producto */}
-            <clipPath id={`${id}-cuerpo`}>
-              {vistaActual.cuerpo.map((parte, i) => (
-                <path key={i} d={parte.d} />
-              ))}
-            </clipPath>
-            {zonasDeLaVista.map(([z, zn]) => (
-              <clipPath key={z} id={`${id}-zona-${z}`}>
-                <rect x={zn.area.x} y={zn.area.y} width={zn.area.w} height={zn.area.h} />
-              </clipPath>
+        {forma.en3d ? (
+          <Pocillo3D fondo={fondo} diseno={disenos.frente} zona={forma.zonas.frente} descripcion={descripcion} />
+        ) : (
+          <Maqueta
+            forma={forma}
+            vista={vista}
+            fondo={fondo}
+            disenos={disenos}
+            idBase={id}
+            zonaGuia={zona}
+            descripcion={descripcion}
+            className="perso__svg"
+            alErrorImagen={(z) => {
+              quitarDiseno(z)
+              setError({ donde: 'diseno', texto: 'No pudimos mostrar esa imagen. Prueba con una en JPG o PNG.' })
+            }}
+          />
+        )}
+
+        {/* Copias escondidas de cada lado con diseño, sin el marco punteado: se convierten en el PNG */}
+        <div hidden>
+          {!forma.en3d &&
+            vistasConDiseno.map((v) => (
+              <div key={v} ref={(el) => (refsExportar.current[v] = el?.firstChild)}>
+                <Maqueta forma={forma} vista={v} fondo={fondo} disenos={disenos} idBase={`${id}-png-${v}`} />
+              </div>
             ))}
-            {/* Sombra suave a los lados para dar volumen */}
-            <linearGradient id={`${id}-luz`} x1="0" x2="1">
-              <stop offset="0" stopColor="#000" stopOpacity="0.16" />
-              <stop offset="0.25" stopColor="#fff" stopOpacity="0.14" />
-              <stop offset="0.7" stopColor="#000" stopOpacity="0" />
-              <stop offset="1" stopColor="#000" stopOpacity="0.18" />
-            </linearGradient>
-            {/* Puntitos de la malla de la gorra */}
-            <pattern id={`${id}-malla`} width="8" height="8" patternUnits="userSpaceOnUse">
-              <circle cx="4" cy="4" r="1.6" fill="#fff" fillOpacity="0.35" />
-            </pattern>
-          </defs>
-
-          {/* Sombra en el piso */}
-          <ellipse cx="200" cy="364" rx="130" ry="10" fill="#000" opacity="0.08" />
-
-          {vistaActual.malla && (
-            <>
-              <path d={vistaActual.malla} fill={fondo} stroke="#000" strokeOpacity="0.14" strokeWidth="2" />
-              <path d={vistaActual.malla} fill={`url(#${id}-malla)`} />
-            </>
-          )}
-
-          {/* Asa (pocillo y bolso) */}
-          {vistaActual.asa && (
-            <>
-              <path d={vistaActual.asa} fill="none" stroke={fondo} strokeWidth="18" strokeLinecap="round" />
-              <path d={vistaActual.asa} fill="none" stroke="#000" strokeOpacity="0.15" strokeWidth="18" strokeLinecap="round" />
-            </>
-          )}
-
-          {/* Cuerpo del producto */}
-          {vistaActual.cuerpo.map((parte, i) => (
-            <g key={i}>
-              <path
-                d={parte.d}
-                fill={parte.blanco ? '#FFFFFF' : fondo}
-                stroke="#000"
-                strokeOpacity="0.14"
-                strokeWidth="2"
-                strokeLinejoin="round"
-              />
-              {parte.sombra && <path d={parte.d} fill="#000" fillOpacity="0.12" />}
-            </g>
-          ))}
-
-          {/* Interior (cuello de la camiseta, capota) un poco más oscuro */}
-          {vistaActual.interior && (
-            <>
-              <path d={vistaActual.interior} fill={fondo} />
-              <path d={vistaActual.interior} fill="#000" fillOpacity="0.2" />
-            </>
-          )}
-          {vistaActual.boca && (
-            <>
-              <ellipse {...vistaActual.boca} fill={fondo} stroke="#000" strokeOpacity="0.14" strokeWidth="2" />
-              <ellipse {...vistaActual.boca} rx={vistaActual.boca.rx - 8} ry={vistaActual.boca.ry - 4} fill="#000" fillOpacity="0.22" />
-            </>
-          )}
-
-          {/* Diseños del cliente, cada uno recortado a su zona */}
-          {zonasDeLaVista.map(([z, zn]) => {
-            const d = disenos[z]
-            if (!tieneDiseno(d)) return null
-            const r = rectDiseno(zn, d)
-            if (d.modo === 'imagen') {
-              return (
-                <g key={z} clipPath={`url(#${id}-zona-${z})`}>
-                  <image
-                    href={d.imagen.url}
-                    x={r.x}
-                    y={r.y}
-                    width={r.w}
-                    height={r.h}
-                    preserveAspectRatio="xMidYMid meet"
-                    onError={() => {
-                      quitarDiseno(z)
-                      setError({ donde: 'diseno', texto: 'No pudimos mostrar esa imagen. Prueba con una en JPG o PNG.' })
-                    }}
-                  />
-                </g>
-              )
-            }
-            // Texto: en una o dos líneas, con la letra tan grande como quepa
-            const lineas = partirTexto(d.texto.trim())
-            const masLarga = Math.max(...lineas.map((l) => l.length), 3)
-            const letra = LETRAS.find((l) => l.id === d.letra)
-            const tamanoLetra = Math.min(r.h / (lineas.length * 1.25), (r.w * 1.75) / masLarga)
-            return (
-              <g key={z} clipPath={`url(#${id}-zona-${z})`}>
-                <text
-                  x={r.x + r.w / 2}
-                  y={r.y + r.h / 2}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontFamily={letra.familia}
-                  fontWeight={letra.peso}
-                  fontSize={tamanoLetra}
-                  fill={colorLetra(zn, d).hex}
-                >
-                  {lineas.map((linea, i) => (
-                    <tspan key={i} x={r.x + r.w / 2} dy={i === 0 ? `${-(lineas.length - 1) * 0.55}em` : '1.1em'}>
-                      {linea}
-                    </tspan>
-                  ))}
-                </text>
-              </g>
-            )
-          })}
-
-          {/* Luz y sombra encima de todo (también sobre el diseño, para que se vea "puesto") */}
-          <rect x="0" y="0" width="400" height="400" fill={`url(#${id}-luz)`} clipPath={`url(#${id}-cuerpo)`} />
-          {vistaActual.lineas && (
-            <path d={vistaActual.lineas} fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />
-          )}
-          {vistaActual.boton && <circle {...vistaActual.boton} fill={fondo} stroke="#000" strokeOpacity="0.2" strokeWidth="2" />}
-
-          {/* Marco punteado: muestra dónde va la zona que se está editando */}
-          {zona.vista === vista && (
-            <g className="perso__guia" aria-hidden="true">
-              <rect
-                x={zona.area.x - 3}
-                y={zona.area.y - 3}
-                width={zona.area.w + 6}
-                height={zona.area.h + 6}
-                rx="8"
-                fill="none"
-                stroke={esOscuro(fondoZona(zona)) ? '#fff' : '#111'}
-                strokeOpacity="0.5"
-                strokeWidth="2"
-                strokeDasharray="7 6"
-              />
-              {!tieneDiseno(disenos[zonaId]) && zona.area.w > 60 && (
-                <text
-                  x={zona.area.x + zona.area.w / 2}
-                  y={zona.area.y + zona.area.h / 2}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fontFamily="Nunito, sans-serif"
-                  fontWeight="800"
-                  fontSize="14"
-                  fill={esOscuro(fondoZona(zona)) ? '#fff' : '#111'}
-                  fillOpacity="0.6"
-                >
-                  Tu diseño aquí
-                </text>
-              )}
-            </g>
-          )}
-        </svg>
+        </div>
         <p className="perso__aviso">Vista previa aproximada. El resultado final lo confirmamos por WhatsApp.</p>
       </div>
 
@@ -848,29 +738,21 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
             </strong>
           </div>
           <div className="perso__acciones">
-            <button type="button" className="boton boton--principal" onClick={alAgregar}>
+            <button type="button" className="boton boton--principal" onClick={alAgregar} aria-busy={procesando}>
               <Icono nombre="carrito" tamano={20} />
               Agregar al pedido
             </button>
-            <a
-              className="boton boton--whatsapp"
-              href={enlaceWhatsApp(mensaje)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                if (!validar(false)) e.preventDefault()
-              }}
-            >
+            <button type="button" className="boton boton--whatsapp" onClick={alCotizar} aria-busy={procesando}>
               <Icono nombre="whatsapp" tamano={20} />
               {/* Un solo bloque de texto (en el celular se ve solo "Cotizar") */}
               <span>
                 Cotizar<span className="perso__solo-grande"> por WhatsApp</span>
               </span>
-            </a>
+            </button>
           </div>
           <p className="perso__nota">
             Las zonas extra pueden cambiar el precio: te lo confirmamos por WhatsApp.
-            {hayImagenes && ' Tus imágenes no se suben a internet; adjúntalas en el chat.'}
+            {' '}Al cotizar se descarga una imagen con tu diseño para que la adjuntes en el chat.
           </p>
         </div>
       </div>

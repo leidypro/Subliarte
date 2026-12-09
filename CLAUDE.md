@@ -40,10 +40,11 @@ subliarte/
     ├── hooks/useRevelar.js            (animación al hacer scroll, IntersectionObserver)
     ├── hooks/useDialogo.js            (Escape, foco atrapado, bloqueo de scroll para carrito y lightbox)
     ├── utils/formato.js               (precios en COP)
-    ├── utils/whatsapp.js              (enlace wa.me y texto del pedido)
+    ├── utils/whatsapp.js              (enlace wa.me y texto ordenado del pedido)
+    ├── utils/imagenesDiseno.js        (PNG de las maquetas para adjuntar en WhatsApp)
     ├── styles/global.css              (variables de marca, botones, títulos, utilidades)
     └── components/                    (un componente por sección, cada uno con su .css)
-        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, Personalizador (+ formasProductos.js), PruebaDiseno, Personaliza,
+        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, Personalizador (+ formasProductos.js, Maqueta, Pocillo3D), PruebaDiseno, Personaliza,
         ComoPedir, Historia, Trabajos, Lightbox, Footer, CarritoPanel,
         BotonWhatsApp, Aviso, Imagen (foto o marcador), Icono, Revelar
 ```
@@ -134,12 +135,15 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"` y el foco va a las tallas).
 - Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`), el contador del carrito rebota y el botón de la tarjeta muestra ✓ "Agregado" por un momento.
 - `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar (pide confirmación con una tarjeta encima del panel, `role="alertdialog"`) y **total estimado**.
+  - Cada producto tiene una casilla (checkbox) para elegir si entra en la cotización (`seleccionado`, guardado en localStorage). "Marcar todo / Desmarcar todo". El total y el mensaje usan solo lo marcado; sin nada marcado muestra un error.
 - Personalizador (`Personalizador.jsx`): se usa en la sección "Diseña tu producto" (`PruebaDiseno.jsx`) y en una ventana a pantalla completa (`VentanaPersonalizador`) que se abre con el botón "Personalizar" de la ventana del producto. Tocar la foto de una tarjeta abre la ventana del producto.
   - Pasos: producto y color → diseño por zona (imagen o texto con letra y color; ubicación y tamaño bolsillo/carta/doble carta en frente y espalda) → técnica (DTF, sublimación, asesoría; avisa si se elige sublimación en prenda oscura) → cantidad por talla → detalles del pedido (fecha y notas, opcionales).
-  - Vista previa en SVG con botones Frente/Espalda. La imagen **no se sube a ningún servidor** (`URL.createObjectURL`, se libera con `revokeObjectURL`); el cliente la adjunta en el chat.
+  - Vista previa en SVG (`Maqueta.jsx`) con botones Frente/Espalda. El pocillo (`en3d: true` en `formasProductos.js`) se ve en 3D con `Pocillo3D.jsx`: un `<canvas>` que dibuja el cilindro columna por columna con el diseño envuelto; gira solo (salvo "menos movimiento"), se arrastra o se gira con un deslizador.
+  - La imagen **no se sube a ningún servidor** (`URL.createObjectURL`, se libera con `revokeObjectURL`).
+  - PNG del diseño (`utils/imagenesDiseno.js`): al agregar se crea un PNG con la maqueta (frente, espalda…) y se guarda **solo en memoria** en el carrito (`imagenes`, por `idPersonalizacion`; se pierde al recargar). Al cotizar se descarga y el mensaje dice su nombre. WhatsApp no deja adjuntar archivos desde un enlace: el cliente lo adjunta en el chat.
   - "Agregar al pedido" agrega una línea por talla con `agregar(producto, talla, color, { cantidad, personalizacion, idPersonalizacion })`. `personalizacion` es una lista de textos (zonas, técnica, fecha, notas) que sale en el carrito ("ver diseño") y en el mensaje de WhatsApp. "Cotizar por WhatsApp" envía solo ese diseño.
   - Validación: al menos una zona con diseño y, para agregar, al menos una unidad.
-- "Enviar pedido por WhatsApp": `mensajePedido()` en `src/utils/whatsapp.js` arma el texto (nombre, talla, color, cantidad × precio = subtotal, y total) y `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
+- "Cotizar por WhatsApp": `mensajePedido(items, { imagenes })` en `src/utils/whatsapp.js` arma un mensaje ordenado por bloques (las tallas de un mismo diseño se juntan: color, tallas, diseño por zona, técnica, fecha, notas, valor, nombre del PNG) y el total; `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
 - El carrito **no se vacía** al enviar (por si el cliente vuelve); tiene botón "Vaciar pedido".
 
 ---
@@ -172,5 +176,5 @@ Ideas futuras (no implementar sin que se pidan):
 - Backend y base de datos para pedidos.
 - Pasarela de pagos (por ejemplo Wompi, Mercado Pago o PSE).
 - Panel de administración para que el negocio gestione productos y fotos sin editar código.
-- Guardar en un servidor el diseño que sube el cliente (hoy el personalizador solo lo muestra en su navegador).
+- Guardar en un servidor el diseño que sube el cliente (hoy el personalizador solo lo muestra en su navegador y el cliente adjunta el PNG en el chat).
 - Dominio propio (ej. subliarte.com.co).

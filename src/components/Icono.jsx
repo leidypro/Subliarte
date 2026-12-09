@@ -103,6 +103,13 @@ const TRAZOS = {
       <circle cx="17" cy="17.5" r="1.8" />
     </>
   ),
+  pausa: <path d="M8 5v14M16 5v14" />,
+  girar: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+      <path d="M20 4v5h-5" />
+    </>
+  ),
   pincel: (
     <>
       <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z" />

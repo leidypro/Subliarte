@@ -102,8 +102,104 @@
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
+  transition: opacity 0.2s;
   padding: 1rem 0;
   border-bottom: 1px solid var(--gris-borde);
+}
+
+/* Producto desmarcado: se ve apagado (no entra en la cotización) */
+.carrito__item--fuera .carrito__info,
+.carrito__item--fuera .carrito__acciones {
+  opacity: 0.5;
+}
+
+.carrito__info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Barra "2 de 3 para cotizar · Marcar todo" */
+.carrito__seleccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--gris-borde);
+  background: var(--fondo-suave);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gris-texto);
+}
+
+.carrito__seleccion button {
+  min-height: 36px;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--magenta-texto);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.carrito__seleccion button:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Casilla para marcar el producto: checkbox real escondido + caja dibujada */
+.carrito__marcar {
+  position: relative;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin-top: 0.1rem;
+  cursor: pointer;
+}
+
+.carrito__marcar input {
+  position: absolute;
+  inset: -8px; /* área de toque más grande que la caja */
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.carrito__casilla {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #9A9BA5;
+  border-radius: 8px;
+  background: var(--blanco);
+  color: transparent;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.carrito__marcar input:checked + .carrito__casilla {
+  border-color: var(--verde-whatsapp);
+  background: var(--verde-whatsapp);
+  color: var(--blanco);
+}
+
+.carrito__marcar input:focus-visible + .carrito__casilla {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.carrito__error {
+  margin: 0 0 0.6rem;
+}
+
+.carrito__nota--imagenes {
+  margin: 0.6rem 0 0;
+  text-align: center;
 }
 
 .carrito__info p {

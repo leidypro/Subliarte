@@ -1,0 +1,118 @@
+import { NEGOCIO } from '../data/tienda.js'
+
+/* =====================================================================
+   IMÁGENES DEL DISEÑO (PNG)
+   Convierte las maquetas del personalizador en una imagen PNG para que el
+   cliente la adjunte en WhatsApp. Todo pasa en el navegador: nada se sube
+   a internet.
+   ===================================================================== */
+
+// Lee un archivo o una dirección "blob:" y la devuelve como texto "data:" (base64)
+async function aDataURL(url) {
+  const blob = await (await fetch(url)).blob()
+  return new Promise((resolve) => {
+    const lector = new FileReader()
+    lector.onload = () => resolve(lector.result)
+    lector.readAsDataURL(blob)
+  })
+}
+
+// Dibuja un <svg> de la página en un lienzo (canvas) del tamaño pedido.
+// Las imágenes de adentro se copian como "data:" porque un SVG convertido
+// en imagen no puede cargar archivos externos.
+export async function svgALienzo(svg, tamano) {
+  const copia = svg.cloneNode(true)
+  copia.setAttribute('width', tamano)
+  copia.setAttribute('height', tamano)
+  for (const imagen of copia.querySelectorAll('image')) {
+    imagen.setAttribute('href', await aDataURL(imagen.getAttribute('href')))
+  }
+  const texto = new XMLSerializer().serializeToString(copia)
+  const url = URL.createObjectURL(new Blob([texto], { type: 'image/svg+xml' }))
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const i = new Image()
+      i.onload = () => resolve(i)
+      i.onerror = reject
+      i.src = url
+    })
+    const lienzo = document.createElement('canvas')
+    lienzo.width = tamano
+    lienzo.height = tamano
+    lienzo.getContext('2d').drawImage(img, 0, 0, tamano, tamano)
+    return lienzo
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+// Arma la imagen final: encabezado con la marca y el producto, y las vistas
+// (frente, espalda…) una al lado de la otra con su nombre debajo.
+// vistas: [{ lienzo, nombre }]   →  devuelve un Blob PNG
+export async function crearPNG({ vistas, titulo, detalle }) {
+  const lado = 900
+  const margen = 40
+  const arriba = 150
+  const abajo = 70
+  const ancho = vistas.length * lado + (vistas.length + 1) * margen
+  const alto = arriba + lado + abajo
+  const lienzo = document.createElement('canvas')
+  lienzo.width = ancho
+  lienzo.height = alto
+  const ctx = lienzo.getContext('2d')
+
+  // Fondo blanco y una franja con los colores de la marca
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, ancho, alto)
+  const franja = ctx.createLinearGradient(0, 0, ancho, 0)
+  franja.addColorStop(0, '#E6007E')
+  franja.addColorStop(0.5, '#00AEEF')
+  franja.addColorStop(1, '#FFED00')
+  ctx.fillStyle = franja
+  ctx.fillRect(0, 0, ancho, 12)
+
+  await document.fonts?.ready
+  ctx.textBaseline = 'alphabetic'
+  ctx.fillStyle = '#B8006A'
+  ctx.font = '700 30px Poppins, sans-serif'
+  ctx.fillText(NEGOCIO.nombre, margen, 62)
+  ctx.fillStyle = '#111111'
+  ctx.font = '700 44px Poppins, sans-serif'
+  ctx.fillText(titulo, margen, 118)
+  if (detalle) {
+    ctx.fillStyle = '#55565F'
+    ctx.font = '600 28px Nunito, sans-serif'
+    ctx.textAlign = 'right'
+    ctx.fillText(detalle, ancho - margen, 118)
+    ctx.textAlign = 'left'
+  }
+
+  vistas.forEach((vista, i) => {
+    const x = margen + i * (lado + margen)
+    ctx.fillStyle = '#F7F8FC'
+    ctx.beginPath()
+    if (ctx.roundRect) ctx.roundRect(x, arriba, lado, lado, 28)
+    else ctx.rect(x, arriba, lado, lado)
+    ctx.fill()
+    ctx.drawImage(vista.lienzo, x, arriba, lado, lado)
+    ctx.fillStyle = '#111111'
+    ctx.font = '700 30px Nunito, sans-serif'
+    ctx.textAlign = 'center'
+    ctx.fillText(vista.nombre, x + lado / 2, arriba + lado + 48)
+    ctx.textAlign = 'left'
+  })
+
+  return new Promise((resolve) => lienzo.toBlob(resolve, 'image/png'))
+}
+
+// Descarga un archivo (Blob) con el nombre dado
+export function descargar(blob, nombre) {
+  const url = URL.createObjectURL(blob)
+  const enlace = document.createElement('a')
+  enlace.href = url
+  enlace.download = nombre
+  document.body.appendChild(enlace)
+  enlace.click()
+  enlace.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 10000)
+}

@@ -109,6 +109,23 @@
   }
 }
 
+/* Con "Personalizar" y "Agregar al pedido" lado a lado */
+.ventana-producto__pie--doble {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 0.5rem;
+}
+
+.ventana-producto__pie--doble .boton {
+  padding-inline: 0.6rem;
+}
+
+@media (max-width: 359px) {
+  .ventana-producto__pie--doble {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* Línea con entrega y formas de pago debajo del precio */
 .ventana-producto__datos {
   list-style: none;

@@ -86,6 +86,7 @@
 
 .producto__foto {
   position: relative; /* para ubicar la etiqueta encima de la foto */
+  cursor: pointer; /* tocarla abre la ventana del producto */
   aspect-ratio: 1 / 1;
   overflow: hidden;
 }

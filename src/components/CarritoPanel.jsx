@@ -85,6 +85,21 @@ export default function CarritoPanel() {
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
+                    {/* Producto del personalizador: zonas, técnica, fecha y notas */}
+                    {/* (se despliega al tocar, para que la lista no quede tan larga) */}
+                    {item.personalizacion?.length > 0 && (
+                      <details className="carrito__personalizacion">
+                        <summary>
+                          <Icono nombre="pincel" tamano={14} />
+                          Personalizado · ver diseño
+                        </summary>
+                        <ul>
+                          {item.personalizacion.map((linea) => (
+                            <li key={linea}>{linea}</li>
+                          ))}
+                        </ul>
+                      </details>
+                    )}
                     <p className="carrito__precio">{formatearPrecio(item.precio * item.cantidad)}</p>
                   </div>
 

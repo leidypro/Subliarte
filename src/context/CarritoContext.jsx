@@ -43,13 +43,17 @@ export function CarritoProvider({ children }) {
   }, [aviso])
 
   // Agrega un producto. Si ya existe con la misma talla y color, suma la cantidad.
-  function agregar(producto, talla, color) {
-    const clave = `${producto.id}|${talla || ''}|${color || ''}`
+  // "extra" (opcional) lo usa el personalizador:
+  //   { cantidad, personalizacion: ['Frente: ...', 'Técnica: DTF'], idPersonalizacion }
+  // Un producto personalizado nunca se mezcla con el mismo producto sin diseño.
+  function agregar(producto, talla, color, extra = {}) {
+    const { cantidad = 1, personalizacion, idPersonalizacion } = extra
+    const clave = `${producto.id}|${talla || ''}|${color || ''}${idPersonalizacion ? `|p:${idPersonalizacion}` : ''}`
     setItems((actuales) => {
       const existente = actuales.find((item) => item.clave === clave)
       if (existente) {
         return actuales.map((item) =>
-          item.clave === clave ? { ...item, cantidad: item.cantidad + 1 } : item
+          item.clave === clave ? { ...item, cantidad: item.cantidad + cantidad } : item
         )
       }
       return [
@@ -62,7 +66,8 @@ export function CarritoProvider({ children }) {
           nombreTalla: producto.nombreTalla,
           talla,
           color,
-          cantidad: 1,
+          cantidad,
+          personalizacion,
         },
       ]
     })

@@ -21,7 +21,7 @@ export function useDialogo(abierto, alCerrar) {
 
     // Elementos que se pueden enfocar (se ignoran los que están dentro de algo inerte)
     const enfocables = () =>
-      [...contenedor.querySelectorAll('a[href], button:not([disabled]), select, input, [tabindex]:not([tabindex="-1"])')].filter(
+      [...contenedor.querySelectorAll('a[href], button:not([disabled]), select, input, textarea, [tabindex]:not([tabindex="-1"])')].filter(
         (el) => !el.closest('[inert]'),
       )
 

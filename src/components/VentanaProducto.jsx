@@ -13,7 +13,7 @@ import './VentanaProducto.css'
 // useDialogo se encarga de: cerrar con Escape, foco atrapado y bloqueo del scroll.
 // Se dibuja directo en <body> (createPortal): si quedara dentro de la tarjeta,
 // la animación de la tarjeta la encerraría y no cubriría toda la pantalla.
-export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgregado }) {
+export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgregado, alPersonalizar }) {
   const { agregar } = useCarrito()
   const ref = useDialogo(true, alCerrar)
 
@@ -200,7 +200,14 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
             </p>
           )}
 
-          <div className="ventana-producto__pie">
+          {/* Dos caminos: agregarlo tal cual o abrir el personalizador (si el producto tiene dibujo) */}
+          <div className={`ventana-producto__pie ${alPersonalizar ? 'ventana-producto__pie--doble' : ''}`}>
+            {alPersonalizar && (
+              <button type="button" className="boton boton--borde" onClick={alPersonalizar} aria-haspopup="dialog">
+                <Icono nombre="pincel" tamano={20} />
+                Personalizar
+              </button>
+            )}
             <button type="button" className="boton boton--whatsapp boton--bloque" onClick={alAgregar}>
               <Icono nombre="carrito" tamano={20} />
               Agregar al pedido

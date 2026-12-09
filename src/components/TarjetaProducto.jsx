@@ -5,12 +5,15 @@ import { formatearPrecio } from '../utils/formato.js'
 import Imagen from './Imagen.jsx'
 import Icono from './Icono.jsx'
 import VentanaProducto from './VentanaProducto.jsx'
+import { VentanaPersonalizador, sePuedePersonalizar } from './Personalizador.jsx'
 
 // Tarjeta de un producto en la vitrina: foto, nombre, precio y un botón.
-// La talla y el color se eligen en una ventana (VentanaProducto) al tocarla.
+// Al tocar la foto se abre la ventana del producto (VentanaProducto), donde se
+// elige talla y color o se pasa al personalizador (VentanaPersonalizador).
 export default function TarjetaProducto({ producto, tono }) {
   const { agregar } = useCarrito()
-  const [abierta, setAbierta] = useState(false)
+  // Ventana abierta: null (ninguna), 'producto' o 'personalizar'
+  const [ventana, setVentana] = useState(null)
   // true por un momento después de agregar: el botón muestra ✓ "Agregado"
   const [agregado, setAgregado] = useState(false)
   const temporizador = useRef(null)
@@ -28,7 +31,7 @@ export default function TarjetaProducto({ producto, tono }) {
   const tieneOpciones = producto.tallas?.length > 0 || producto.colores?.length > 1
 
   const alTocar = () => {
-    if (tieneOpciones) setAbierta(true)
+    if (tieneOpciones) setVentana('producto')
     // Sin nada que elegir: se agrega directo con su único color (si tiene)
     else {
       agregar(producto, '', producto.colores?.[0]?.nombre || '')
@@ -38,8 +41,8 @@ export default function TarjetaProducto({ producto, tono }) {
 
   return (
     <article className="producto">
-      {/* Tocar la foto también abre las opciones (con teclado se usa el botón) */}
-      <div className="producto__foto" onClick={tieneOpciones ? () => setAbierta(true) : undefined}>
+      {/* Tocar la foto abre la ventana del producto (con teclado se usa el botón) */}
+      <div className="producto__foto" onClick={() => setVentana('producto')}>
         <Imagen src={producto.imagen} alt={producto.nombre} icono={icono} tono={tono} />
         {producto.etiqueta && (
           // "Nuevo" va en amarillo; cualquier otra cinta (ej. "Más vendido") va en negro
@@ -69,8 +72,18 @@ export default function TarjetaProducto({ producto, tono }) {
         </button>
       </div>
 
-      {abierta && (
-        <VentanaProducto producto={producto} icono={icono} tono={tono} alCerrar={() => setAbierta(false)} alAgregado={marcarAgregado} />
+      {ventana === 'producto' && (
+        <VentanaProducto
+          producto={producto}
+          icono={icono}
+          tono={tono}
+          alCerrar={() => setVentana(null)}
+          alAgregado={marcarAgregado}
+          alPersonalizar={sePuedePersonalizar(producto) ? () => setVentana('personalizar') : undefined}
+        />
+      )}
+      {ventana === 'personalizar' && (
+        <VentanaPersonalizador producto={producto} alCerrar={() => setVentana(null)} alAgregado={marcarAgregado} />
       )}
     </article>
   )

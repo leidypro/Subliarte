@@ -119,6 +119,37 @@
   color: var(--gris-texto);
 }
 
+.carrito__personalizacion {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--gris-texto);
+}
+
+.carrito__personalizacion summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  font-weight: 800;
+  color: var(--magenta-texto);
+  cursor: pointer;
+}
+
+.carrito__personalizacion summary:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.carrito__personalizacion ul {
+  margin: 0.25rem 0 0;
+  padding: 0.45rem 0.6rem 0.45rem 1.4rem;
+  border-radius: 10px;
+  background: var(--fondo-suave);
+  overflow-wrap: anywhere;
+}
+
 .carrito__precio {
   margin-top: 0.25rem !important;
   font-weight: 800;

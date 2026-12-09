@@ -287,15 +287,51 @@ export const OTROS_PRODUCTOS = [
   'Dotación para empresas',
 ]
 
-/* ---------- Prueba tu diseño ----------
-   El cliente sube su foto/logo o escribe un texto y lo ve sobre el producto.
-   La imagen NO se sube a internet: se queda en su celular o computador.
-   - productos: ids de PRODUCTOS que se pueden probar (camisetas, pocillos o bolsos).
-                Los colores salen de cada producto.
-   - pesoMaximoMB: tamaño máximo de la imagen. */
-export const PRUEBA_DISENO = {
-  productos: ['camiseta-adulto', 'pocillo-clasico', 'bolso-tote'],
+/* ---------- Personalizador ("Diseña tu producto") ----------
+   El cliente elige producto, color, sube su imagen o escribe un texto en cada
+   zona (frente, espalda, mangas), y ve cómo queda. La imagen NO se sube a
+   internet: se queda en su celular o computador; la adjunta por WhatsApp.
+   Se pueden personalizar los productos de las categorías camisetas, buzos,
+   pocillos, gorras y bolsos (los dibujos están en formasProductos.js).
+   - pesoMaximoMB: tamaño máximo de cada imagen.
+   - tamanos: tamaños del estampado. "escala" es qué parte del área ocupa (0 a 1).
+   - tecnicas: "soloClaras: true" avisa si se elige en una prenda oscura.
+   - ubicaciones: dónde va el diseño del frente. "bolsillo: true" obliga tamaño bolsillo.
+   - letras y coloresTexto: opciones cuando el cliente escribe un texto. */
+export const PERSONALIZADOR = {
   pesoMaximoMB: 10,
+  tamanos: [
+    { id: 'bolsillo', nombre: 'Bolsillo', detalle: 'Hasta 10 × 10 cm', escala: 0.38 },
+    { id: 'carta', nombre: 'Carta', detalle: 'Hasta 21 × 28 cm', escala: 0.72 },
+    { id: 'doble-carta', nombre: 'Doble carta', detalle: 'Hasta 28 × 43 cm', escala: 1 },
+  ],
+  tecnicas: [
+    { id: 'dtf', nombre: 'DTF', detalle: 'Full color en cualquier tela y color de prenda.' },
+    {
+      id: 'sublimacion',
+      nombre: 'Sublimación',
+      detalle: 'Colores que no se sienten al tacto. Para telas claras de poliéster y pocillos.',
+      soloClaras: true,
+    },
+    { id: 'asesoria', nombre: 'Que me asesoren', detalle: 'Te recomendamos la mejor según tu diseño y tu prenda.' },
+  ],
+  ubicaciones: [
+    { id: 'centro', nombre: 'Centro' },
+    { id: 'pecho-izquierdo', nombre: 'Pecho izquierdo', bolsillo: true },
+    { id: 'pecho-derecho', nombre: 'Pecho derecho', bolsillo: true },
+  ],
+  letras: [
+    { id: 'moderna', nombre: 'Moderna', familia: 'Poppins, sans-serif', peso: 700 },
+    { id: 'redondeada', nombre: 'Redondeada', familia: 'Nunito, sans-serif', peso: 800 },
+    { id: 'clasica', nombre: 'Clásica', familia: 'Georgia, serif', peso: 700 },
+  ],
+  coloresTexto: [
+    { nombre: 'Negro', hex: '#111111' },
+    { nombre: 'Blanco', hex: '#FFFFFF' },
+    { nombre: 'Magenta', hex: '#E6007E' },
+    { nombre: 'Cian', hex: '#00AEEF' },
+    { nombre: 'Amarillo', hex: '#FFED00' },
+  ],
 }
 
 /* ---------- 8. Nuestra historia ---------- */

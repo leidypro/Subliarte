@@ -18,6 +18,8 @@ export function mensajePedido(items, total) {
     return [
       `${i + 1}. *${item.nombre}*`,
       detalles.length ? `   ${detalles.join(' | ')}` : null,
+      // Productos del personalizador: cada zona, técnica, fecha y notas
+      ...(item.personalizacion || []).map((linea) => `   - ${linea}`),
       `   Cantidad: ${item.cantidad} x ${formatearPrecio(item.precio)} = ${formatearPrecio(subtotal)}`,
     ]
       .filter(Boolean)
@@ -31,6 +33,8 @@ export function mensajePedido(items, total) {
     '',
     `*Total estimado: ${formatearPrecio(total)}*`,
     '',
-    'Ahora te envío mi diseño por aquí. ¡Gracias!',
+    items.some((item) => item.personalizacion?.some((linea) => linea.includes('imagen "')))
+      ? 'Ahora te envío mis imágenes por aquí. ¡Gracias!'
+      : 'Ahora te envío mi diseño por aquí. ¡Gracias!',
   ].join('\n')
 }

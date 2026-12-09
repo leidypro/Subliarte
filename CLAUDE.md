@@ -12,7 +12,7 @@ Lee este archivo completo antes de hacer cualquier cambio.
 - Otros productos (cojines, termos, mousepads, rompecabezas, llaveros, uniformes, etc.) **no tienen precio en la página**: se cotizan directamente por WhatsApp desde la sección "Personaliza".
 - **No hay backend ni pasarela de pago.** El cliente arma su pedido en un carrito y lo envía como mensaje de WhatsApp; la venta se cierra por chat.
 
-Secciones, en orden: Header fijo → Carrusel (hero) → Categorías → Catálogo → Prueba tu diseño → Personaliza (otros productos) → ¿Cómo pedir? (pasos + barra de pago/entrega/mínimo/envíos) → Nuestra historia → Trabajos realizados (galería + lightbox) → Footer (mapa, contacto, horario, redes) + botón flotante de WhatsApp + panel lateral del carrito.
+Secciones, en orden: Header fijo → Carrusel (hero) → Categorías → Catálogo → Diseña tu producto (personalizador, `#prueba`) → Personaliza (otros productos) → ¿Cómo pedir? (pasos + barra de pago/entrega/mínimo/envíos) → Nuestra historia → Trabajos realizados (galería + lightbox) → Footer (mapa, contacto, horario, redes) + botón flotante de WhatsApp + panel lateral del carrito.
 
 Menú: Inicio (`#inicio`), Catálogo (`#catalogo`), Personaliza (`#personaliza`), Nosotros (`#historia`), Contacto (`#contacto`).
 
@@ -43,7 +43,7 @@ subliarte/
     ├── utils/whatsapp.js              (enlace wa.me y texto del pedido)
     ├── styles/global.css              (variables de marca, botones, títulos, utilidades)
     └── components/                    (un componente por sección, cada uno con su .css)
-        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, PruebaDiseno, Personaliza,
+        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, Personalizador (+ formasProductos.js), PruebaDiseno, Personaliza,
         ComoPedir, Historia, Trabajos, Lightbox, Footer, CarritoPanel,
         BotonWhatsApp, Aviso, Imagen (foto o marcador), Icono, Revelar
 ```
@@ -117,7 +117,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 ### Otros
 - Otros productos que se cotizan por WhatsApp: lista de textos `OTROS_PRODUCTOS`.
 - Formas de pago, tiempo de entrega, pedido mínimo y envíos: lista `INFO_COMPRA` (cada dato con `icono`, `titulo` corto y `detalle`). Sale como barra en "¿Cómo pedir?"; los que tienen `enVentana: true` salen también en la ventana de cada producto.
-- Prueba tu diseño: `PRUEBA_DISENO` (ids de los productos que se pueden probar — camisetas, pocillos o bolsos — y peso máximo de la imagen). El dibujo de cada producto y su área de impresión están en `FORMAS` dentro de `PruebaDiseno.jsx`.
+- Personalizador: `PERSONALIZADOR` (peso máximo de la imagen, tamaños de estampado, técnicas, ubicaciones del frente, tipos de letra y colores del texto). Se pueden personalizar todos los productos cuya categoría tiene dibujo: camisetas, buzos, pocillos, gorras y bolsos. Los dibujos (frente/espalda) y las zonas de impresión (frente, espalda, mangas…) están en `src/components/formasProductos.js`.
 - Guía de tallas: `MEDIDAS_TALLAS` (ancho y largo en cm por talla). La ventana del producto muestra "Guía de tallas" solo si sus tallas tienen medidas.
 - Historia: objeto `HISTORIA` (párrafos + foto en `public/img/nosotros/`).
 - Datos del negocio (WhatsApp, dirección, horario, redes, mapa): objeto `NEGOCIO`. Si una red social queda en `''`, no se muestra.
@@ -127,14 +127,18 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 ## 5. Cómo funciona el carrito y el mensaje de WhatsApp
 
 - Estado en `src/context/CarritoContext.jsx`; se usa con `useCarrito()`.
-- Cada línea del carrito tiene una `clave` = `id|talla|color`. Agregar el mismo producto con la misma talla y color **suma cantidad**; con otra talla o color crea otra línea.
+- Cada línea del carrito tiene una `clave` = `id|talla|color`. Agregar el mismo producto con la misma talla y color **suma cantidad**; con otra talla o color crea otra línea. Los productos personalizados llevan además `|p:<id>` y nunca se mezclan con los normales.
 - Se guarda en `localStorage` con la clave `subliarte-carrito` (con `try/catch` por si el navegador no deja guardar).
-- La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y un botón discreto "Agregar" (igual en todos). Si el producto tiene tallas o varios colores, el botón abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
+- La tarjeta del catálogo (`TarjetaProducto.jsx`) solo muestra foto, nombre, precio y un botón discreto "Agregar" (igual en todos). Si el producto tiene tallas o varios colores, el botón (o la foto) abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
 - Las tallas se eligen con botones (radios escondidos dentro de un `fieldset`); "Guía de tallas" abre una tabla de medidas dentro de la misma ventana.
 - Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"` y el foco va a las tallas).
 - Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`), el contador del carrito rebota y el botón de la tarjeta muestra ✓ "Agregado" por un momento.
 - `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar (pide confirmación con una tarjeta encima del panel, `role="alertdialog"`) y **total estimado**.
-- "Prueba tu diseño" (`PruebaDiseno.jsx`): el cliente sube una imagen o escribe un texto y lo ve sobre el producto (SVG). La imagen **no se sube a ningún servidor** (`URL.createObjectURL`, se libera con `revokeObjectURL`). "Pedir con este diseño" abre WhatsApp con producto, color y texto; la imagen la adjunta el cliente en el chat.
+- Personalizador (`Personalizador.jsx`): se usa en la sección "Diseña tu producto" (`PruebaDiseno.jsx`) y en una ventana a pantalla completa (`VentanaPersonalizador`) que se abre con el botón "Personalizar" de la ventana del producto. Tocar la foto de una tarjeta abre la ventana del producto.
+  - Pasos: producto y color → diseño por zona (imagen o texto con letra y color; ubicación y tamaño bolsillo/carta/doble carta en frente y espalda) → técnica (DTF, sublimación, asesoría; avisa si se elige sublimación en prenda oscura) → cantidad por talla → detalles del pedido (fecha y notas, opcionales).
+  - Vista previa en SVG con botones Frente/Espalda. La imagen **no se sube a ningún servidor** (`URL.createObjectURL`, se libera con `revokeObjectURL`); el cliente la adjunta en el chat.
+  - "Agregar al pedido" agrega una línea por talla con `agregar(producto, talla, color, { cantidad, personalizacion, idPersonalizacion })`. `personalizacion` es una lista de textos (zonas, técnica, fecha, notas) que sale en el carrito ("ver diseño") y en el mensaje de WhatsApp. "Cotizar por WhatsApp" envía solo ese diseño.
+  - Validación: al menos una zona con diseño y, para agregar, al menos una unidad.
 - "Enviar pedido por WhatsApp": `mensajePedido()` en `src/utils/whatsapp.js` arma el texto (nombre, talla, color, cantidad × precio = subtotal, y total) y `enlaceWhatsApp()` crea `https://wa.me/<NEGOCIO.whatsapp>?text=<encodeURIComponent(mensaje)>`. Se abre en otra pestaña.
 - El carrito **no se vacía** al enviar (por si el cliente vuelve); tiene botón "Vaciar pedido".
 
@@ -168,5 +172,5 @@ Ideas futuras (no implementar sin que se pidan):
 - Backend y base de datos para pedidos.
 - Pasarela de pagos (por ejemplo Wompi, Mercado Pago o PSE).
 - Panel de administración para que el negocio gestione productos y fotos sin editar código.
-- Guardar en un servidor el diseño que sube el cliente (hoy "Prueba tu diseño" solo lo muestra en su navegador).
+- Guardar en un servidor el diseño que sube el cliente (hoy el personalizador solo lo muestra en su navegador).
 - Dominio propio (ej. subliarte.com.co).

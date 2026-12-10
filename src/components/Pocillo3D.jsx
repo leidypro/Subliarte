@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { colorLetra, letraDe, partirTexto, tamanoLetraPara, tieneDiseno } from './Maqueta.jsx'
+import { ajusteDe, colocar, colorLetra, letraDe, partirTexto, tamanoLetraPara, tieneDiseno } from './Maqueta.jsx'
 import Icono from './Icono.jsx'
 
 /* =====================================================================
@@ -44,19 +44,19 @@ export async function crearTextura(fondo, diseno, zona) {
   ctx.fillRect(0, 0, TEX_ANCHO, TEX_ALTO)
   if (!tieneDiseno(diseno)) return lienzo
 
-  const w = TEX_ANCHO * AREA.ancho
-  const h = TEX_ALTO * AREA.alto
-  const x = (TEX_ANCHO - w) / 2
-  const y = (TEX_ALTO - h) / 2
+  // Área de impresión del frente; ahí se coloca el diseño con su tamaño y posición (ajuste manual)
+  const area = { w: TEX_ANCHO * AREA.ancho, h: TEX_ALTO * AREA.alto }
+  area.x = (TEX_ANCHO - area.w) / 2
+  area.y = (TEX_ALTO - area.h) / 2
+  const ajuste = ajusteDe(diseno)
 
   if (diseno.modo === 'imagen') {
     const img = await cargarImagen(diseno.imagen.url)
     // "Contener": la imagen entra completa sin deformarse
-    const escala = Math.min(w / img.width, h / img.height)
-    const iw = img.width * escala
-    const ih = img.height * escala
-    ctx.drawImage(img, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih)
+    const r = colocar(area, area, ajuste, img.width / img.height)
+    ctx.drawImage(img, r.x, r.y, r.w, r.h)
   } else {
+    const { x, y, w, h } = colocar(area, area, ajuste)
     const lineas = partirTexto(diseno.texto.trim())
     const letra = letraDe(diseno)
     const tamano = tamanoLetraPara(lineas, w, h)
@@ -66,7 +66,7 @@ export async function crearTextura(fondo, diseno, zona) {
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
     lineas.forEach((linea, i) => {
-      ctx.fillText(linea, TEX_ANCHO / 2, TEX_ALTO / 2 + (i - (lineas.length - 1) / 2) * tamano * 1.1)
+      ctx.fillText(linea, x + w / 2, y + h / 2 + (i - (lineas.length - 1) / 2) * tamano * 1.1)
     })
   }
   return lienzo

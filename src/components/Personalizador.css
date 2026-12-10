@@ -519,6 +519,79 @@
   border-color: var(--negro);
 }
 
+/* Ajuste manual del diseño: deslizador de tamaño y flechas para moverlo */
+.perso__ajuste {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.perso__ajuste-tamano {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+
+.perso__ajuste-tamano input {
+  width: 100%;
+  min-height: 32px;
+  accent-color: var(--magenta-texto);
+  cursor: pointer;
+}
+
+.perso__ajuste-tamano output {
+  min-width: 6.5em;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.perso__flechas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.perso__flecha {
+  display: inline-grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 0.6rem;
+  border: 1.5px solid var(--gris-borde, #d9dbe3);
+  border-radius: 12px;
+  background: var(--blanco);
+  color: var(--negro);
+  font: inherit;
+  font-weight: 700;
+  font-size: 0.86rem;
+  cursor: pointer;
+}
+
+.perso__flecha:hover {
+  border-color: var(--negro);
+}
+
+.perso__flecha:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.perso__flecha--centro {
+  margin-left: auto;
+}
+
+/* El diseño se puede arrastrar en la vista previa (sin mover la página en el celular) */
+.maqueta__arrastrable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.maqueta__arrastrable:active {
+  cursor: grabbing;
+}
+
 .perso__quitar {
   display: inline-flex;
   align-items: center;

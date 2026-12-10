@@ -1,3 +1,4 @@
+import { useRef } from 'react'
 import { PERSONALIZADOR } from '../data/tienda.js'
 
 /* =====================================================================
@@ -45,8 +46,17 @@ export const letraDe = (d) => LETRAS.find((l) => l.id === d.letra) || LETRAS[0]
 export const tamanoLetraPara = (lineas, w, h) =>
   Math.min(h / (lineas.length * 1.25), (w * 1.75) / Math.max(...lineas.map((l) => l.length), 3))
 
-// Rectángulo donde se dibuja el diseño dentro del área de impresión de la zona
-export function rectDiseno(zona, d) {
+/* ---------- Ajuste manual (tamaño y posición que elige el cliente) ----------
+   ajuste = { escala, x, y }
+   - escala: qué parte del marco ocupa el diseño (0.2 a 1). El marco es el tamaño
+     elegido (bolsillo, carta…) o toda la zona si no tiene tamaños.
+   - x, y: cuánto se movió desde su lugar normal, como parte del ancho y alto del área
+     (0.1 = un 10 % del área). Así sigue sirviendo si cambia el tamaño del dibujo. */
+export const ESCALA_MINIMA = 0.2
+export const ajusteDe = (d) => ({ escala: 1, x: 0, y: 0, ...d?.ajuste })
+
+// Marco del diseño dentro del área de impresión, según el tamaño y la ubicación
+export function marcoDe(zona, d) {
   const a = zona.area
   const escala = zona.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d))?.escala || 1 : 1
   const w = a.w * escala
@@ -58,6 +68,46 @@ export function rectDiseno(zona, d) {
   return { x: a.x + (a.w - w) / 2, y: a.y + (a.h - h) * 0.3, w, h }
 }
 
+/* Coloca el diseño: lo achica según la escala, lo mueve y lo deja siempre dentro
+   del límite (el área de impresión). "proporcion" (ancho / alto) es la de la imagen:
+   así el rectángulo es el de la imagen de verdad y se puede llevar hasta el borde. */
+export function colocar(marco, limite, ajuste, proporcion) {
+  let w = marco.w * ajuste.escala
+  let h = marco.h * ajuste.escala
+  if (proporcion) {
+    if (w / h > proporcion) w = h * proporcion
+    else h = w / proporcion
+  }
+  const centroX = marco.x + marco.w / 2 + ajuste.x * limite.w
+  const centroY = marco.y + marco.h / 2 + ajuste.y * limite.h
+  const entre = (valor, minimo, maximo) => Math.min(Math.max(valor, minimo), maximo)
+  return {
+    x: entre(centroX - w / 2, limite.x, limite.x + limite.w - w),
+    y: entre(centroY - h / 2, limite.y, limite.y + limite.h - h),
+    w,
+    h,
+  }
+}
+
+const proporcionDe = (d) => (d.modo === 'imagen' && d.imagen?.ancho ? d.imagen.ancho / d.imagen.alto : null)
+
+// Rectángulo donde se dibuja el diseño dentro del área de impresión de la zona
+export const rectDiseno = (zona, d) => colocar(marcoDe(zona, d), zona.area, ajusteDe(d), proporcionDe(d))
+
+// Nuevo ajuste con los cambios pedidos, corregido para que el diseño no se salga del área
+// (así, al arrastrar contra un borde, el diseño se queda ahí y no "se esconde")
+export function nuevoAjuste(zona, d, cambios) {
+  const ajuste = { ...ajusteDe(d), ...cambios }
+  ajuste.escala = Math.min(Math.max(ajuste.escala, ESCALA_MINIMA), 1)
+  const marco = marcoDe(zona, d)
+  const r = colocar(marco, zona.area, ajuste, proporcionDe(d))
+  return {
+    ...ajuste,
+    x: (r.x + r.w / 2 - (marco.x + marco.w / 2)) / zona.area.w,
+    y: (r.y + r.h / 2 - (marco.y + marco.h / 2)) / zona.area.h,
+  }
+}
+
 /* Props:
    - forma, vista: dibujo del producto (formasProductos.js) y lado a mostrar
    - fondo: color del producto
@@ -65,8 +115,11 @@ export function rectDiseno(zona, d) {
    - idBase: texto único para los ids internos del SVG
    - zonaGuia: zona con el marco punteado (o null para no mostrarlo)
    - descripcion: texto para lectores de pantalla (sin él, el SVG queda oculto para ellos)
-   - alErrorImagen(zona): si una imagen no se puede mostrar */
-export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia = null, descripcion, alErrorImagen, className }) {
+   - alErrorImagen(zona): si una imagen no se puede mostrar
+   - alMover(zona, x, y): si se da, el diseño se puede arrastrar con el dedo o el mouse;
+     x e y son cuánto se movió, como parte del ancho y alto del área de esa zona */
+export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia = null, descripcion, alErrorImagen, alMover, className }) {
+  const arrastre = useRef(null) // { zona, x, y } mientras se arrastra
   const v = forma.vistas[vista]
   const zonas = Object.entries(forma.zonas).filter(([, z]) => z.vista === vista)
   const colorGuia = zonaGuia && esOscuro(fondoZona(zonaGuia, fondo)) ? '#fff' : '#111'
@@ -149,9 +202,26 @@ export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia
         const d = disenos[z]
         if (!tieneDiseno(d)) return null
         const r = rectDiseno(zn, d)
+        // Arrastrar: se mide cuánto se movió el puntero y se pasa a unidades del dibujo (400 × 400)
+        const arrastrable = alMover && {
+          className: 'maqueta__arrastrable',
+          onPointerDown: (e) => {
+            e.currentTarget.setPointerCapture(e.pointerId)
+            arrastre.current = { zona: z, x: e.clientX, y: e.clientY }
+          },
+          onPointerMove: (e) => {
+            const a = arrastre.current
+            if (!a || a.zona !== z) return
+            const k = 400 / e.currentTarget.ownerSVGElement.getBoundingClientRect().width
+            alMover(z, ((e.clientX - a.x) * k) / zn.area.w, ((e.clientY - a.y) * k) / zn.area.h)
+            arrastre.current = { zona: z, x: e.clientX, y: e.clientY }
+          },
+          onPointerUp: () => (arrastre.current = null),
+          onPointerCancel: () => (arrastre.current = null),
+        }
         if (d.modo === 'imagen') {
           return (
-            <g key={z} clipPath={`url(#${idBase}-zona-${z})`}>
+            <g key={z} clipPath={`url(#${idBase}-zona-${z})`} {...arrastrable}>
               <image
                 href={d.imagen.url}
                 x={r.x}
@@ -168,7 +238,9 @@ export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia
         const lineas = partirTexto(d.texto.trim())
         const letra = letraDe(d)
         return (
-          <g key={z} clipPath={`url(#${idBase}-zona-${z})`}>
+          <g key={z} clipPath={`url(#${idBase}-zona-${z})`} {...arrastrable}>
+            {/* Superficie invisible para poder agarrar el texto también entre las letras */}
+            {alMover && <rect x={r.x} y={r.y} width={r.w} height={r.h} fill="transparent" />}
             <text
               x={r.x + r.w / 2}
               y={r.y + r.h / 2}
@@ -189,14 +261,17 @@ export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia
         )
       })}
 
-      {/* Luz y sombra encima de todo (también sobre el diseño, para que se vea "puesto") */}
-      <rect x="0" y="0" width="400" height="400" fill={`url(#${idBase}-luz)`} clipPath={`url(#${idBase}-cuerpo)`} />
-      {v.lineas && <path d={v.lineas} fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />}
-      {v.boton && <circle {...v.boton} fill={fondo} stroke="#000" strokeOpacity="0.2" strokeWidth="2" />}
+      {/* Luz y sombra encima de todo (también sobre el diseño, para que se vea "puesto").
+          pointerEvents="none": no tapan el diseño, así se puede arrastrar */}
+      <g pointerEvents="none">
+        <rect x="0" y="0" width="400" height="400" fill={`url(#${idBase}-luz)`} clipPath={`url(#${idBase}-cuerpo)`} />
+        {v.lineas && <path d={v.lineas} fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />}
+        {v.boton && <circle {...v.boton} fill={fondo} stroke="#000" strokeOpacity="0.2" strokeWidth="2" />}
+      </g>
 
       {/* Marco punteado: muestra dónde va la zona que se está editando */}
       {zonaGuia && zonaGuia.vista === vista && (
-        <g className="perso__guia">
+        <g className="perso__guia" pointerEvents="none">
           <rect
             x={zonaGuia.area.x - 3}
             y={zonaGuia.area.y - 3}

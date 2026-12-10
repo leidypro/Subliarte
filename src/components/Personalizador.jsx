@@ -18,7 +18,17 @@ import AvisoNavegadorApp from './AvisoNavegadorApp.jsx'
 import { abrirPestanaEspera, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
-import Maqueta, { colorLetra as colorLetraDe, esOscuro, fondoZona, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
+import Maqueta, {
+  ajusteDe,
+  colorLetra as colorLetraDe,
+  ESCALA_MINIMA,
+  esOscuro,
+  fondoZona,
+  letraDe,
+  nuevoAjuste,
+  tamanoDe,
+  tieneDiseno,
+} from './Maqueta.jsx'
 import Pocillo3D, { crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
 import Icono from './Icono.jsx'
 import './Personalizador.css'
@@ -57,6 +67,8 @@ function hoyISO() {
 const fechaLegible = (iso) => iso.split('-').reverse().join('/')
 
 // Diseño vacío de una zona. colorTexto '' = automático (blanco o negro según la prenda)
+// Cuánto se mueve el diseño con cada toque de las flechas (parte del área: 4 %)
+const PASO_MOVER = 0.04
 const DISENO_NUEVO = { modo: 'imagen', imagen: null, texto: '', letra: LETRAS[0].id, colorTexto: '', tamano: 'carta', ubicacion: 'centro' }
 
 
@@ -127,9 +139,25 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
 
   // ---------- Cambios ----------
   const cambiarDiseno = (cambios) => {
-    setDisenos((prev) => ({ ...prev, [zonaId]: { ...(prev[zonaId] || DISENO_NUEVO), ...cambios } }))
+    setDisenos((prev) => {
+      const actual = prev[zonaId] || DISENO_NUEVO
+      // Si cambia el tamaño, la ubicación o la imagen, el diseño vuelve a su lugar normal (conserva su escala)
+      const reubicar = 'tamano' in cambios || 'ubicacion' in cambios || 'imagen' in cambios
+      const ajuste = reubicar ? { ...ajusteDe(actual), x: 0, y: 0 } : actual.ajuste
+      return { ...prev, [zonaId]: { ...actual, ...cambios, ajuste } }
+    })
     setError(null)
   }
+
+  // Ajuste manual: cambia el tamaño o la posición del diseño de una zona (sin salirse del área)
+  const ajustarDiseno = (z, calcular) => {
+    setDisenos((prev) => {
+      const d = prev[z]
+      if (!d) return prev
+      return { ...prev, [z]: { ...d, ajuste: nuevoAjuste(forma.zonas[z], d, calcular(ajusteDe(d))) } }
+    })
+  }
+  const moverDiseno = (z, x, y) => ajustarDiseno(z, (a) => ({ x: a.x + x, y: a.y + y }))
 
   const quitarDiseno = (z) => {
     const d = disenos[z]
@@ -214,21 +242,41 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     const d = disenos[z]
     const zn = forma.zonas[z]
     if (d?.modo !== 'imagen' || !d.imagen.ancho) return null
-    const tamano = zn.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d)) : null
-    const cm = tamano?.cm || zn.cm
-    if (!cm) return null
+    const medida = medidaDe(z)
+    if (!medida) return null
     const { ancho, alto } = d.imagen
-    const ppp = 2.54 * Math.max(ancho / cm.ancho, alto / cm.alto)
+    const ppp = 2.54 * Math.max(ancho / medida.ancho, alto / medida.alto)
     const falta = PERSONALIZADOR.pppMinimo / ppp // cuántas veces más grande debería ser
     return {
       baja: ppp < PERSONALIZADOR.pppMinimo,
       ancho,
       alto,
       minimo: `${Math.ceil(ancho * falta)} × ${Math.ceil(alto * falta)} px`,
-      donde: tamano ? `tamaño ${tamano.nombre.toLowerCase()} (${cm.ancho} × ${cm.alto} cm)` : `${zn.nombre.toLowerCase()} (${cm.ancho} × ${cm.alto} cm)`,
-      // Se puede sugerir un tamaño menor si no es ya el más pequeño
-      hayMenor: Boolean(tamano) && TAMANOS.indexOf(tamano) > 0,
+      donde: `el tamaño en que va (unos ${medida.texto})`,
+      // Se puede sugerir hacerla más pequeña si todavía se puede
+      hayMenor: ajusteDe(d).escala > ESCALA_MINIMA || (Boolean(medida.tamano) && TAMANOS.indexOf(medida.tamano) > 0),
     }
+  }
+
+  /* Medida real aproximada del diseño estampado, en cm: la del marco (tamaño elegido
+     o la zona) por la parte que ocupa el diseño (ajuste manual y forma de la imagen). */
+  const medidaDe = (z) => {
+    const d = disenos[z]
+    const zn = forma.zonas[z]
+    if (!tieneDiseno(d)) return null
+    const tamano = zn.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d)) : null
+    const cm = tamano?.cm || zn.cm
+    if (!cm) return null
+    // El marco en cm por la escala; si es imagen, con su forma (entra completa, sin deformarse)
+    const escala = ajusteDe(d).escala
+    let ancho = cm.ancho * escala
+    let alto = cm.alto * escala
+    if (d.modo === 'imagen' && d.imagen.ancho) {
+      const proporcion = d.imagen.ancho / d.imagen.alto
+      if (ancho / alto > proporcion) ancho = alto * proporcion
+      else alto = ancho / proporcion
+    }
+    return { ancho, alto, tamano, texto: `${Math.round(ancho)} × ${Math.round(alto)} cm` }
   }
 
   const cambiarCantidad = (clave, valor) => {
@@ -240,6 +288,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
 
   // ---------- Resumen (sirve para el carrito y para WhatsApp) ----------
   const calidadZona = calidadDe(zonaId) // calidad de la imagen de la zona que se está editando
+  const medidaZona = medidaDe(zonaId) // medida real aproximada del diseño de esa zona
+  const ajusteDiseno = ajusteDe(diseno)
 
   // ¿Imagen con fondo blanco sobre una prenda oscura? (se imprimiría un recuadro blanco)
   const fondoBlancoEnOscuro = (z) => disenos[z]?.modo === 'imagen' && disenos[z].imagen.fondoBlanco && esOscuro(fondoZona(forma.zonas[z], fondo))
@@ -250,6 +300,11 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     const partes = []
     if (zn.conUbicacion) partes.push(UBICACIONES.find((u) => u.id === d.ubicacion).nombre.toLowerCase())
     if (zn.conTamano) partes.push(`tamaño ${TAMANOS.find((t) => t.id === tamanoDe(d)).nombre.toLowerCase()}`)
+    // Medida real con el ajuste manual y si el cliente lo movió (la posición se ve en la imagen)
+    const medidaReal = medidaDe(z)
+    const ajuste = ajusteDe(d)
+    if (medidaReal) partes.push(`unos ${medidaReal.texto}`)
+    if (ajuste.x || ajuste.y) partes.push('posición ajustada, ver imagen')
     const calidad = calidadDe(z)
     const notas = [
       calidad && `${calidad.ancho} × ${calidad.alto} px`,
@@ -459,6 +514,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
             idBase={id}
             zonaGuia={zona}
             descripcion={descripcion}
+            alMover={moverDiseno}
             className="perso__svg"
             alErrorImagen={(z) => {
               quitarDiseno(z)
@@ -629,7 +685,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                         Tu imagen ({calidadZona.ancho} × {calidadZona.alto} px) es pequeña para {calidadZona.donde} y puede
                         verse borrosa al estamparla. Para que quede nítida, súbela de al menos{' '}
                         <strong>{calidadZona.minimo}</strong>
-                        {calidadZona.hayMenor ? ' o elige un tamaño menor.' : '.'}
+                        {calidadZona.hayMenor ? ' o hazla más pequeña.' : '.'}
                       </p>
                     </div>
                   )}
@@ -749,6 +805,57 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                 {zona.conUbicacion && UBICACIONES.find((u) => u.id === diseno.ubicacion)?.bolsillo && (
                   <p className="perso__nota-campo">En el pecho el diseño va en tamaño bolsillo.</p>
                 )}
+              </fieldset>
+            )}
+
+            {/* Ajuste manual: tamaño (deslizador) y posición (flechas o arrastrando en la vista previa) */}
+            {tieneDiseno(diseno) && (
+              <fieldset className="perso__grupo">
+                <legend className="perso__etiqueta">Ajustar tamaño y posición</legend>
+                <div className="perso__ajuste">
+                  <label className="perso__ajuste-tamano">
+                    <span>Tamaño</span>
+                    <input
+                      type="range"
+                      min={ESCALA_MINIMA * 100}
+                      max="100"
+                      step="5"
+                      value={Math.round(ajusteDiseno.escala * 100)}
+                      onChange={(e) => ajustarDiseno(zonaId, () => ({ escala: Number(e.target.value) / 100 }))}
+                      aria-valuetext={`${Math.round(ajusteDiseno.escala * 100)} %${medidaZona ? `, unos ${medidaZona.texto}` : ''}`}
+                    />
+                    <output>{medidaZona ? medidaZona.texto : `${Math.round(ajusteDiseno.escala * 100)} %`}</output>
+                  </label>
+                  <div className="perso__flechas" role="group" aria-label="Mover el diseño">
+                    {[
+                      { icono: 'arriba', texto: 'Mover arriba', x: 0, y: -1 },
+                      { icono: 'izquierda', texto: 'Mover a la izquierda', x: -1, y: 0 },
+                      { icono: 'derecha', texto: 'Mover a la derecha', x: 1, y: 0 },
+                      { icono: 'abajo', texto: 'Mover abajo', x: 0, y: 1 },
+                    ].map((f) => (
+                      <button
+                        key={f.icono}
+                        type="button"
+                        className={`perso__flecha perso__flecha--${f.icono}`}
+                        onClick={() => moverDiseno(zonaId, f.x * PASO_MOVER, f.y * PASO_MOVER)}
+                      >
+                        <Icono nombre={f.icono} tamano={18} />
+                        <span className="solo-lector">{f.texto}</span>
+                      </button>
+                    ))}
+                    <button
+                      type="button"
+                      className="perso__flecha perso__flecha--centro"
+                      onClick={() => ajustarDiseno(zonaId, () => ({ escala: 1, x: 0, y: 0 }))}
+                    >
+                      Restablecer
+                    </button>
+                  </div>
+                </div>
+                <p className="perso__nota-campo">
+                  {forma.en3d ? 'Usa las flechas para moverlo.' : 'También puedes arrastrar el diseño en la vista previa.'}
+                  {zona.conTamano && tamanoDe(diseno) !== TAMANOS[TAMANOS.length - 1].id && ' ¿Más grande? Elige un tamaño mayor arriba.'}
+                </p>
               </fieldset>
             )}
 

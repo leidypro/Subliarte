@@ -49,7 +49,7 @@ subliarte/
         Header, Carrusel, Categorias, Catalogo, TarjetaProducto, Precio, VentanaProducto, Personalizador (+ formasProductos.js, Maqueta, Pocillo3D), PruebaDiseno, Personaliza,
         ComoPedir, Trabajos, Lightbox, Footer, CarritoPanel,
         BotonWhatsApp, EnviarDiseno (guía para enviar las imágenes), AvisoNavegadorApp (aviso dentro de Instagram/Facebook/TikTok),
-        Aviso, Imagen (foto o marcador), Icono, Revelar
+        Aviso (+ Confeti al agregar al pedido), Imagen (foto o marcador), Icono, Revelar
 ```
 
 Comandos (requiere Node.js 20 o superior):
@@ -85,7 +85,7 @@ Datos para Google (JSON-LD de negocio local): `vite.config.js` los arma solos de
 | Cian para **texto** | `--cian-texto` | `#00749F` |
 | Botones de WhatsApp | `--verde-whatsapp` | `#15803D` |
 
-- Fondo blanco, con degradados suaves magenta → cian → amarillo (`--degradado-suave` en las secciones `.seccion--suave`, `--degradado-marca` en la barra arcoíris bajo los títulos). Las tarjetas del catálogo llevan arriba una franja que turna magenta, cian y amarillo; el filtro elegido va en `--magenta-texto`.
+- Fondo blanco, con degradados suaves magenta → cian → amarillo (`--degradado-suave` en las secciones `.seccion--suave`, `--degradado-marca` en la barra arcoíris bajo los títulos). Las tarjetas del catálogo llevan arriba una franja que turna magenta, cian y amarillo; el filtro elegido va en `--magenta-texto`. Las secciones suaves tienen manchitas difuminadas de color. El botón "Personalizar" de las tarjetas tiene degradado `--magenta-texto` → `--cian-texto` con letra blanca. El carrusel muestra `NEGOCIO.eslogan` con cada palabra de un color, meciéndose (si el título es el eslogan, el título mismo lleva las palabras de colores). El pie de página empieza con una ola arcoíris (`mask` con un SVG). Al agregar al pedido sale confeti (`Confeti.jsx`). Con "reducir movimiento" no hay confeti y las palabras quedan quietas.
 - ⚠️ Contraste: el cian y el amarillo puros **no** sirven para texto sobre blanco, y el magenta puro con letra blanca queda justo en el límite. Para texto usa las variables `-texto`. Sobre amarillo, el texto va en negro.
 
 **Tipografías:** títulos (también los del carrusel) en **Poppins** (600–700); textos en **Nunito**. Variables `--fuente-titulos` y `--fuente-texto`.

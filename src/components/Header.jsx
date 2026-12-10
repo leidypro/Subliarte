@@ -9,7 +9,7 @@ export const ENLACES = [
   { href: '#inicio', texto: 'Inicio' },
   { href: '#catalogo', texto: 'Catálogo' },
   { href: '#personaliza', texto: 'Personaliza' },
-  { href: '#historia', texto: 'Nosotros' },
+  { href: '#trabajos', texto: 'Trabajos' },
   { href: '#contacto', texto: 'Contacto' },
 ]
 

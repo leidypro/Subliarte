@@ -444,20 +444,6 @@
   color: var(--magenta-texto);
 }
 
-/* "Personalizar": blanco con borde magenta, encima de "Agregar" */
-.producto .producto__boton--personalizar {
-  margin-bottom: 0.5rem;
-  background: var(--blanco);
-}
-.producto .producto__boton--personalizar:hover,
-.producto .producto__boton--personalizar:focus-visible {
-  background: #FAD3E8;
-}
-/* El de abajo ya no necesita empujarse hasta el fondo: lo hace el de arriba */
-.producto .producto__boton--personalizar + .producto__boton {
-  margin-top: 0;
-}
-
 /* Por un momento después de agregar: verde suave con ✓ "Agregado" */
 .producto .producto__boton--listo,
 .producto .producto__boton--listo:hover {

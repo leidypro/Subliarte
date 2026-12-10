@@ -2,7 +2,7 @@
    TIENDA SUBLIARTE — ÚNICO ARCHIVO DE DATOS
    ---------------------------------------------------------------------
    Aquí está TODO lo que cambia con frecuencia: datos del negocio,
-   carrusel, categorías, productos, tallas, otros productos, historia
+   carrusel, categorías, productos, tallas, otros productos
    y fotos de trabajos. Los componentes solo leen este archivo, así
    que para agregar o cambiar algo NO hace falta tocar los componentes.
 
@@ -374,26 +374,17 @@ export const PERSONALIZADOR = {
   ],
 }
 
-/* ---------- 8. Nuestra historia ---------- */
-export const HISTORIA = {
-  titulo: 'Nuestra historia',
-  // Cada texto entre comillas es un párrafo. Cámbialos por tu propia historia.
-  parrafos: [
-    'SUBLIARTE es un emprendimiento familiar de Paipa, Boyacá. Nació de las ganas de convertir las ideas de la gente en algo que se pueda usar, regalar y guardar de recuerdo.',
-    'Trabajamos con sublimación y DTF para que cada diseño quede con colores vivos y duraderos. Revisamos cada pedido con cuidado, como si fuera para nuestra propia familia.',
-    'Desde Paipa enviamos a toda Colombia. Escríbenos: con gusto te ayudamos a hacer realidad tu idea.',
-  ],
-  imagen: '', // ejemplo: '/img/nosotros/familia.jpg'
-  alt: 'La familia SUBLIARTE trabajando en el taller',
-}
-
-/* ---------- 9. Trabajos realizados (galería) ----------
+/* ---------- 8. Trabajos realizados (galería) ----------
    Agrega un elemento por cada foto. Al tocarla se ve en grande. */
 export const TRABAJOS = [
-  { id: 't1', titulo: 'Camisetas para cumpleaños', imagen: '', alt: 'Camisetas estampadas para un cumpleaños' },
-  { id: 't2', titulo: 'Pocillos personalizados', imagen: '', alt: 'Pocillos con fotos y frases personalizadas' },
-  { id: 't3', titulo: 'Uniformes deportivos', imagen: '', alt: 'Uniformes deportivos sublimados' },
-  { id: 't4', titulo: 'Buzos de promoción', imagen: '', alt: 'Buzos estampados para una promoción de colegio' },
-  { id: 't5', titulo: 'Gorras para empresa', imagen: '', alt: 'Gorras con el logo de una empresa' },
-  { id: 't6', titulo: 'Bolsos para eventos', imagen: '', alt: 'Bolsos tote estampados para un evento' },
+  // ⚠️ Por ahora son las fotos del catálogo de WhatsApp. Cámbialas por fotos de tus propios trabajos.
+  { id: 't1', titulo: 'Mug mágico con foto', imagen: '/img/productos/mug-magico-padre-hijo.webp', alt: 'Mugs mágicos que muestran la foto de un papá con su hijo' },
+  { id: 't2', titulo: 'Camiseta frente y espalda', imagen: '/img/productos/camiseta-mujer-gato-luna.webp', alt: 'Camiseta negra con un gato y luna rosada atrás y un detalle pequeño adelante' },
+  { id: 't3', titulo: 'Mugs para parejas', imagen: '/img/productos/mug-blanco-calendario.webp', alt: 'Dos mugs blancos: uno con un calendario y otro con la foto de una pareja' },
+  { id: 't4', titulo: 'Camiseta para niño', imagen: '/img/productos/camiseta-nino-astronauta.webp', alt: 'Camiseta azul de niño con un astronauta sobre un cohete' },
+  { id: 't5', titulo: 'Amor propio', imagen: '/img/productos/camiseta-mujer-amor-propio.webp', alt: 'Camiseta blanca con el diseño Amor propio' },
+  { id: 't6', titulo: 'Regalo para mamá', imagen: '/img/productos/mug-magico-mama.webp', alt: 'Mug mágico con la palabra Amá hecha con fotos' },
+  { id: 't7', titulo: 'Diseño de autor', imagen: '/img/productos/camiseta-hombre-lagartija.webp', alt: 'Camiseta blanca con una lagartija de mosaico' },
+  { id: 't8', titulo: 'Camiseta para niña', imagen: '/img/productos/camiseta-nina-gatitos.webp', alt: 'Camiseta rosada de niña con tres gatitos' },
+  { id: 't9', titulo: 'Día de la madre', imagen: '/img/productos/mug-blanco-madre.webp', alt: 'Mug blanco con la frase Madre hay una sola' },
 ]

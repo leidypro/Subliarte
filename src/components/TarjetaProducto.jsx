@@ -29,6 +29,7 @@ export default function TarjetaProducto({ producto, tono }) {
   // Si la tarjeta desaparece (ej. al cambiar el filtro), se cancela el temporizador
   useEffect(() => () => clearTimeout(temporizador.current), [])
 
+  const personalizable = sePuedePersonalizar(producto)
   const icono = CATEGORIAS.find((c) => c.id === producto.categoria)?.icono
   // ¿Hay algo que elegir? (tallas o más de un color)
   const tieneOpciones = producto.tallas?.length > 0 || producto.colores?.length > 1
@@ -59,31 +60,32 @@ export default function TarjetaProducto({ producto, tono }) {
         <h3 className="producto__nombre">{producto.nombre}</h3>
         <Precio producto={producto} />
 
-        {/* Todo el catálogo se puede personalizar: este botón abre el personalizador directo */}
-        {sePuedePersonalizar(producto) && (
+        {personalizable ? (
+          // Todo el catálogo se puede personalizar: el botón abre el personalizador directo.
+          // (Tocar la foto abre la ventana del producto, donde también se puede agregar tal cual.)
           <button
             type="button"
-            className="boton boton--bloque producto__boton producto__boton--personalizar"
+            className={`boton boton--bloque producto__boton ${agregado ? 'producto__boton--listo' : ''}`}
             onClick={() => setVentana('personalizar')}
             aria-haspopup="dialog"
           >
-            <Icono nombre="pincel" tamano={18} />
-            Personalizar
+            <Icono nombre={agregado ? 'listo' : 'pincel'} tamano={18} />
+            {agregado ? 'Agregado' : 'Personalizar'}
             <span className="solo-lector"> {producto.nombre}</span>
           </button>
+        ) : (
+          <button
+            type="button"
+            className={`boton boton--bloque producto__boton ${agregado ? 'producto__boton--listo' : ''}`}
+            onClick={alTocar}
+            aria-haspopup={tieneOpciones ? 'dialog' : undefined}
+          >
+            {/* Si hay talla o color por elegir, se abre la ventana de opciones; si no, se agrega directo */}
+            <Icono nombre={agregado ? 'listo' : 'mas'} tamano={18} />
+            {agregado ? 'Agregado' : 'Agregar'}
+            <span className="solo-lector">{tieneOpciones ? ` ${producto.nombre} (elegir talla o color)` : ` ${producto.nombre} al pedido`}</span>
+          </button>
         )}
-        <button
-          type="button"
-          className={`boton boton--bloque producto__boton ${agregado ? 'producto__boton--listo' : ''}`}
-          onClick={alTocar}
-          aria-haspopup={tieneOpciones ? 'dialog' : undefined}
-        >
-          {/* Todos dicen "Agregar". Si hay talla o color por elegir, se abre la ventana
-              de opciones; si no, se agrega directo. El lector de pantalla oye el texto completo. */}
-          <Icono nombre={agregado ? 'listo' : 'mas'} tamano={18} />
-          {agregado ? 'Agregado' : 'Agregar'}
-          <span className="solo-lector">{tieneOpciones ? ` ${producto.nombre} (elegir talla o color)` : ` ${producto.nombre} al pedido`}</span>
-        </button>
       </div>
 
       {ventana === 'producto' && (
@@ -93,7 +95,7 @@ export default function TarjetaProducto({ producto, tono }) {
           tono={tono}
           alCerrar={() => setVentana(null)}
           alAgregado={marcarAgregado}
-          alPersonalizar={sePuedePersonalizar(producto) ? () => setVentana('personalizar') : undefined}
+          alPersonalizar={personalizable ? () => setVentana('personalizar') : undefined}
         />
       )}
       {ventana === 'personalizar' && (

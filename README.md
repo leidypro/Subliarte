@@ -30,7 +30,6 @@ Abre `src/data/tienda.js` y reemplaza lo que está entre `[corchetes]`:
 | Producto del catálogo | `public/img/productos/` | En el producto: `imagen: '/img/productos/camiseta-mujer-amor-propio.webp'` |
 | Trabajo realizado | `public/img/trabajos/` | En `TRABAJOS`: `imagen: '/img/trabajos/uniformes.jpg'` |
 | Carrusel de arriba | `public/img/carrusel/` | En `DIAPOSITIVAS`: `imagen: '/img/carrusel/pocillos.jpg'` |
-| Nuestra historia | `public/img/nosotros/` | En `HISTORIA`: `imagen: '/img/nosotros/familia.jpg'` |
 
 Consejos: nombres en minúscula, sin espacios ni tildes; fotos livianas (menos de 400 KB). Mientras una foto esté vacía (`imagen: ''`), la página muestra "Foto próximamente".
 

@@ -5,11 +5,20 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
-import { archivosParaCompartir, compartir, crearPNG, esCelular, svgALienzo } from '../utils/imagenesDiseno.js'
+import {
+  archivosParaCompartir,
+  compartir,
+  crearPNG,
+  esCelular,
+  svgALienzo,
+  navegadorDeApp,
+  tieneFondoBlanco,
+} from '../utils/imagenesDiseno.js'
+import AvisoNavegadorApp from './AvisoNavegadorApp.jsx'
 import { abrirPestanaEspera, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
-import Maqueta, { colorLetra as colorLetraDe, esOscuro, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
+import Maqueta, { colorLetra as colorLetraDe, esOscuro, fondoZona, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
 import Pocillo3D, { crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
 import Icono from './Icono.jsx'
 import './Personalizador.css'
@@ -171,12 +180,29 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     // Mide la imagen (ancho y alto en píxeles) para revisar su calidad
     const medida = new Image()
     medida.src = url
-    await medida.decode().catch(() => {})
+    try {
+      await medida.decode()
+    } catch {
+      // El navegador no la puede abrir (por ejemplo, fotos HEIC de iPhone en un computador)
+      URL.revokeObjectURL(url)
+      setError({
+        donde: 'diseno',
+        texto: 'No pudimos abrir esa imagen. Si es una foto de iPhone (HEIC), guárdala o envíatela como JPG y vuelve a subirla.',
+      })
+      return
+    }
     if (diseno.imagen) URL.revokeObjectURL(diseno.imagen.url)
     // "archivo" es el original del cliente: se envía tal cual, con su calidad completa, para imprimir
     cambiarDiseno({
       modo: 'imagen',
-      imagen: { url, nombre: archivo.name, archivo, ancho: medida.naturalWidth, alto: medida.naturalHeight },
+      imagen: {
+        url,
+        nombre: archivo.name,
+        archivo,
+        ancho: medida.naturalWidth,
+        alto: medida.naturalHeight,
+        fondoBlanco: tieneFondoBlanco(medida), // para avisar en prendas oscuras
+      },
     })
   }
 
@@ -215,6 +241,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   // ---------- Resumen (sirve para el carrito y para WhatsApp) ----------
   const calidadZona = calidadDe(zonaId) // calidad de la imagen de la zona que se está editando
 
+  // ¿Imagen con fondo blanco sobre una prenda oscura? (se imprimiría un recuadro blanco)
+  const fondoBlancoEnOscuro = (z) => disenos[z]?.modo === 'imagen' && disenos[z].imagen.fondoBlanco && esOscuro(fondoZona(forma.zonas[z], fondo))
+
   const describirZona = (z) => {
     const zn = forma.zonas[z]
     const d = disenos[z]
@@ -222,7 +251,12 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     if (zn.conUbicacion) partes.push(UBICACIONES.find((u) => u.id === d.ubicacion).nombre.toLowerCase())
     if (zn.conTamano) partes.push(`tamaño ${TAMANOS.find((t) => t.id === tamanoDe(d)).nombre.toLowerCase()}`)
     const calidad = calidadDe(z)
-    const medida = calidad ? ` (${calidad.ancho} × ${calidad.alto} px${calidad.baja ? ', baja calidad para este tamaño' : ''})` : ''
+    const notas = [
+      calidad && `${calidad.ancho} × ${calidad.alto} px`,
+      calidad?.baja && 'baja calidad para este tamaño',
+      fondoBlancoEnOscuro(z) && 'tiene fondo blanco',
+    ].filter(Boolean)
+    const medida = notas.length ? ` (${notas.join(', ')})` : ''
     const que =
       d.modo === 'imagen'
         ? `imagen "${d.imagen.nombre}"${medida}`
@@ -363,9 +397,12 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       const imagen = await imagenActual()
       const lineas = lineasPedido(imagen.id)
       try {
-        if (!pestana) throw new Error('Sin subida')
+        if (!subidaActiva) throw new Error('Sin subida')
         const subido = await subirDiseno(imagen)
-        pestana.location.href = enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: subido } }))
+        const enlace = enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: subido } }))
+        // Si el navegador bloqueó la pestaña nueva (pasa dentro de Instagram o Facebook), WhatsApp se abre aquí mismo
+        if (pestana) pestana.location.href = enlace
+        else window.location.href = enlace
       } catch {
         // Sin subida (o falló): guía para copiar la imagen, abrir el chat y pegarla
         pestana?.close()
@@ -390,7 +427,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   }`
 
   // ¿Celular o tableta? Ahí las imágenes se comparten junto con el mensaje
-  const esTactil = esCelular()
+  // (dentro de Instagram o Facebook no se puede compartir: se usa el enlace o la guía)
+  const esTactil = esCelular() && !navegadorDeApp()
 
   // Número de cada paso (el paso de producto solo sale fuera de la ventana)
   let paso = 0
@@ -592,6 +630,15 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                         verse borrosa al estamparla. Para que quede nítida, súbela de al menos{' '}
                         <strong>{calidadZona.minimo}</strong>
                         {calidadZona.hayMenor ? ' o elige un tamaño menor.' : '.'}
+                      </p>
+                    </div>
+                  )}
+                  {fondoBlancoEnOscuro(zonaId) && (
+                    <div className="perso__alerta">
+                      <p>
+                        Tu imagen tiene <strong>fondo blanco</strong>: en una prenda de color {color.nombre.toLowerCase()} se imprimiría
+                        un recuadro blanco alrededor del diseño. Si puedes, súbela en PNG sin fondo (transparente); si no,
+                        escríbelo en las notas y lo revisamos contigo.
                       </p>
                     </div>
                   )}
@@ -874,8 +921,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
               : subidaActiva
                 ? 'Al cotizar, la imagen de tu diseño se guarda en línea y su enlace va en el mensaje de WhatsApp.'
                 : 'Al cotizar te mostramos cómo enviar la imagen de tu diseño por WhatsApp.'}{' '}
-            Las zonas extra pueden cambiar el precio.
+            Las zonas extra pueden cambiar el precio. {PERSONALIZADOR.avisoPrivacidad}
           </p>
+          <AvisoNavegadorApp />
         </div>
       </div>
     </div>

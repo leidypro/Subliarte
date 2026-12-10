@@ -301,12 +301,16 @@ export const OTROS_PRODUCTOS = [
    - tecnicas: "soloClaras: true" avisa si se elige en una prenda oscura.
    - ubicaciones: dónde va el diseño del frente. "bolsillo: true" obliga tamaño bolsillo.
    - letras y coloresTexto: opciones cuando el cliente escribe un texto.
+   - avisoPrivacidad: texto corto que sale junto al botón "Cotizar" (Ley 1581 de 2012,
+     protección de datos). Cámbialo si tu política es otra (por ejemplo, cuándo borran las imágenes).
    - nube: datos de tu cuenta de Cloudinary para subir la imagen del diseño y
      mandarla como enlace en el mensaje de WhatsApp (ver README, "Imágenes en línea").
      Si los dejas en '', la imagen no se sube: el cliente la adjunta en el chat. */
 export const PERSONALIZADOR = {
   pesoMaximoMB: 10,
   pppMinimo: 150,
+  avisoPrivacidad:
+    'Al enviarla, aceptas que la usemos solo para preparar tu pedido. No la publicamos sin tu permiso.',
   nube: {
     cloudName: 'cteskpis', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
     uploadPreset: 'disenos_subliarte', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'

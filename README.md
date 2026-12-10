@@ -62,9 +62,22 @@ En el mensaje llegan dos enlaces por diseño: **Ver diseño** (cómo queda en la
 Para ver los diseños de tus clientes: en Cloudinary, menú **Media Library** → carpeta `disenos`. El plan gratis alcanza para miles de imágenes; puedes borrar las viejas cuando quieras.
 Estos dos datos **no son contraseñas** (van dentro de la página). Nunca pegues aquí el *API Secret* de Cloudinary.
 
+## Cuidar tu cuenta de Cloudinary
+
+El preset *Unsigned* deja subir imágenes sin contraseña (así funciona desde la página), por eso:
+- En el preset `disenos_subliarte`, en **Allowed formats**, deja solo `jpg, jpeg, png, webp`.
+- Revisa de vez en cuando **Dashboard → Usage**: si el uso sube sin pedidos, alguien lo está usando. Borra el preset, crea otro con otro nombre y cámbialo en `tienda.js` (`uploadPreset`).
+- Borra los diseños viejos (Media Library → carpeta `disenos`) cuando ya entregaste los pedidos.
+
+## Privacidad
+
+Junto al botón "Cotizar" sale un aviso corto (`PERSONALIZADOR.avisoPrivacidad` en `tienda.js`), por la Ley 1581 de 2012 de protección de datos. Si tienes otra política (por ejemplo, cada cuánto borran las imágenes), cambia ese texto.
+
 ## Calidad de las imágenes
 
 Si la imagen del cliente es muy pequeña para el tamaño de estampado que eligió, la página le muestra un aviso con la medida recomendada (y en el mensaje sale "baja calidad para este tamaño"). El mínimo está en `tienda.js`: `PERSONALIZADOR.pppMinimo` (150 puntos por pulgada). Las medidas en cm de cada tamaño están en `PERSONALIZADOR.tamanos`.
+
+La página también avisa si el cliente sube una imagen con **fondo blanco** para una prenda oscura (se imprimiría un recuadro blanco) y si sube una foto que el navegador no puede abrir (por ejemplo HEIC de iPhone).
 
 ## Publicarla gratis
 

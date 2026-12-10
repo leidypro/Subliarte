@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { NEGOCIO } from '../data/tienda.js'
+import { NEGOCIO, PERSONALIZADOR } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
@@ -7,6 +7,7 @@ import { enlaceWhatsApp, idDiseno, mensajePedido, textosPersonalizacion } from '
 import { archivosParaCompartir, compartir } from '../utils/imagenesDiseno.js'
 import { abrirPestanaEspera, estaSubido, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
+import AvisoNavegadorApp from './AvisoNavegadorApp.jsx'
 import Icono from './Icono.jsx'
 import './CarritoPanel.css'
 
@@ -57,8 +58,10 @@ export default function CarritoPanel() {
             conUrl[id] = subidos[i]
             carrito.guardarImagen(id, subidos[i])
           })
-          if (!pestana) throw new Error('Pestaña bloqueada')
-          pestana.location.href = enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: conUrl }))
+          const enlaceConImagenes = enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: conUrl }))
+          // Si el navegador bloqueó la pestaña nueva (pasa dentro de Instagram o Facebook), WhatsApp se abre aquí mismo
+          if (pestana) pestana.location.href = enlaceConImagenes
+          else window.location.href = enlaceConImagenes
         })
         .catch(() => {
           // Si no se pudo subir, la guía para copiar y pegar la imagen
@@ -257,9 +260,11 @@ export default function CarritoPanel() {
                     ? `${cantidadImagenes === 1 ? 'La imagen' : `Las ${cantidadImagenes} imágenes`} de tu diseño se envían con el mensaje: elige WhatsApp y el chat de ${NEGOCIO.nombre}.`
                     : subidaActiva
                       ? `${cantidadImagenes === 1 ? 'La imagen' : 'Las imágenes'} de tu diseño se guarda${cantidadImagenes === 1 ? '' : 'n'} en línea y su enlace va en el mensaje.`
-                      : `Incluye ${cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño: te mostramos cómo enviarla${cantidadImagenes === 1 ? '' : 's'}.`}
+                      : `Incluye ${cantidadImagenes === 1 ? 'la imagen' : `${cantidadImagenes} imágenes`} de tu diseño: te mostramos cómo enviarla${cantidadImagenes === 1 ? '' : 's'}.`}{' '}
+                  {PERSONALIZADOR.avisoPrivacidad}
                 </p>
               )}
+              {cantidadImagenes > 0 && <AvisoNavegadorApp />}
               <button type="button" className="carrito__vaciar" onClick={() => setConfirmando(true)} ref={refVaciar}>
                 Vaciar pedido
               </button>

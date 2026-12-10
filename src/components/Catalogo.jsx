@@ -14,7 +14,8 @@ export default function Catalogo({ categoria, alElegir }) {
         <div className="seccion__encabezado">
           <h2 id="titulo-catalogo" className="seccion__titulo">Catálogo</h2>
           <p className="seccion__subtitulo">
-            Elige talla y color, agrégalo a tu pedido y nos lo envías por WhatsApp con tu diseño.
+            <strong>Todo se puede personalizar</strong> con tu foto, nombre o frase. Toca «Personalizar», mira cómo
+            queda y nos lo envías por WhatsApp.
           </p>
         </div>
 

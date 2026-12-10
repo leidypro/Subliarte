@@ -59,6 +59,19 @@ export default function TarjetaProducto({ producto, tono }) {
         <h3 className="producto__nombre">{producto.nombre}</h3>
         <Precio producto={producto} />
 
+        {/* Todo el catálogo se puede personalizar: este botón abre el personalizador directo */}
+        {sePuedePersonalizar(producto) && (
+          <button
+            type="button"
+            className="boton boton--bloque producto__boton producto__boton--personalizar"
+            onClick={() => setVentana('personalizar')}
+            aria-haspopup="dialog"
+          >
+            <Icono nombre="pincel" tamano={18} />
+            Personalizar
+            <span className="solo-lector"> {producto.nombre}</span>
+          </button>
+        )}
         <button
           type="button"
           className={`boton boton--bloque producto__boton ${agregado ? 'producto__boton--listo' : ''}`}

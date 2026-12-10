@@ -1059,7 +1059,7 @@ export function VentanaPersonalizador({ producto, alCerrar, alAgregado }) {
         aria-labelledby={idTitulo}
         onClick={(e) => e.stopPropagation()}
       >
-        <header className="ventana-perso__cabeza">
+        <div className="ventana-perso__cabeza">
           <div>
             <p className="ventana-perso__antetitulo">Personaliza tu</p>
             <h2 id={idTitulo} className="ventana-perso__titulo">
@@ -1070,7 +1070,7 @@ export function VentanaPersonalizador({ producto, alCerrar, alAgregado }) {
             <Icono nombre="cerrar" />
             <span className="solo-lector">Cerrar</span>
           </button>
-        </header>
+        </div>
         <Personalizador
           productoInicial={producto}
           enVentana

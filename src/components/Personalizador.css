@@ -5,6 +5,9 @@
    ===================================================================== */
 .perso {
   display: grid;
+  /* minmax(0, …): la columna nunca crece más que la pantalla
+     (si no, el dibujo del mug, de 800 px por dentro, empujaba la página de lado en el celular) */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   align-items: start;
 }
@@ -12,7 +15,7 @@
 /* Computador: vista previa a la izquierda y opciones a la derecha */
 @media (min-width: 900px) {
   .perso {
-    grid-template-columns: 1.05fr 1fr;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
     gap: 2.5rem;
   }
   /* En la sección, la vista previa acompaña mientras se baja por las opciones */
@@ -517,7 +520,7 @@
 }
 
 .perso input[type='text']:focus-visible,
-.perso input[type='date']:focus-visible,
+.perso input[type='date']:focus-within, /* la fecha: el foco queda en sus partes por dentro (día, mes, calendario) */
 .perso textarea:focus-visible {
   outline: 3px solid var(--cian-texto);
   outline-offset: 1px;
@@ -1099,7 +1102,7 @@
 /* Celular: la vista previa de la sección un poco más compacta */
 @media (max-width: 767px) {
   .perso:not(.perso--ventana) .perso__svg {
-    max-width: 320px;
+    max-width: min(100%, 320px); /* nunca más ancho que su espacio (pantallas de 320 px) */
   }
 }
 

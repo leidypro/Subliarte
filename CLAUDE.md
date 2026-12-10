@@ -180,7 +180,8 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 
 Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
 - Probar la subida a Cloudinary (cuenta `cteskpis`, preset `disenos_subliarte`) con la página publicada.
-- Número real de WhatsApp, dirección, horario, enlaces de redes y mapa exacto del local.
+- **Antes de publicar:** cambiar `NEGOCIO.whatsapp` en `tienda.js` por el número del negocio, `573246841550` (el del catálogo de WhatsApp). Hoy tiene un número de pruebas.
+- Dirección, horario, enlaces de redes y mapa exacto del local.
 - Fotos reales: productos, trabajos, carrusel y foto de la historia.
 - **Precios reales** (los actuales son de ejemplo).
 - Confirmar `INFO_COMPRA` (medios de pago, anticipo, tiempo de entrega, pedido mínimo) y medir las prendas para `MEDIDAS_TALLAS` (ambos son de ejemplo).

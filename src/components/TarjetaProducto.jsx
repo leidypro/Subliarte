@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { CATEGORIAS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
-import { formatearPrecio } from '../utils/formato.js'
 import Imagen from './Imagen.jsx'
+import Precio from './Precio.jsx'
 import Icono from './Icono.jsx'
 import VentanaProducto from './VentanaProducto.jsx'
 import { VentanaPersonalizador, sePuedePersonalizar } from './Personalizador.jsx'
+
+// Clase de color de algunas cintas sobre la foto
+const CINTAS = { Nuevo: 'producto__etiqueta--nuevo', Oferta: 'producto__etiqueta--oferta' }
 
 // Tarjeta de un producto en la vitrina: foto, nombre, precio y un botón.
 // Al tocar la foto se abre la ventana del producto (VentanaProducto), donde se
@@ -45,8 +48,8 @@ export default function TarjetaProducto({ producto, tono }) {
       <div className="producto__foto" onClick={() => setVentana('producto')}>
         <Imagen src={producto.imagen} alt={producto.nombre} icono={icono} tono={tono} />
         {producto.etiqueta && (
-          // "Nuevo" va en amarillo; cualquier otra cinta (ej. "Más vendido") va en negro
-          <span className={`producto__etiqueta ${producto.etiqueta === 'Nuevo' ? 'producto__etiqueta--nuevo' : ''}`}>
+          // "Nuevo" va en amarillo, "Oferta" en magenta; cualquier otra cinta (ej. "Más vendido") va en negro
+          <span className={`producto__etiqueta ${CINTAS[producto.etiqueta] || ''}`}>
             {producto.etiqueta}
           </span>
         )}
@@ -54,9 +57,7 @@ export default function TarjetaProducto({ producto, tono }) {
 
       <div className="producto__cuerpo">
         <h3 className="producto__nombre">{producto.nombre}</h3>
-        <p className="producto__precio">
-          Desde <strong>{formatearPrecio(producto.precio)}</strong>
-        </p>
+        <Precio producto={producto} />
 
         <button
           type="button"

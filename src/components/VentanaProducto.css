@@ -47,14 +47,57 @@
 }
 
 .ventana-producto__foto {
-  aspect-ratio: 4 / 3;
+  background: #F4F4F6; /* gris muy claro detrás de la foto */
+}
+
+/* Foto grande: se ve completa (las fotos de productos son cuadradas) */
+.ventana-producto__principal {
+  aspect-ratio: 1 / 1;
+  max-height: 38vh; /* en celular deja ver el nombre y el precio sin bajar */
+  margin: 0 auto;
   overflow: hidden;
 }
 
-.ventana-producto__foto img {
+.ventana-producto__principal > img,
+.ventana-producto__principal > .imagen-marcador {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Miniaturas para cambiar de foto. Si no caben, se deslizan de lado */
+.ventana-producto__miniaturas {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  overflow-x: auto;
+}
+
+.ventana-producto__miniatura {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--blanco);
+  cursor: pointer;
+}
+
+.ventana-producto__miniatura img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.ventana-producto__miniatura[aria-pressed='true'] {
+  border-color: var(--magenta-texto);
+}
+
+.ventana-producto__miniatura:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
 }
 
 .ventana-producto__info {
@@ -95,7 +138,14 @@
   }
   .ventana-producto__foto {
     flex: 0 0 46%;
-    aspect-ratio: auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+  .ventana-producto__principal {
+    width: 100%;
+    max-height: none;
   }
   .ventana-producto__info {
     flex: 1;

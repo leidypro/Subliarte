@@ -3,9 +3,9 @@ import { createPortal } from 'react-dom'
 import { INFO_COMPRA, MEDIDAS_TALLAS } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
-import { formatearPrecio } from '../utils/formato.js'
 import Icono from './Icono.jsx'
 import Imagen from './Imagen.jsx'
+import Precio from './Precio.jsx'
 import './VentanaProducto.css'
 
 // Ventana que se abre al tocar un producto: foto grande, descripción,
@@ -25,6 +25,9 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
   const [color, setColor] = useState(tieneColores ? producto.colores[0].nombre : '')
   const [error, setError] = useState('')
   const [verGuia, setVerGuia] = useState(false)
+  // Fotos del producto: la principal y las de "fotos" (ideas de diseño). Se ve una a la vez.
+  const fotos = [{ imagen: producto.imagen, alt: producto.nombre }, ...(producto.fotos || [])]
+  const [fotoActual, setFotoActual] = useState(0)
   const refTallas = useRef(null)
 
   // Guía de tallas: solo las tallas de este producto que tienen medidas en tienda.js
@@ -63,7 +66,28 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
         </button>
 
         <div className="ventana-producto__foto">
-          <Imagen src={producto.imagen} alt={producto.nombre} icono={icono} tono={tono} perezosa={false} />
+          <div className="ventana-producto__principal">
+            {/* key: al cambiar de foto, Imagen empieza de cero (por si la anterior no cargó) */}
+            <Imagen key={fotoActual} src={fotos[fotoActual].imagen} alt={fotos[fotoActual].alt} icono={icono} tono={tono} perezosa={false} />
+          </div>
+          {fotos.length > 1 && (
+            <div className="ventana-producto__miniaturas" role="group" aria-label="Fotos e ideas de diseño">
+              {fotos.map((foto, i) => (
+                <button
+                  type="button"
+                  key={foto.imagen}
+                  className="ventana-producto__miniatura"
+                  aria-pressed={i === fotoActual}
+                  onClick={() => setFotoActual(i)}
+                >
+                  <img src={foto.imagen} alt="" loading="lazy" />
+                  <span className="solo-lector">
+                    Ver foto {i + 1} de {fotos.length}: {foto.alt}
+                  </span>
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="ventana-producto__info">
@@ -71,9 +95,7 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
             {producto.nombre}
           </h2>
           {producto.descripcion && <p className="producto__descripcion">{producto.descripcion}</p>}
-          <p className="producto__precio">
-            Desde <strong>{formatearPrecio(producto.precio)}</strong>
-          </p>
+          <Precio producto={producto} />
 
           {/* Entrega y pago en una línea: responde dudas antes de agregar */}
           <ul className="ventana-producto__datos">

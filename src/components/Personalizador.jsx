@@ -589,7 +589,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
           {Object.keys(forma.zonas).length > 1 && (
             <fieldset className="perso__grupo">
               <legend className="perso__etiqueta">
-                Zona <span className="perso__ayuda">· puedes personalizar varias</span>
+                Zona <span className="perso__ayuda">· puedes usar varias, por ejemplo frente y espalda</span>
               </legend>
               <div className="perso__chips perso__chips--zonas">
                 {Object.entries(forma.zonas).map(([z, zn]) => (

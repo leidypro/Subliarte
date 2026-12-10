@@ -8,8 +8,8 @@ Lee este archivo completo antes de hacer cualquier cambio.
 
 **SUBLIARTE** ("Tus ideas a todo color") es un emprendimiento familiar de estampado por **sublimación y DTF** en **Paipa, Boyacá (Colombia)**, con envíos a todo el país.
 
-- Productos del catálogo: camisetas (adulto y niño), buzos, pocillos, gorras y bolsos.
-- Otros productos (cojines, termos, mousepads, rompecabezas, llaveros, uniformes, etc.) **no tienen precio en la página**: se cotizan directamente por WhatsApp desde la sección "Personaliza".
+- Productos del catálogo (los mismos del catálogo de WhatsApp): mugs mágicos y blancos (11 oz y mini) y camisetas de mujer, hombre, niña y niño.
+- Otros productos (buzos, gorras, bolsos, cojines, termos, mousepads, rompecabezas, llaveros, uniformes, etc.) **no tienen precio en la página**: se cotizan directamente por WhatsApp desde la sección "Personaliza".
 - **No hay backend ni pasarela de pago.** El cliente arma su pedido en un carrito y lo envía como mensaje de WhatsApp; la venta se cierra por chat.
 
 Secciones, en orden: Header fijo → Carrusel (hero) → Categorías → Catálogo → Diseña tu producto (personalizador, `#prueba`) → Personaliza (otros productos) → ¿Cómo pedir? (pasos + barra de pago/entrega/mínimo/envíos) → Nuestra historia → Trabajos realizados (galería + lightbox) → Footer (mapa, contacto, horario, redes) + botón flotante de WhatsApp + panel lateral del carrito.
@@ -46,7 +46,7 @@ subliarte/
     ├── utils/subirImagen.js           (sube el PNG a Cloudinary para mandarlo como enlace)
     ├── styles/global.css              (variables de marca, botones, títulos, utilidades)
     └── components/                    (un componente por sección, cada uno con su .css)
-        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, VentanaProducto, Personalizador (+ formasProductos.js, Maqueta, Pocillo3D), PruebaDiseno, Personaliza,
+        Header, Carrusel, Categorias, Catalogo, TarjetaProducto, Precio, VentanaProducto, Personalizador (+ formasProductos.js, Maqueta, Pocillo3D), PruebaDiseno, Personaliza,
         ComoPedir, Historia, Trabajos, Lightbox, Footer, CarritoPanel,
         BotonWhatsApp, EnviarDiseno (guía para enviar las imágenes), AvisoNavegadorApp (aviso dentro de Instagram/Facebook/TikTok),
         Aviso, Imagen (foto o marcador), Icono, Revelar
@@ -106,6 +106,10 @@ Las fotos van en `public/img/...` y en `tienda.js` se escriben empezando con `/i
 3. Cambia `id` (único, con guiones), `nombre`, `categoria` (un `id` de `CATEGORIAS`), `precio` (número sin puntos), `descripcion` e `imagen: '/img/productos/archivo.jpg'`.
 4. Tallas (opcional): `TALLAS_ADULTO`, `TALLAS_NINO`, `TAMANOS_POCILLO` o una lista propia `['S','M']`. Para cambiar el nombre de la opción usa `nombreTalla: 'Tamaño'`. Sin tallas → no pongas el campo.
 5. Colores (opcional): usa los ya definidos (`BLANCO`, `NEGRO`…) o escribe `{ nombre: 'Verde', hex: '#2E7D32' }`.
+6. Oferta (opcional): `precioAntes: 25000` muestra el precio anterior tachado (`Precio.jsx`); la cinta `etiqueta: 'Oferta'` sale en magenta.
+7. Más fotos (opcional): `fotos: [{ imagen: '/img/productos/otra.webp', alt: 'qué se ve' }]`. Salen como miniaturas en la ventana del producto (ideas de diseño).
+
+Las fotos de productos son cuadradas (`.webp`, máx. 800 px); si la original no es cuadrada se rellena con el color de su borde para que se vea completa.
 
 ### Poner la foto de un producto que ya existe
 Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img/productos/nombre.jpg'`.
@@ -121,7 +125,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 ### Otros
 - Otros productos que se cotizan por WhatsApp: lista de textos `OTROS_PRODUCTOS`.
 - Formas de pago, tiempo de entrega, pedido mínimo y envíos: lista `INFO_COMPRA` (cada dato con `icono`, `titulo` corto y `detalle`). Sale como barra en "¿Cómo pedir?"; los que tienen `enVentana: true` salen también en la ventana de cada producto.
-- Personalizador: `PERSONALIZADOR` (peso máximo de la imagen, calidad mínima `pppMinimo`, texto de privacidad `avisoPrivacidad` (sale junto a "Cotizar" en el personalizador y el carrito), tamaños de estampado con su medida en `cm`, técnicas, ubicaciones del frente, tipos de letra, colores del texto y cuenta de Cloudinary en `nube`). Se pueden personalizar todos los productos cuya categoría tiene dibujo: camisetas, buzos, pocillos, gorras y bolsos. Los dibujos (frente/espalda) y las zonas de impresión (frente, espalda, mangas…) están en `src/components/formasProductos.js`; las zonas sin tamaño (mangas, pocillo, gorra) llevan su medida real en `cm`.
+- Personalizador: `PERSONALIZADOR` (peso máximo de la imagen, calidad mínima `pppMinimo`, texto de privacidad `avisoPrivacidad` (sale junto a "Cotizar" en el personalizador y el carrito), tamaños de estampado con su medida en `cm`, técnicas, ubicaciones del frente, tipos de letra, colores del texto y cuenta de Cloudinary en `nube`). Se pueden personalizar todos los productos cuya categoría tiene dibujo (hoy camisetas y mugs; también hay dibujos listos de buzos, gorras y bolsos por si vuelven al catálogo). Los dibujos (frente/espalda) y las zonas de impresión (frente, espalda, mangas…) están en `src/components/formasProductos.js`; las zonas sin tamaño (mangas, pocillo, gorra) llevan su medida real en `cm`.
 - Guía de tallas: `MEDIDAS_TALLAS` (ancho y largo en cm por talla). La ventana del producto muestra "Guía de tallas" solo si sus tallas tienen medidas.
 - Historia: objeto `HISTORIA` (párrafos + foto en `public/img/nosotros/`).
 - Datos del negocio (WhatsApp, dirección, horario, redes, mapa): objeto `NEGOCIO`. Si una red social queda en `''`, no se muestra.
@@ -181,9 +185,11 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
 - Probar la subida a Cloudinary (cuenta `cteskpis`, preset `disenos_subliarte`) con la página publicada.
 - **Antes de publicar:** cambiar `NEGOCIO.whatsapp` en `tienda.js` por el número del negocio, `573246841550` (el del catálogo de WhatsApp). Hoy tiene un número de pruebas.
-- Dirección, horario, enlaces de redes y mapa exacto del local.
-- Fotos reales: productos, trabajos, carrusel y foto de la historia.
-- **Precios reales** (los actuales son de ejemplo).
+- Enlaces de redes sociales.
+- Fotos reales: trabajos, carrusel y foto de la historia.
+- Fotos de productos: hoy son las del catálogo de WhatsApp (varias sacadas de internet). Cambiarlas por fotos propias. No se pusieron las de personajes con marca (Disney, Marvel, Warner, bandas, etc.) ni las que tienen marca de agua de otra tienda.
+- Confirmar los colores de cada camiseta (se tomaron de las fotos).
+- Mapa: confirmar que el punto de `NEGOCIO.mapa` cae en la Calle 26 # 20-17 (si no, copiar el enlace de "Insertar un mapa").
 - Confirmar `INFO_COMPRA` (medios de pago, anticipo, tiempo de entrega, pedido mínimo) y medir las prendas para `MEDIDAS_TALLAS` (ambos son de ejemplo).
 - Revisar que el texto de "Nuestra historia" cuente la historia real de la familia.
 

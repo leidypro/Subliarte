@@ -143,6 +143,10 @@
   background: #FFF1A8; /* amarillo pastel, no fosforescente */
   color: var(--negro);
 }
+.producto__etiqueta--oferta {
+  background: var(--magenta-texto); /* magenta oscuro: la letra blanca se lee bien */
+  color: var(--blanco);
+}
 
 .producto:hover .producto__etiqueta {
   transform: rotate(-4deg) scale(1.05);
@@ -176,6 +180,12 @@
   font-family: var(--fuente-titulos);
   font-size: 1.15rem;
   color: var(--magenta-texto);
+}
+
+/* Precio anterior (oferta), tachado y más pequeño */
+.producto__antes {
+  font-size: 0.85em;
+  color: var(--gris-texto);
 }
 
 .producto__campo {

@@ -27,7 +27,7 @@ Abre `src/data/tienda.js` y reemplaza lo que está entre `[corchetes]`:
 
 | Qué foto | Carpeta | Dónde escribir el nombre en `tienda.js` |
 |---|---|---|
-| Producto del catálogo | `public/img/productos/` | En el producto: `imagen: '/img/productos/camiseta-adulto.jpg'` |
+| Producto del catálogo | `public/img/productos/` | En el producto: `imagen: '/img/productos/camiseta-mujer-amor-propio.webp'` |
 | Trabajo realizado | `public/img/trabajos/` | En `TRABAJOS`: `imagen: '/img/trabajos/uniformes.jpg'` |
 | Carrusel de arriba | `public/img/carrusel/` | En `DIAPOSITIVAS`: `imagen: '/img/carrusel/pocillos.jpg'` |
 | Nuestra historia | `public/img/nosotros/` | En `HISTORIA`: `imagen: '/img/nosotros/familia.jpg'` |

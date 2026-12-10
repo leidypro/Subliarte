@@ -171,7 +171,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 ## 7. Pendientes e ideas futuras
 
 Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
-- Cuenta de Cloudinary (`PERSONALIZADOR.nube`) para que el diseño llegue como enlace.
+- Probar la subida a Cloudinary (cuenta `cteskpis`, preset `disenos_subliarte`) con la página publicada.
 - Número real de WhatsApp, dirección, horario, enlaces de redes y mapa exacto del local.
 - Fotos reales: productos, trabajos, carrusel y foto de la historia.
 - **Precios reales** (los actuales son de ejemplo).

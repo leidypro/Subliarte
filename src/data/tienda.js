@@ -304,8 +304,8 @@ export const OTROS_PRODUCTOS = [
 export const PERSONALIZADOR = {
   pesoMaximoMB: 10,
   nube: {
-    cloudName: '', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
-    uploadPreset: '', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'
+    cloudName: 'cteskpis', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
+    uploadPreset: 'disenos_subliarte', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'
   },
   tamanos: [
     { id: 'bolsillo', nombre: 'Bolsillo', detalle: 'Hasta 10 × 10 cm', escala: 0.38 },

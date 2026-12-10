@@ -1,0 +1,57 @@
+/* Capa de manchas: ocupa toda la diapositiva, detrás del contenido */
+.manchas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none; /* no estorba los clics */
+}
+
+/* El texto, los botones y la foto siempre quedan encima de las manchas */
+.manchas ~ .carrusel__contenido {
+  position: relative;
+}
+
+.mancha {
+  position: absolute;
+  width: 120px;
+  height: 120px;
+  /* Transparentes: se notan poquito, para no quitarle protagonismo al contenido */
+  opacity: 0.3;
+}
+
+/* Celular: solo dos manchas pequeñas, asomadas desde las esquinas */
+.mancha--arriba-der { top: -45px; right: -40px; transform: rotate(15deg); }
+.mancha--abajo-izq  { bottom: -45px; left: -40px; transform: rotate(-20deg); }
+.mancha--abajo-der,
+.mancha--arriba-centro { display: none; }
+
+/* Computador: hay más espacio en los bordes, así que se ven las cuatro */
+@media (min-width: 900px) {
+  .mancha {
+    width: 210px;
+    height: 210px;
+  }
+  .mancha--arriba-der { top: -60px; right: -55px; }
+  .mancha--abajo-izq  { bottom: -75px; left: -60px; }
+
+  /* Abajo a la derecha queda encima de la ola de color y, transparente,
+     se ve gris. Por eso no se muestra (cambia "none" por "block" para verla) */
+  .mancha--abajo-der {
+    display: none;
+    width: 170px;
+    height: 170px;
+    bottom: -60px;
+    right: 14%;
+    transform: rotate(40deg);
+  }
+
+  /* Mancha pequeña que "chorrea" desde el borde de arriba, entre el texto y la foto */
+  .mancha--arriba-centro {
+    display: block;
+    width: 140px;
+    height: 140px;
+    top: -70px;
+    left: 44%;
+    /* sin girar: así su chorrito queda cayendo hacia abajo */
+  }
+}

@@ -102,8 +102,104 @@
   display: flex;
   justify-content: space-between;
   gap: 0.75rem;
+  transition: opacity 0.2s;
   padding: 1rem 0;
   border-bottom: 1px solid var(--gris-borde);
+}
+
+/* Producto desmarcado: se ve apagado (no entra en la cotización) */
+.carrito__item--fuera .carrito__info,
+.carrito__item--fuera .carrito__acciones {
+  opacity: 0.5;
+}
+
+.carrito__info {
+  flex: 1;
+  min-width: 0;
+}
+
+/* Barra "2 de 3 para cotizar · Marcar todo" */
+.carrito__seleccion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.6rem 1.25rem;
+  border-bottom: 1px solid var(--gris-borde);
+  background: var(--fondo-suave);
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--gris-texto);
+}
+
+.carrito__seleccion button {
+  min-height: 36px;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 800;
+  color: var(--magenta-texto);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.carrito__seleccion button:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Casilla para marcar el producto: checkbox real escondido + caja dibujada */
+.carrito__marcar {
+  position: relative;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  margin-top: 0.1rem;
+  cursor: pointer;
+}
+
+.carrito__marcar input {
+  position: absolute;
+  inset: -8px; /* área de toque más grande que la caja */
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.carrito__casilla {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 2px solid #9A9BA5;
+  border-radius: 8px;
+  background: var(--blanco);
+  color: transparent;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.carrito__marcar input:checked + .carrito__casilla {
+  border-color: var(--verde-whatsapp);
+  background: var(--verde-whatsapp);
+  color: var(--blanco);
+}
+
+.carrito__marcar input:focus-visible + .carrito__casilla {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.carrito__error {
+  margin: 0 0 0.6rem;
+}
+
+.carrito__nota--imagenes {
+  margin: 0.6rem 0 0;
+  text-align: center;
 }
 
 .carrito__info p {
@@ -117,6 +213,37 @@
 .carrito__detalle {
   font-size: 0.88rem;
   color: var(--gris-texto);
+}
+
+.carrito__personalizacion {
+  margin-top: 0.3rem;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--gris-texto);
+}
+
+.carrito__personalizacion summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  font-weight: 800;
+  color: var(--magenta-texto);
+  cursor: pointer;
+}
+
+.carrito__personalizacion summary:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.carrito__personalizacion ul {
+  margin: 0.25rem 0 0;
+  padding: 0.45rem 0.6rem 0.45rem 1.4rem;
+  border-radius: 10px;
+  background: var(--fondo-suave);
+  overflow-wrap: anywhere;
 }
 
 .carrito__precio {
@@ -196,4 +323,114 @@
   color: var(--gris-texto);
   font-weight: 700;
   text-decoration: underline;
+}
+
+/* Envoltura del contenido: no cambia el diseño, solo sirve para volverlo inerte */
+.carrito__contenido {
+  display: contents;
+}
+
+/* ---------- Tarjeta para confirmar antes de vaciar ---------- */
+.confirmar {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 1.25rem;
+}
+
+/* Velo que oscurece y desenfoca el pedido de atrás */
+.confirmar__fondo {
+  position: absolute;
+  inset: 0;
+  background: rgba(17, 17, 17, 0.45);
+  backdrop-filter: blur(3px);
+  animation: confirmar-velo 0.2s ease;
+}
+
+.confirmar__tarjeta {
+  position: relative;
+  width: 100%;
+  max-width: 340px;
+  padding: 1.75rem 1.5rem 1.5rem;
+  border-radius: 20px;
+  background: var(--blanco);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.25);
+  text-align: center;
+  animation: confirmar-entra 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+
+/* Ícono de basura dentro de un círculo rojo suave */
+.confirmar__icono {
+  display: inline-grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.9rem;
+  border-radius: 50%;
+  background: #FEE4E2;
+  color: #B42318;
+  box-shadow: 0 0 0 8px #FEF3F2;
+}
+
+.confirmar__titulo {
+  margin: 0 0 0.4rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--negro);
+}
+
+.confirmar__texto {
+  margin: 0 0 1.4rem;
+  color: var(--gris-texto);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.confirmar__botones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.confirmar__boton {
+  min-height: 46px;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  font-family: var(--fuente-titulos);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+.confirmar__boton--cancelar {
+  background: var(--blanco);
+  border: 1.5px solid var(--gris-borde);
+  color: var(--negro);
+}
+.confirmar__boton--cancelar:hover {
+  background: #F4F4F6;
+  border-color: #C9C9D1;
+}
+
+/* Rojo oscuro con letra blanca: avisa que borra todo (buen contraste) */
+.confirmar__boton--peligro {
+  background: #B42318;
+  border: 1.5px solid #B42318;
+  color: var(--blanco);
+  box-shadow: 0 6px 14px rgba(180, 35, 24, 0.25);
+}
+.confirmar__boton--peligro:hover {
+  background: #912018;
+  border-color: #912018;
+}
+
+@keyframes confirmar-velo {
+  from { opacity: 0; }
+}
+@keyframes confirmar-entra {
+  from { opacity: 0; transform: translateY(12px) scale(0.94); }
 }

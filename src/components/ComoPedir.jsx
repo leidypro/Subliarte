@@ -1,3 +1,4 @@
+import { INFO_COMPRA } from '../data/tienda.js'
 import Icono from './Icono.jsx'
 import Revelar from './Revelar.jsx'
 import './ComoPedir.css'
@@ -6,7 +7,7 @@ const PASOS = [
   {
     icono: 'elegir',
     titulo: 'Elige tu producto',
-    texto: 'Explora el catálogo, escoge la talla y el color, y agrégalo a tu pedido.',
+    texto: 'Explora el catálogo, toca «Personalizar» y mira cómo queda tu foto, nombre o frase.',
   },
   {
     icono: 'enviar',
@@ -44,6 +45,22 @@ export default function ComoPedir() {
             </Revelar>
           ))}
         </ol>
+
+        {/* Barra de confianza: pago, entrega, mínimo y envíos (datos en tienda.js) */}
+        <Revelar className="info-compra" retraso={200}>
+          <h3 className="solo-lector">Antes de pedir, ten en cuenta</h3>
+          <ul className="info-compra__lista">
+            {INFO_COMPRA.map((dato) => (
+              <li key={dato.titulo} className="info-compra__dato">
+                <span className="info-compra__icono">
+                  <Icono nombre={dato.icono} tamano={22} />
+                </span>
+                <p className="info-compra__titulo">{dato.titulo}</p>
+                <p className="info-compra__detalle">{dato.detalle}</p>
+              </li>
+            ))}
+          </ul>
+        </Revelar>
       </div>
     </section>
   )

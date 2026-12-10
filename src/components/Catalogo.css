@@ -7,6 +7,16 @@
   justify-content: flex-start;
 }
 
+/* Celular: el borde derecho se desvanece para que se note que se puede deslizar.
+   El espacio a la derecha deja ver bien el último filtro al llegar al final. */
+@media (max-width: 767px) {
+  .catalogo__filtros {
+    padding-right: 2.5rem;
+    -webkit-mask-image: linear-gradient(to right, #000 82%, transparent);
+    mask-image: linear-gradient(to right, #000 82%, transparent);
+  }
+}
+
 @media (min-width: 768px) {
   .catalogo__filtros {
     justify-content: center;
@@ -26,12 +36,13 @@
 }
 
 .catalogo__filtro:hover {
-  border-color: var(--negro);
+  border-color: var(--magenta);
 }
 
+/* Filtro elegido en magenta (el tono para letra blanca) */
 .catalogo__filtro--activo {
-  background: var(--negro);
-  border-color: var(--negro);
+  background: var(--magenta-texto);
+  border-color: var(--magenta-texto);
   color: var(--blanco);
 }
 
@@ -40,8 +51,17 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-  gap: 1.5rem;
+  /* Celular: 2 por fila. Computador: 4 por fila (como una vitrina) */
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 0.9rem;
+}
+
+@media (min-width: 768px) {
+  .catalogo__grilla {
+    /* 4 por fila: con 8 productos quedan 2 filas completas (sin huecos) */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
+  }
 }
 
 .catalogo__vacio {
@@ -59,7 +79,12 @@
   box-shadow: var(--sombra);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  /* Franja de color arriba; se turnan los tres colores del logo */
+  border-top: 5px solid var(--magenta);
 }
+
+.catalogo__grilla > li:nth-child(3n + 2) .producto { border-top-color: var(--cian); }
+.catalogo__grilla > li:nth-child(3n) .producto { border-top-color: var(--amarillo); }
 
 .producto:hover {
   transform: translateY(-6px);
@@ -67,31 +92,84 @@
 }
 
 .producto__foto {
+  position: relative; /* para ubicar la etiqueta encima de la foto */
+  cursor: pointer; /* tocarla abre la ventana del producto */
   aspect-ratio: 1 / 1;
   overflow: hidden;
 }
 
-.producto__foto img {
+/* La foto (o el marcador "Foto próximamente") */
+.producto__foto > img,
+.producto__foto > .imagen-marcador {
   width: 100%;
   height: 100%;
   object-fit: cover;
   transition: transform 0.5s ease;
 }
 
-.producto:hover .producto__foto img {
-  transform: scale(1.06);
+/* Brillo suave con los colores de la marca que aparece al pasar el mouse */
+.producto__foto::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(230, 0, 126, 0.18), transparent 50%, rgba(0, 174, 239, 0.18));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+/* Al pasar el mouse: la foto se acerca y gira un poquito, y aparece el brillo */
+.producto:hover .producto__foto > img,
+.producto:hover .producto__foto > .imagen-marcador {
+  transform: scale(1.08) rotate(-1.5deg);
+}
+.producto:hover .producto__foto::after {
+  opacity: 1;
+}
+
+/* Cinta "Más vendido", "Nuevo"… arriba a la izquierda de la foto.
+   Negro suave con letra blanca; "Nuevo" en amarillo suave con letra negra. */
+.producto__etiqueta {
+  position: absolute;
+  top: 0.85rem;
+  left: 0.85rem;
+  z-index: 1;
+  padding: 0.35rem 0.8rem;
+  border-radius: 999px;
+  background: #26262C;
+  color: var(--blanco);
+  font-family: var(--fuente-titulos);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.12);
+  transition: transform 0.3s ease;
+}
+
+.producto__etiqueta--nuevo {
+  background: #FFF1A8; /* amarillo pastel, no fosforescente */
+  color: var(--negro);
+}
+.producto__etiqueta--oferta {
+  background: var(--magenta-texto); /* magenta oscuro: la letra blanca se lee bien */
+  color: var(--blanco);
+}
+
+.producto:hover .producto__etiqueta {
+  transform: rotate(-4deg) scale(1.05);
 }
 
 .producto__cuerpo {
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: 1.1rem 1.2rem 1.3rem;
+  padding: 0.85rem 0.9rem 1rem;
 }
 
 .producto__nombre {
-  font-size: 1.2rem;
-  margin-bottom: 0.25rem;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  margin-bottom: 0.2rem;
 }
 
 .producto__descripcion {
@@ -107,14 +185,21 @@
 
 .producto__precio strong {
   font-family: var(--fuente-titulos);
-  font-size: 1.35rem;
+  font-size: 1.15rem;
   color: var(--magenta-texto);
+}
+
+/* Precio anterior (oferta), tachado y más pequeño */
+.producto__antes {
+  font-size: 0.85em;
+  color: var(--gris-texto);
 }
 
 .producto__campo {
   margin: 0 0 0.85rem;
   padding: 0;
   border: 0;
+  min-width: 0; /* un fieldset no se encoge solo: sin esto, la tabla ancha empuja todo hacia la derecha */
 }
 
 .producto__campo > label,
@@ -131,18 +216,163 @@
   color: var(--gris-texto);
 }
 
-.producto__campo select {
-  width: 100%;
+/* ---------- Tallas como botones (estilo tienda de ropa) ---------- */
+.tallas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.talla {
+  position: relative;
+  cursor: pointer;
+}
+
+/* El radio real queda invisible encima del botón: funciona con mouse, dedo y teclado */
+.talla input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.talla__caja {
+  display: grid;
+  place-items: center;
+  min-width: 48px;
   min-height: 44px;
-  padding: 0.5rem 0.75rem;
-  border: 2px solid var(--gris-borde);
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--gris-borde);
   border-radius: 12px;
   background: var(--blanco);
+  font-weight: 800;
+  font-size: 0.92rem;
+  color: var(--negro);
+  transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+}
+
+.talla:hover .talla__caja {
+  border-color: var(--negro);
+}
+
+/* Talla elegida: negra con letra blanca, como en las tiendas de ropa */
+.talla input:checked + .talla__caja {
+  border-color: var(--negro);
+  background: var(--negro);
+  color: var(--blanco);
+}
+
+.talla input:focus-visible + .talla__caja {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+/* Si falta elegir talla, los bordes se ponen rojos */
+.tallas--error .talla__caja {
+  border-color: #B42318;
+}
+
+/* Fila de arriba: "Talla" a la izquierda y "Guía de tallas" a la derecha */
+.producto__fila-talla {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.3rem;
+}
+
+.producto__nombre-campo {
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+/* "Guía de tallas": enlace pequeño */
+.producto__guia-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  min-height: 32px;
+  padding: 0.2rem 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--magenta-texto);
+  font-size: 0.85rem;
+  font-weight: 800;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+/* Tabla de medidas que se abre debajo de las tallas */
+.guia-tallas {
+  margin-top: 0.75rem;
+  padding: 0.85rem;
+  border-radius: 14px;
+  background: var(--fondo-suave);
+  animation: guia-abrir 0.25s ease;
+}
+
+@keyframes guia-abrir {
+  from { opacity: 0; transform: translateY(-6px); }
+}
+
+.guia-tallas__tabla {
+  overflow-x: auto;
+}
+
+.guia-tallas table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.88rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.guia-tallas caption {
+  margin-bottom: 0.45rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--gris-texto);
+  text-align: left;
+}
+
+.guia-tallas th,
+.guia-tallas td {
+  min-width: 36px;
+  padding: 0.35rem 0.3rem;
+}
+
+/* Fila de las tallas con una línea debajo */
+.guia-tallas thead th {
+  border-bottom: 1px solid var(--gris-borde);
+  font-weight: 800;
   color: var(--negro);
 }
 
-.producto__campo select[aria-invalid='true'] {
-  border-color: #B42318;
+/* Primera columna (Talla, Ancho, Largo): a la izquierda y en gris */
+.guia-tallas th[scope='row'] {
+  padding-right: 0.6rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--gris-texto);
+}
+
+/* La talla que el cliente ya eligió se resalta en la tabla (toda la columna) */
+.guia-tallas .guia-tallas__elegida {
+  background: #FDEBF4;
+  color: var(--magenta-texto);
+  font-weight: 800;
+}
+
+.guia-tallas__consejo {
+  margin: 0.65rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--gris-texto);
 }
 
 .producto__muestras {
@@ -196,11 +426,67 @@
 
 .producto__boton {
   margin-top: auto;
+  /* Botón más compacto en la tarjeta (sigue midiendo 44px de alto para tocarlo fácil) */
+  min-height: 44px;
+  padding: 0.5rem 0.6rem;
+  font-size: 0.9rem;
+  white-space: nowrap; /* que no se parta en dos líneas */
+}
+
+/* Degradado magenta → cian con letra blanca, para que llame la atención.
+   Se usan los tonos "-texto" (más oscuros) para que la letra blanca se lea bien.
+   ".producto" delante para que gane sobre el estilo general de .boton */
+.producto .producto__boton {
+  /* El degradado mide el doble del botón (magenta, cian, magenta) y se ve la mitad izquierda */
+  background: linear-gradient(90deg, var(--magenta-texto), var(--cian-texto), var(--magenta-texto)) 0 0 / 200% 100%;
+  color: var(--blanco);
+  border: 0;
+  font-weight: 900;
+  transition: background-position 0.4s ease, transform 0.2s ease;
+}
+
+/* Al pasar el mouse, el degradado se corre un poco y el botón sube */
+.producto .producto__boton:hover,
+.producto .producto__boton:focus-visible {
+  background-position: 100% 0;
+  color: var(--blanco);
+  transform: translateY(-1px);
+}
+
+/* Por un momento después de agregar: verde suave con ✓ "Agregado" */
+.producto .producto__boton--listo,
+.producto .producto__boton--listo:hover {
+  background: #E7F6EC;
+  transform: none;
+  border: 1.5px solid #9FD8B2;
+  color: var(--verde-whatsapp);
+}
+.producto__boton--listo svg {
+  animation: aparecer-listo 0.35s ease;
+}
+@keyframes aparecer-listo {
+  from { transform: scale(0); }
+  to { transform: scale(1); }
+}
+
+/* La foto se puede tocar para ver las opciones */
+.producto__foto {
+  cursor: pointer;
 }
 
 /* En celular la foto es un poco más baja para que la tarjeta no sea tan larga */
+/* En celular, con 2 por fila, la cinta y el precio un poco más pequeños */
 @media (max-width: 520px) {
-  .producto__foto {
-    aspect-ratio: 4 / 3;
+  .producto__etiqueta {
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.75rem;
+  }
+  .producto__precio strong {
+    font-size: 1.05rem;
+  }
+  .producto__boton {
+    font-size: 0.85rem;
   }
 }

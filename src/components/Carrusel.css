@@ -8,92 +8,159 @@
   display: flex;
   transition: transform 0.7s cubic-bezier(0.65, 0, 0.35, 1);
 }
-
 .carrusel__diapositiva {
   flex: 0 0 100%;
-  min-height: 560px;
+  min-height: 300px;
   display: flex;
   align-items: center;
-  padding: 2.5rem 0 5.5rem;
+  padding: 1.25rem 0 3.25rem;
+  position: relative; /* para ubicar las manchas de pintura */
 }
 
-/* Fondos con degradados suaves de la marca (uno distinto por diapositiva) */
-.carrusel__diapositiva--0 { background: radial-gradient(circle at 85% 30%, #c9effd 0, transparent 45%), linear-gradient(120deg, #ffd6ec 0%, #fff7c2 100%); }
-.carrusel__diapositiva--1 { background: radial-gradient(circle at 85% 30%, #fff4a3 0, transparent 45%), linear-gradient(120deg, #d3f2fe 0%, #ffe0f0 100%); }
-.carrusel__diapositiva--2 { background: radial-gradient(circle at 85% 30%, #ffc9e5 0, transparent 45%), linear-gradient(120deg, #fffad0 0%, #d3f2fe 100%); }
+/* Fondo: degradado suave a la izquierda (donde va el texto) y una "ola"
+   de color fuerte a la derecha, detrás de la foto. Cada diapositiva
+   tiene su combinación de colores de la marca. */
+.carrusel__diapositiva {
+  --ola: linear-gradient(135deg, var(--magenta) 0%, #7b5cff 55%, var(--cian) 100%);
+  background: linear-gradient(100deg, #ffe3f1 0%, #fff6fb 45%, #e3f6fe 100%);
+  overflow: hidden;
+}
+.carrusel__diapositiva--1 {
+  --ola: linear-gradient(135deg, var(--cian) 0%, #34d1bf 50%, var(--amarillo) 100%);
+  background: linear-gradient(100deg, #def4fe 0%, #f7fcff 45%, #fffbe0 100%);
+}
+.carrusel__diapositiva--2 {
+  --ola: linear-gradient(135deg, #ffb800 0%, #ff5a8a 50%, var(--magenta) 100%);
+  background: linear-gradient(100deg, #fff8d6 0%, #fffdf3 45%, #ffe3f1 100%);
+}
+
+/* La ola: una forma grande con bordes curvos, solo decorativa */
+.carrusel__diapositiva::before {
+  content: '';
+  position: absolute;
+  /* En celular va abajo, detrás de la foto */
+  left: -10%;
+  right: -10%;
+  bottom: -38%;
+  height: 70%;
+  border-radius: 50% 50% 0 0 / 40% 60% 0 0;
+  background: var(--ola);
+}
 
 .carrusel__contenido {
   display: grid;
   gap: 1.75rem;
   align-items: center;
+  position: relative; /* queda encima de las manchas */
 }
 
 .carrusel__texto h1,
-.carrusel__texto h2 {
-  font-size: clamp(2.2rem, 7vw, 3.8rem);
+.carrusel__texto h2,
+.carrusel__titulo {
+  line-height: 1.15;
+  font-family: var(--fuente-carrusel);
+  font-size: clamp(1.8rem, 4vw, 2.75rem);
   font-weight: 700;
-  margin-bottom: 0.4em;
+  letter-spacing: -0.02em; /* letras un poco más juntas, como en las marcas grandes */
+  margin-bottom: 0.25em;
+}
+
+/* "Tus ideas a todo color" (.carrusel__palabras): cada palabra con un color de la marca.
+   Tonos oscuros (los "-texto", morado y naranja) para que se lean bien sobre el fondo claro. */
+.carrusel__texto .carrusel__eslogan {
+  margin-bottom: 0.4rem;
+  font-family: var(--fuente-titulos);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.carrusel__palabras span {
+  display: inline-block;
+  white-space: pre; /* conserva el espacio después de cada palabra */
+  animation: ola-eslogan 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--n) * 0.15s); /* cada palabra empieza un poquito después */
+}
+
+.carrusel__palabras span:nth-child(5n + 1) { color: var(--magenta-texto); }
+.carrusel__palabras span:nth-child(5n + 2) { color: var(--cian-texto); }
+.carrusel__palabras span:nth-child(5n + 3) { color: #7B3FA0; }
+.carrusel__palabras span:nth-child(5n + 4) { color: #B54708; }
+.carrusel__palabras span:nth-child(5n) { color: var(--negro); background: linear-gradient(transparent 60%, var(--amarillo) 60%); }
+
+@keyframes ola-eslogan {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Con "reducir movimiento", las palabras se quedan quietas (con sus colores) */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel__palabras span {
+    animation: none;
+  }
 }
 
 .carrusel__texto p {
-  font-size: 1.1rem;
+  font-size: 1rem;
   max-width: 480px;
   color: #2b2b33;
+  margin-bottom: 0.75rem;
 }
 
 .carrusel__visual {
-  aspect-ratio: 4 / 3;
-  border-radius: 28px;
+  aspect-ratio: 16 / 9;
+  border-radius: 22px;
   overflow: hidden;
   box-shadow: var(--sombra-hover);
   border: 6px solid var(--blanco);
-  max-width: 520px;
+  max-width: 360px;
   width: 100%;
   justify-self: center;
   transform: rotate(-2deg);
 }
 
 .carrusel__imagen {
+  cursor: grab; /* se puede arrastrar a los lados para cambiar de diapositiva */
+  user-select: none;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-/* Flechas */
+/* Flechas tipo tarjeta: cuadradas con esquinas redondeadas y sombra.
+   En computador aparecen solo al poner el mouse sobre el carrusel
+   (o al llegar con el teclado). En celular se usa el dedo. */
 .carrusel__flecha {
   position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  display: none; /* en celular se usa el dedo y los puntos */
+  display: none;
   place-items: center;
-  width: 48px;
-  height: 48px;
+  width: 46px;
+  height: 46px;
   border: 0;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.9);
+  border-radius: 14px;
+  background: var(--blanco);
   color: var(--negro);
-  box-shadow: var(--sombra);
-  transition: background-color 0.2s, transform 0.2s;
+  box-shadow: 0 8px 24px rgba(17, 17, 17, 0.16);
+  transition: opacity 0.25s ease, transform 0.25s ease, background-color 0.2s, color 0.2s;
 }
 .carrusel__flecha:hover {
-  background: var(--blanco);
-  transform: translateY(-50%) scale(1.08);
+  background: var(--negro);
+  color: var(--blanco);
 }
-.carrusel__flecha--izq { left: 1rem; }
-.carrusel__flecha--der { right: 1rem; }
+.carrusel__flecha--izq { left: 1.25rem; }
+.carrusel__flecha--der { right: 1.25rem; }
 
-/* Puntos indicadores + botón de pausa */
+/* Puntos indicadores (sin cajita de fondo) */
 .carrusel__controles {
   position: absolute;
   left: 50%;
-  bottom: 1.5rem;
+  bottom: 0.6rem;
   transform: translateX(-50%);
   display: flex;
   align-items: center;
-  gap: 0.75rem;
-  padding: 0.35rem 0.75rem;
-  background: rgba(255, 255, 255, 0.85);
-  border-radius: 999px;
+  transition: opacity 0.25s ease;
 }
 
 .carrusel__puntos {
@@ -118,29 +185,70 @@
   height: 10px;
   transform: translate(-50%, -50%);
   border-radius: 999px;
-  background: #9a9aa5;
+  background: rgba(17, 17, 17, 0.3);
   transition: width 0.3s, background-color 0.3s;
 }
 .carrusel__punto--activo::before {
   width: 22px;
-  background: var(--magenta-texto);
+  background: var(--negro);
 }
 
+/* Botón de pausa: no se ve, pero aparece si alguien llega con el teclado
+   (Tab). Es necesario para quien necesita detener el movimiento. */
 .carrusel__pausa {
   display: grid;
   place-items: center;
   width: 28px;
   height: 28px;
+  margin-right: 0.4rem;
   border: 0;
   border-radius: 50%;
   background: var(--negro);
   color: var(--blanco);
 }
+.carrusel__pausa:not(:focus-visible) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Celular: los puntos quedan sobre la ola de color, por eso van en blanco */
+@media (max-width: 899px) {
+  .carrusel__punto::before {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .carrusel__punto--activo::before {
+    background: var(--blanco);
+  }
+}
+
+/* Computador con mouse: flechas y puntos escondidos hasta pasar el mouse */
+@media (hover: hover) {
+  .carrusel__flecha,
+  .carrusel__controles {
+    opacity: 0;
+  }
+  .carrusel__flecha--izq { transform: translate(-10px, -50%); }
+  .carrusel__flecha--der { transform: translate(10px, -50%); }
+
+  .carrusel:hover .carrusel__flecha,
+  .carrusel:focus-within .carrusel__flecha,
+  .carrusel:hover .carrusel__controles,
+  .carrusel:focus-within .carrusel__controles {
+    opacity: 1;
+  }
+  .carrusel:hover .carrusel__flecha,
+  .carrusel:focus-within .carrusel__flecha {
+    transform: translate(0, -50%);
+  }
+}
 
 @media (min-width: 900px) {
   .carrusel__diapositiva {
-    min-height: 600px;
-    padding: 3rem 0 4.5rem;
+    min-height: 300px;
+    padding: 1.25rem 0 3rem;
   }
   .carrusel__contenido {
     grid-template-columns: 1.05fr 1fr;
@@ -148,5 +256,46 @@
   }
   .carrusel__flecha {
     display: grid;
+  }
+  /* En computador la ola va a la derecha, de arriba a abajo */
+  .carrusel__diapositiva::before {
+    left: auto;
+    right: -6%;
+    top: -25%;
+    bottom: -25%;
+    width: 52%;
+    height: auto;
+    border-radius: 48% 0 0 52% / 55% 0 0 45%;
+  }
+}
+
+/* Subrayado amarillo tipo "brochazo" detrás de la palabra clave del título */
+.carrusel__resaltado {
+  position: relative;
+  z-index: 0; /* así el brochazo queda detrás de las letras */
+  white-space: nowrap;
+  padding: 0 0.12em;
+}
+
+.carrusel__resaltado::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.18em -0.12em 0.02em;
+  background: var(--amarillo);
+  opacity: 0.6; /* un poco transparente, se ve más suave */
+  /* Bordes desiguales para que parezca pintado a mano */
+  border-radius: 0.25em 0.7em 0.35em 0.8em / 0.7em 0.3em 0.8em 0.35em;
+  transform: rotate(-1.5deg);
+}
+
+/* Celular: título, texto y botón centrados */
+@media (max-width: 899px) {
+  .carrusel__texto {
+    text-align: center;
+  }
+  .carrusel__texto p {
+    margin-left: auto;
+    margin-right: auto;
   }
 }

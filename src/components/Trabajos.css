@@ -58,3 +58,33 @@
   font-size: 0.95rem;
   text-align: left;
 }
+
+/* Mientras no hay foto: el marcador deja espacio abajo para el título,
+   así el ícono y el texto no quedan debajo del título */
+.galeria__item .imagen-marcador {
+  justify-content: flex-start;
+  padding-top: 18%;
+}
+
+/* En celular el cuadro es pequeño: solo el ícono (el título ya dice qué es) */
+@media (max-width: 767px) {
+  .galeria__item .imagen-marcador__icono {
+    width: 56px;
+    height: 56px;
+  }
+
+  .galeria__item .imagen-marcador__icono svg {
+    width: 28px;
+    height: 28px;
+  }
+
+  .galeria__item .imagen-marcador__texto {
+    display: none;
+  }
+
+  .galeria__titulo {
+    padding: 1.25rem 0.7rem 0.6rem;
+    font-size: 0.85rem;
+    line-height: 1.25;
+  }
+}

@@ -4,11 +4,12 @@ import Icono from './Icono.jsx'
 import './Header.css'
 
 // Enlaces del menú: "href" apunta al id de cada sección.
-const ENLACES = [
+// Se exportan para reutilizarlos en el pie de página (Footer.jsx).
+export const ENLACES = [
   { href: '#inicio', texto: 'Inicio' },
   { href: '#catalogo', texto: 'Catálogo' },
   { href: '#personaliza', texto: 'Personaliza' },
-  { href: '#historia', texto: 'Nosotros' },
+  { href: '#trabajos', texto: 'Trabajos' },
   { href: '#contacto', texto: 'Contacto' },
 ]
 

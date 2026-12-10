@@ -4,8 +4,8 @@ import Carrusel from './components/Carrusel.jsx'
 import Categorias from './components/Categorias.jsx'
 import Catalogo from './components/Catalogo.jsx'
 import Personaliza from './components/Personaliza.jsx'
+import PruebaDiseno from './components/PruebaDiseno.jsx'
 import ComoPedir from './components/ComoPedir.jsx'
-import Historia from './components/Historia.jsx'
 import Trabajos from './components/Trabajos.jsx'
 import Footer from './components/Footer.jsx'
 import CarritoPanel from './components/CarritoPanel.jsx'
@@ -22,13 +22,13 @@ export default function App() {
     <>
       <a href="#contenido" className="saltar">Saltar al contenido</a>
       <Header />
-      <main id="contenido">
+      <main id="contenido" className="principal">
         <Carrusel />
         <Categorias activa={categoria} alElegir={setCategoria} />
         <Catalogo categoria={categoria} alElegir={setCategoria} />
+        <PruebaDiseno />
         <Personaliza />
         <ComoPedir />
-        <Historia />
         <Trabajos />
       </main>
       <Footer />

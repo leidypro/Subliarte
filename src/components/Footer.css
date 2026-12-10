@@ -1,87 +1,84 @@
 .footer {
   position: relative;
-  background: #15151b;
-  color: #ececf1;
+  overflow: hidden;
+  /* Fondo oscuro con un brillo suave de los colores del logo en las esquinas */
+  background:
+    radial-gradient(circle at 0% 0%, rgba(230, 0, 126, 0.16), transparent 40%),
+    radial-gradient(circle at 100% 100%, rgba(0, 174, 239, 0.14), transparent 45%),
+    #15151b;
+  color: #c9c9d2;
 }
 
-/* Franja con los colores de la marca arriba del pie de página */
+/* Ola con los colores de la marca arriba del pie de página.
+   El degradado arcoíris se ve solo a través de la forma de la ola (mask),
+   un dibujo SVG de 160 px de ancho que se repite a lo largo. */
 .footer::before {
   content: '';
   display: block;
-  height: 6px;
+  height: 22px;
   background: var(--degradado-marca);
+  --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='22' viewBox='0 0 160 22'%3E%3Cpath d='M0 0H160V10Q120 22 80 10T0 10Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ola) repeat-x 0 0 / 160px 22px;
+  mask: var(--ola) repeat-x 0 0 / 160px 22px;
 }
 
-.footer__grilla {
+/* ".footer >" hace la regla más fuerte que .contenedor, que si no borra este espacio */
+.footer > .footer__grilla {
   display: grid;
   gap: 2.5rem;
   padding-top: 3.5rem;
   padding-bottom: 3rem;
 }
 
-.footer__mapa {
-  border-radius: var(--radio);
-  overflow: hidden;
-  min-height: 240px;
-  border: 4px solid #2a2a33;
+/* ---------- 1. Marca ---------- */
+/* El logo va siempre sobre fondo blanco (regla de marca) */
+.footer__logo {
+  display: inline-grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  background: var(--blanco);
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.08);
 }
 
-.footer__mapa iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  min-height: 240px;
-  border: 0;
+/* El archivo del logo es cuadrado: se recorta en círculo solo con CSS */
+.footer__logo img {
+  border-radius: 50%;
 }
 
-.footer__bloque h2 {
-  font-size: 1.3rem;
+.footer__eslogan {
+  margin: 1rem 0 0.75rem;
+  font-family: var(--fuente-titulos);
+  font-size: 1.35rem;
+  font-weight: 600;
   color: var(--blanco);
-  margin-bottom: 1rem;
-}
-
-.footer__lista {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 0.8rem;
-}
-
-.footer__lista li {
-  display: flex;
-  gap: 0.65rem;
-  align-items: flex-start;
-}
-
-.footer__lista svg {
-  flex: 0 0 auto;
-  margin-top: 3px;
-  color: var(--cian);
-}
-
-.footer a {
-  color: var(--blanco);
-  font-weight: 700;
-}
-
-.footer a:hover {
-  color: var(--amarillo);
 }
 
 .footer__envios {
-  margin-top: 1.25rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  padding: 0.4rem 0.9rem;
+  border-radius: 999px;
+  background: rgba(255, 237, 0, 0.12);
   color: var(--amarillo);
+  font-weight: 700;
+  font-size: 0.95rem;
 }
 
-.footer__titulo-redes {
-  margin-top: 2rem;
+/* Bandera de Colombia: mitad amarillo, un cuarto azul, un cuarto rojo */
+.footer__bandera {
+  width: 22px;
+  height: 15px;
+  border-radius: 3px;
+  background: linear-gradient(#fcd116 0 50%, #003893 50% 75%, #ce1126 75% 100%);
 }
 
 .footer__redes {
   list-style: none;
-  margin: 0;
+  margin: 1.5rem 0 0;
   padding: 0;
   display: flex;
   gap: 0.6rem;
@@ -90,10 +87,11 @@
 .footer__redes a {
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 46px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: #2a2a33;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--blanco);
   transition: background-color 0.2s, transform 0.2s;
 }
 
@@ -103,33 +101,177 @@
   transform: translateY(-3px);
 }
 
+/* ---------- Títulos de cada columna ---------- */
+.footer__titulo {
+  position: relative;
+  font-size: 1.15rem;
+  color: var(--blanco);
+  margin-bottom: 1.25rem;
+  padding-bottom: 0.5rem;
+}
+
+/* Rayita de colores debajo del título (igual que en las secciones) */
+.footer__titulo::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--magenta);
+}
+
+/* ---------- 2. Navegación ---------- */
+.footer__enlaces {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.footer__enlaces a {
+  color: #c9c9d2;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.2s, padding-left 0.2s;
+}
+
+.footer__enlaces a:hover {
+  color: var(--amarillo);
+  padding-left: 4px;
+}
+
+/* ---------- 3. Contacto ---------- */
+.footer__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 1.1rem;
+}
+
+.footer__lista li {
+  display: flex;
+  gap: 0.8rem;
+  align-items: flex-start;
+  line-height: 1.5;
+}
+
+/* Ícono dentro de un círculo de color */
+.footer__icono {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: var(--blanco);
+}
+.footer__icono--verde { background: var(--verde-whatsapp); }
+.footer__icono--magenta { background: var(--magenta-texto); }
+.footer__icono--cian { background: var(--cian-texto); }
+
+/* Texto pequeño encima de cada dato ("WhatsApp", "Dirección"…) */
+.footer__etiqueta {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: #9d9daa;
+}
+
+.footer__horario {
+  display: block;
+}
+
+.footer__lista a {
+  color: var(--blanco);
+  font-weight: 700;
+}
+
+.footer__lista a:hover {
+  color: var(--amarillo);
+}
+
+/* ---------- 4. Mapa ---------- */
+.footer__mapa {
+  border-radius: var(--radio);
+  overflow: hidden;
+  border: 3px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+}
+
+.footer__mapa iframe {
+  display: block;
+  width: 100%;
+  height: 220px;
+  border: 0;
+}
+
+/* ---------- Franja final ---------- */
 .footer__final {
-  border-top: 1px solid #2a2a33;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
   padding: 1.25rem 0 6rem; /* espacio abajo para que el botón flotante no tape el texto */
 }
 
 .footer__final-contenido {
   display: flex;
-  align-items: center;
-  gap: 1rem;
-}
-
-.footer__final img {
-  border-radius: 50%;
-  background: var(--blanco);
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
 }
 
 .footer__final p {
   margin: 0;
-  font-size: 0.9rem;
-  color: #c3c3cc;
+  font-size: 0.88rem;
+  color: #a9a9b5;
 }
 
-@media (min-width: 900px) {
+/* Tableta: dos columnas */
+@media (min-width: 640px) {
   .footer__grilla {
-    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Computador: cuatro columnas */
+@media (min-width: 1000px) {
+  .footer__grilla {
+    grid-template-columns: 1fr 0.6fr 1.4fr 1.2fr;
+    gap: 2.5rem;
   }
   .footer__final {
     padding-bottom: 1.25rem;
+  }
+  /* Deja libre la esquina derecha para el botón flotante de WhatsApp */
+  .footer__final-contenido {
+    padding-right: 5rem;
+  }
+}
+
+/* Celular: el pie de página centrado (una columna) */
+@media (max-width: 639px) {
+  .footer__grilla {
+    text-align: center;
+  }
+  .footer__redes {
+    justify-content: center;
+  }
+  .footer__titulo::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  /* Contacto: el ícono arriba y el dato debajo, centrados */
+  .footer__lista li {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .footer__final-contenido {
+    text-align: center;
+    justify-content: center;
   }
 }

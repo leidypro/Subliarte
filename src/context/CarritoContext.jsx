@@ -1,4 +1,6 @@
 import { createContext, useContext, useEffect, useState } from 'react'
+import { borrarImagenGuardada, guardarImagenGuardada, leerImagenesGuardadas } from '../utils/almacenImagenes.js'
+import { idDiseno } from '../utils/whatsapp.js'
 
 /* =====================================================================
    CARRITO
@@ -25,6 +27,28 @@ export function CarritoProvider({ children }) {
   const [abierto, setAbierto] = useState(false)
   // Texto que se anuncia a lectores de pantalla y se muestra como aviso.
   const [aviso, setAviso] = useState('')
+  // PNG de los diseños personalizados: { idPersonalizacion: { blob, nombre } }.
+  // Se guardan en el navegador con IndexedDB (son muy pesados para localStorage).
+  const [imagenes, setImagenes] = useState({})
+  const [imagenesLeidas, setImagenesLeidas] = useState(false)
+
+  // Al abrir la página se recuperan las imágenes guardadas
+  useEffect(() => {
+    leerImagenesGuardadas().then((guardadas) => {
+      setImagenes((actuales) => ({ ...guardadas, ...actuales }))
+      setImagenesLeidas(true)
+    })
+  }, [])
+
+  // Si un diseño ya no está en el pedido (se quitó o se vació), se borra su imagen
+  useEffect(() => {
+    if (!imagenesLeidas) return
+    const enUso = new Set(items.map(idDiseno).filter(Boolean))
+    const sobrantes = Object.keys(imagenes).filter((id) => !enUso.has(id))
+    if (sobrantes.length === 0) return
+    sobrantes.forEach(borrarImagenGuardada)
+    setImagenes((actuales) => Object.fromEntries(Object.entries(actuales).filter(([id]) => enUso.has(id))))
+  }, [items, imagenes, imagenesLeidas])
 
   // Cada vez que cambian los productos, se guardan en localStorage.
   useEffect(() => {
@@ -43,13 +67,17 @@ export function CarritoProvider({ children }) {
   }, [aviso])
 
   // Agrega un producto. Si ya existe con la misma talla y color, suma la cantidad.
-  function agregar(producto, talla, color) {
-    const clave = `${producto.id}|${talla || ''}|${color || ''}`
+  // "extra" (opcional) lo usa el personalizador:
+  //   { cantidad, personalizacion: ['Frente: ...', 'Técnica: DTF'], idPersonalizacion }
+  // Un producto personalizado nunca se mezcla con el mismo producto sin diseño.
+  function agregar(producto, talla, color, extra = {}) {
+    const { cantidad = 1, personalizacion, idPersonalizacion } = extra
+    const clave = `${producto.id}|${talla || ''}|${color || ''}${idPersonalizacion ? `|p:${idPersonalizacion}` : ''}`
     setItems((actuales) => {
       const existente = actuales.find((item) => item.clave === clave)
       if (existente) {
         return actuales.map((item) =>
-          item.clave === clave ? { ...item, cantidad: item.cantidad + 1 } : item
+          item.clave === clave ? { ...item, cantidad: item.cantidad + cantidad, seleccionado: true } : item
         )
       }
       return [
@@ -62,7 +90,10 @@ export function CarritoProvider({ children }) {
           nombreTalla: producto.nombreTalla,
           talla,
           color,
-          cantidad: 1,
+          cantidad,
+          personalizacion,
+          idPersonalizacion,
+          seleccionado: true, // marcado para cotizar
         },
       ]
     })
@@ -78,6 +109,22 @@ export function CarritoProvider({ children }) {
     )
   }
 
+  // Marca o desmarca un producto para incluirlo (o no) en la cotización
+  function alternarSeleccion(clave) {
+    setItems((actuales) =>
+      actuales.map((item) => (item.clave === clave ? { ...item, seleccionado: item.seleccionado === false } : item))
+    )
+  }
+
+  function seleccionarTodo(valor) {
+    setItems((actuales) => actuales.map((item) => ({ ...item, seleccionado: valor })))
+  }
+
+  function guardarImagen(idPersonalizacion, imagen) {
+    setImagenes((actuales) => ({ ...actuales, [idPersonalizacion]: imagen }))
+    guardarImagenGuardada(idPersonalizacion, imagen)
+  }
+
   function quitar(clave) {
     setItems((actuales) => actuales.filter((item) => item.clave !== clave))
   }
@@ -87,12 +134,15 @@ export function CarritoProvider({ children }) {
   }
 
   const cantidadTotal = items.reduce((suma, item) => suma + item.cantidad, 0)
-  const total = items.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
+  // Los productos guardados antes de existir la selección cuentan como marcados
+  const seleccionados = items.filter((item) => item.seleccionado !== false)
+  const total = seleccionados.reduce((suma, item) => suma + item.precio * item.cantidad, 0)
 
   const valor = {
     items,
     cantidadTotal,
-    total,
+    seleccionados,
+    total, // solo de los productos marcados para cotizar
     abierto,
     abrir: () => setAbierto(true),
     cerrar: () => setAbierto(false),
@@ -100,7 +150,12 @@ export function CarritoProvider({ children }) {
     cambiarCantidad,
     quitar,
     vaciar,
+    alternarSeleccion,
+    seleccionarTodo,
+    imagenes,
+    guardarImagen,
     aviso,
+    avisar: setAviso,
   }
 
   return <CarritoContext.Provider value={valor}>{children}</CarritoContext.Provider>

@@ -11,7 +11,7 @@
   background: var(--verde-whatsapp);
   color: var(--blanco);
   box-shadow: 0 10px 24px rgba(21, 128, 61, 0.45);
-  transition: transform 0.25s ease, background-color 0.25s ease;
+  transition: transform 0.25s ease, background-color 0.25s ease, opacity 0.3s ease, visibility 0.3s;
 }
 
 /* Onda que "late" alrededor para llamar la atención */
@@ -33,4 +33,27 @@
   transform: scale(1.08);
   background: var(--verde-whatsapp-hover);
   color: var(--blanco);
+}
+
+/* Celular: botón más pequeño y pegado a la esquina, sobre el margen
+   de la página, para que no tape el final de los textos */
+@media (max-width: 767px) {
+  .boton-flotante {
+    right: 0.5rem;
+    bottom: 0.6rem;
+    width: 48px;
+    height: 48px;
+  }
+
+  .boton-flotante svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  /* Escondido mientras se ve el carrusel (visibility también lo saca del teclado) */
+  .boton-flotante--oculto {
+    opacity: 0;
+    visibility: hidden;
+    transform: scale(0.6);
+  }
 }

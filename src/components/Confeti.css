@@ -1,0 +1,48 @@
+/* Sale desde el aviso de abajo (centro de la pantalla) */
+.confeti {
+  position: fixed;
+  left: 50%;
+  bottom: 2.5rem;
+  z-index: 59;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+
+.confeti span {
+  position: absolute;
+  width: 9px;
+  height: 14px;
+  border-radius: 2px;
+  opacity: 0;
+  animation: confeti 1.3s ease-out var(--retraso) forwards;
+}
+
+/* Cada tercer papelito es redondo, para que se vea más variado */
+.confeti span:nth-child(3n) {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+@keyframes confeti {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0);
+  }
+  60% {
+    opacity: 1;
+    transform: translate(var(--x), calc(var(--y) * -1)) rotate(var(--giro));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--x) * 1.15), calc(var(--y) * -0.7)) rotate(var(--giro));
+  }
+}
+
+/* Por si acaso: con "reducir movimiento" no se muestra */
+@media (prefers-reduced-motion: reduce) {
+  .confeti {
+    display: none;
+  }
+}

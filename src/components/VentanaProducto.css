@@ -1,0 +1,200 @@
+/* Fondo oscuro que cubre la página */
+.ventana-producto {
+  position: fixed;
+  inset: 0;
+  z-index: 110; /* encima del header (50) y del carrito (100) */
+  display: grid;
+  place-items: end center; /* en celular sale desde abajo */
+  background: rgba(10, 10, 14, 0.6);
+  animation: ventana-aparecer 0.25s ease;
+}
+
+@keyframes ventana-aparecer {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.ventana-producto__caja {
+  position: relative;
+  width: 100%;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: var(--blanco);
+  border-radius: 24px 24px 0 0;
+  box-shadow: var(--sombra-hover);
+  animation: ventana-subir 0.3s ease;
+}
+
+@keyframes ventana-subir {
+  from { transform: translateY(30px); }
+  to { transform: none; }
+}
+
+.ventana-producto__cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blanco);
+  color: var(--negro);
+  box-shadow: var(--sombra);
+}
+
+.ventana-producto__foto {
+  background: #F4F4F6; /* gris muy claro detrás de la foto */
+}
+
+/* Foto grande: se ve completa (las fotos de productos son cuadradas) */
+.ventana-producto__principal {
+  aspect-ratio: 1 / 1;
+  max-height: 38vh; /* en celular deja ver el nombre y el precio sin bajar */
+  margin: 0 auto;
+  overflow: hidden;
+}
+
+.ventana-producto__principal > img,
+.ventana-producto__principal > .imagen-marcador {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* Miniaturas para cambiar de foto. Si no caben, se deslizan de lado */
+.ventana-producto__miniaturas {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.6rem 1.25rem;
+  overflow-x: auto;
+}
+
+.ventana-producto__miniatura {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--blanco);
+  cursor: pointer;
+}
+
+.ventana-producto__miniatura img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ventana-producto__miniatura[aria-pressed='true'] {
+  border-color: var(--magenta-texto);
+}
+
+.ventana-producto__miniatura:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+.ventana-producto__info {
+  padding: 1.25rem 1.25rem 0;
+}
+
+/* Botón "Agregar al pedido" pegado abajo: siempre se ve aunque haya que bajar */
+.ventana-producto__pie {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  margin: 0 -1.25rem;
+  padding: 0.85rem 1.25rem 1.1rem;
+  background: var(--blanco);
+  box-shadow: 0 -10px 18px -12px rgba(17, 17, 17, 0.18);
+}
+
+.ventana-producto__nombre {
+  font-size: 1.6rem;
+  margin-bottom: 0.4rem;
+  padding-right: 2.5rem; /* que no choque con el botón cerrar */
+}
+
+/* Computador: ventana centrada, foto a la izquierda y opciones a la derecha */
+@media (min-width: 760px) {
+  .ventana-producto {
+    place-items: center;
+    padding: 1.5rem;
+  }
+  /* La ventana nunca es más alta que la pantalla. La foto se queda quieta
+     y solo la columna de la derecha se desplaza (como en las tiendas grandes). */
+  .ventana-producto__caja {
+    width: min(900px, 100%);
+    max-height: calc(100vh - 3rem);
+    display: flex;
+    border-radius: 24px;
+    overflow: hidden;
+  }
+  .ventana-producto__foto {
+    flex: 0 0 46%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow-y: auto;
+  }
+  .ventana-producto__principal {
+    width: 100%;
+    max-height: none;
+  }
+  .ventana-producto__info {
+    flex: 1;
+    min-width: 0;
+    padding: 2rem 2rem 0;
+    overflow-y: auto;
+  }
+  .ventana-producto__pie {
+    margin: 0 -2rem;
+    padding: 1rem 2rem 1.5rem;
+  }
+}
+
+/* Con "Personalizar" y "Agregar al pedido" lado a lado */
+.ventana-producto__pie--doble {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 0.5rem;
+}
+
+.ventana-producto__pie--doble .boton {
+  padding-inline: 0.6rem;
+}
+
+@media (max-width: 359px) {
+  .ventana-producto__pie--doble {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Línea con entrega y formas de pago debajo del precio */
+.ventana-producto__datos {
+  list-style: none;
+  margin: -0.35rem 0 1rem;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  font-size: 0.85rem;
+  color: var(--gris-texto);
+}
+
+.ventana-producto__datos li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.ventana-producto__datos svg {
+  color: var(--magenta-texto);
+  flex-shrink: 0;
+}

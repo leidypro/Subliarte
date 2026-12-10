@@ -29,7 +29,8 @@
   --degradado-suave: linear-gradient(135deg, #ffe3f1 0%, #e3f6fe 55%, #fffbd9 100%);
 
   /* Tipografías */
-  --fuente-titulos: 'Fredoka', 'Nunito', system-ui, sans-serif;
+  --fuente-titulos: 'Poppins', 'Nunito', system-ui, sans-serif;
+  --fuente-carrusel: var(--fuente-titulos); /* títulos del carrusel (la misma letra) */
   --fuente-texto: 'Nunito', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
   /* Medidas */
@@ -148,7 +149,15 @@ button {
 }
 
 .seccion--suave {
-  background: var(--fondo-suave);
+  /* Fondo con un toque muy suave de los colores de la marca */
+  /* Manchitas de color (magenta, cian y amarillo) sobre el degradado suave.
+     Son solo fondo: muy claras para que el texto se siga leyendo bien. */
+  background:
+    radial-gradient(260px circle at 4% 10%, rgba(230, 0, 126, 0.13), transparent 70%),
+    radial-gradient(320px circle at 96% 28%, rgba(0, 174, 239, 0.14), transparent 70%),
+    radial-gradient(240px circle at 12% 88%, rgba(255, 237, 0, 0.28), transparent 70%),
+    radial-gradient(200px circle at 88% 92%, rgba(230, 0, 126, 0.10), transparent 70%),
+    var(--degradado-suave);
 }
 
 .seccion__encabezado {
@@ -164,16 +173,17 @@ button {
   padding-bottom: 0.4rem;
 }
 
-/* Rayita de colores debajo de cada título de sección */
+/* Rayita magenta debajo de cada título de sección */
 .seccion__titulo::after {
   content: '';
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 64px;
-  height: 5px;
-  border-radius: 5px;
+  width: 96px;
+  height: 6px;
+  border-radius: 6px;
   transform: translateX(-50%);
+  /* Barra arcoíris con los colores del logo */
   background: var(--degradado-marca);
 }
 
@@ -181,6 +191,14 @@ button {
   color: var(--gris-texto);
   font-size: 1.05rem;
   margin-top: 0.75rem;
+}
+
+/* Celular: el subtítulo centrado deja libre la esquina derecha,
+   donde está el botón flotante de WhatsApp */
+@media (max-width: 767px) {
+  .seccion__subtitulo {
+    padding: 0 2.4rem;
+  }
 }
 
 /* ---------- Botones ---------- */

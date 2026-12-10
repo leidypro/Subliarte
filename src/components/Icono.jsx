@@ -61,7 +61,10 @@ const TRAZOS = {
   cerrar: <path d="M6 6l12 12M18 6 6 18" />,
   izquierda: <path d="m15 5-7 7 7 7" />,
   derecha: <path d="m9 5 7 7-7 7" />,
+  arriba: <path d="m5 15 7-7 7 7" />,
+  abajo: <path d="m5 9 7 7 7-7" />,
   mas: <path d="M12 5v14M5 12h14" />,
+  listo: <path d="m5 12.5 4.5 4.5L19 7.5" />,
   menos: <path d="M5 12h14" />,
   basura: (
     <>
@@ -83,6 +86,39 @@ const TRAZOS = {
       <path d="M12 7v5l3 2" />
     </>
   ),
+  pago: (
+    <>
+      <rect x="3" y="5.5" width="18" height="13" rx="2" />
+      <path d="M3 10h18M7 15h3" />
+    </>
+  ),
+  capas: (
+    <>
+      <path d="m12 3 9 5-9 5-9-5 9-5Z" />
+      <path d="m3 13 9 5 9-5" />
+    </>
+  ),
+  camion: (
+    <>
+      <path d="M2 6h12v10H2zM14 9.5h4l3 3.5v3h-7" />
+      <circle cx="6.5" cy="17.5" r="1.8" />
+      <circle cx="17" cy="17.5" r="1.8" />
+    </>
+  ),
+  pausa: <path d="M8 5v14M16 5v14" />,
+  girar: (
+    <>
+      <path d="M20 12a8 8 0 1 1-2.3-5.6" />
+      <path d="M20 4v5h-5" />
+    </>
+  ),
+  pincel: (
+    <>
+      <path d="M18.5 2.5a2.1 2.1 0 0 1 3 3L12 15l-4 1 1-4Z" />
+      <path d="M7 17.5c-1.5 0-3 1-3 3v1h1.5c2 0 3.5-1.5 3.5-3" />
+    </>
+  ),
+  regla: <path d="M3 16.5 16.5 3 21 7.5 7.5 21 3 16.5ZM7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2" />,
   instagram: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="5" />

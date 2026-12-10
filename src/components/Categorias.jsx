@@ -34,6 +34,18 @@ export default function Categorias({ activa, alElegir }) {
               </button>
             </Revelar>
           ))}
+          <Revelar as="li" retraso={CATEGORIAS.length * 80}>
+            <button
+              type="button"
+              className="categoria categoria--mas"
+              onClick={() => document.getElementById('personaliza')?.scrollIntoView()}
+            >
+              <span className="categoria__icono categoria__icono--magenta">
+                <Icono nombre="magia" tamano={34} />
+              </span>
+              <span className="categoria__nombre">Algo más</span>
+            </button>
+          </Revelar>
         </ul>
       </div>
     </section>

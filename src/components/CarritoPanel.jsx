@@ -121,7 +121,7 @@ export default function CarritoPanel() {
       {/* Fondo oscuro: al tocarlo se cierra el panel */}
       <div className="carrito__fondo" onClick={carrito.cerrar} aria-hidden="true" />
 
-      <aside ref={ref} className="carrito__panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito">
+      <div ref={ref} className="carrito__panel" role="dialog" aria-modal="true" aria-labelledby="titulo-carrito">
         {/* Mientras se confirma, el contenido de atrás queda inerte (no se puede tocar ni enfocar) */}
         <div className="carrito__contenido" inert={confirmando ? true : undefined}>
         <div className="carrito__encabezado">
@@ -305,7 +305,7 @@ export default function CarritoPanel() {
             </div>
           </div>
         )}
-      </aside>
+      </div>
 
       {guiaEnvio && (
         <EnviarDiseno

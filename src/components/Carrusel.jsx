@@ -128,6 +128,11 @@ export default function Carrusel() {
       onMouseUp={(e) => terminar(e.clientX)}
       onDragStart={(e) => e.preventDefault()} // que el navegador no "agarre" la foto como archivo
     >
+      {/* Título principal de la página (h1). Va fuera de las diapositivas para que no se esconda
+          cuando el carrusel cambia; solo lo leen Google y los lectores de pantalla. */}
+      <h1 className="solo-lector">
+        {NEGOCIO.nombre}: {NEGOCIO.eslogan}. Estampados por sublimación y DTF en {NEGOCIO.ciudad}
+      </h1>
       <div
         className="carrusel__pista"
         style={{ transform: `translateX(-${posicion * 100}%)`, transition: animar ? undefined : 'none' }}
@@ -159,13 +164,10 @@ export default function Carrusel() {
                   {/* Si el título es el mismo eslogan, el título lleva las palabras de colores (ver abajo);
                       si no, el eslogan sale pequeño arriba del título */}
                   {!esEslogan && <p className="carrusel__eslogan carrusel__palabras">{palabrasDeColores(NEGOCIO.eslogan)}</p>}
-                  {/* Solo la primera diapositiva (la real) es el título principal (h1).
-                      Las copias del carrusel infinito usan un div con el mismo estilo,
-                      así Google no las lee como títulos y el primero que encuentra es el h1. */}
+                  {/* Las copias del carrusel infinito usan un div con el mismo estilo,
+                      así Google no las lee como títulos repetidos. */}
                   {esCopia ? (
                     <div className={`carrusel__titulo ${claseTitulo || ''}`}>{titulo}</div>
-                  ) : i === 0 ? (
-                    <h1 className={claseTitulo}>{titulo}</h1>
                   ) : (
                     <h2 className={claseTitulo}>{titulo}</h2>
                   )}

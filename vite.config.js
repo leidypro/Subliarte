@@ -29,7 +29,7 @@ function datosParaGoogle() {
     '@type': 'Store',
     name: NEGOCIO.nombre,
     slogan: NEGOCIO.eslogan,
-    description: 'Estampados por sublimación y DTF: camisetas, buzos, pocillos, gorras, bolsos y más. Envíos a toda Colombia.',
+    description: 'Estampados por sublimación y DTF: camisetas, mugs, buzos, gorras, bolsos y más. Envíos a toda Colombia.',
     telephone: `+${NEGOCIO.whatsapp}`,
     address: {
       '@type': 'PostalAddress',

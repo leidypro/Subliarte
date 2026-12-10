@@ -20,15 +20,18 @@ export default function BotonWhatsApp() {
     return () => window.removeEventListener('scroll', revisar)
   }, [])
 
+  // <aside>: zona aparte de la página, así los lectores de pantalla saben dónde está este botón
   return (
-    <a
-      className={`boton-flotante ${pasoCarrusel ? '' : 'boton-flotante--oculto'}`}
-      href={enlaceWhatsApp('¡Hola SUBLIARTE! Quiero más información.')}
-      target="_blank"
-      rel="noopener noreferrer"
-    >
-      <Icono nombre="whatsapp" tamano={30} />
-      <span className="solo-lector">Escríbenos por WhatsApp (se abre en otra pestaña)</span>
-    </a>
+    <aside aria-label="Chat de WhatsApp">
+      <a
+        className={`boton-flotante ${pasoCarrusel ? '' : 'boton-flotante--oculto'}`}
+        href={enlaceWhatsApp('¡Hola SUBLIARTE! Quiero más información.')}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <Icono nombre="whatsapp" tamano={30} />
+        <span className="solo-lector">Escríbenos por WhatsApp (se abre en otra pestaña)</span>
+      </a>
+    </aside>
   )
 }

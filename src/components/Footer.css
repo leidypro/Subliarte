@@ -204,6 +204,12 @@
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
+.footer__mapa:focus-within {
+  /* Al llegar al mapa con el teclado, se marca su borde (el iframe no muestra el foco solo) */
+  outline: 3px solid var(--cian);
+  outline-offset: 3px;
+}
+
 .footer__mapa iframe {
   display: block;
   width: 100%;

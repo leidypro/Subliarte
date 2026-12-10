@@ -150,7 +150,14 @@ button {
 
 .seccion--suave {
   /* Fondo con un toque muy suave de los colores de la marca */
-  background: var(--degradado-suave);
+  /* Manchitas de color (magenta, cian y amarillo) sobre el degradado suave.
+     Son solo fondo: muy claras para que el texto se siga leyendo bien. */
+  background:
+    radial-gradient(260px circle at 4% 10%, rgba(230, 0, 126, 0.13), transparent 70%),
+    radial-gradient(320px circle at 96% 28%, rgba(0, 174, 239, 0.14), transparent 70%),
+    radial-gradient(240px circle at 12% 88%, rgba(255, 237, 0, 0.28), transparent 70%),
+    radial-gradient(200px circle at 88% 92%, rgba(230, 0, 126, 0.10), transparent 70%),
+    var(--degradado-suave);
 }
 
 .seccion__encabezado {

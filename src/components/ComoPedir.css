@@ -80,7 +80,7 @@
   }
 
   .paso {
-    padding: 1.4rem 1.1rem 1.2rem;
+    padding: 2rem 1.1rem 1.2rem; /* arriba deja espacio al número */
     text-align: center;
   }
 
@@ -93,6 +93,98 @@
   .paso__icono svg {
     width: 30px;
     height: 30px;
+  }
+}
+
+/* ---------- Barra de confianza: pago, entrega, mínimo y envíos ---------- */
+.info-compra {
+  margin-top: 2.5rem;
+  border: 1px solid var(--gris-borde);
+  border-radius: var(--radio);
+  background: var(--blanco);
+}
+
+.info-compra__lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr); /* celular: 2 × 2 */
+}
+
+/* Cada dato centrado: ícono arriba, frase en negrita y nota corta */
+.info-compra__dato {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 1.25rem 0.75rem;
+  text-align: center;
+}
+
+/* Líneas finas entre los datos (en celular forman una cruz) */
+.info-compra__dato:nth-child(odd) {
+  border-right: 1px solid var(--gris-borde);
+}
+.info-compra__dato:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--gris-borde);
+}
+
+.info-compra__icono {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 0.2rem;
+  border-radius: 50%;
+  background: #FDEBF4;
+  color: var(--magenta-texto);
+}
+
+/* Cada ícono con un color del logo */
+.info-compra__dato:nth-child(4n + 2) .info-compra__icono { background: #dcf4fd; color: var(--cian-texto); }
+.info-compra__dato:nth-child(4n + 3) .info-compra__icono { background: #fff8b8; color: var(--negro); }
+
+.info-compra__titulo {
+  margin: 0;
+  font-family: var(--fuente-titulos);
+  font-size: 0.92rem;
+  font-weight: 600;
+  line-height: 1.3;
+  color: var(--negro);
+  text-wrap: balance; /* si se parte en dos líneas, que queden parejas */
+}
+
+.info-compra__detalle {
+  margin: 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--gris-texto);
+  text-wrap: balance;
+}
+
+/* Computador: los 4 en una fila, separados por líneas finas */
+@media (min-width: 900px) {
+  .info-compra__lista {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .info-compra__dato {
+    padding: 1.6rem 1.25rem;
+  }
+  .info-compra__dato:nth-child(-n + 2) {
+    border-bottom: 0;
+  }
+  .info-compra__dato + .info-compra__dato {
+    border-left: 0;
+  }
+  .info-compra__dato:not(:last-child) {
+    border-right: 1px solid var(--gris-borde);
+  }
+  .info-compra__titulo {
+    font-size: 1rem;
+  }
+  .info-compra__detalle {
+    font-size: 0.85rem;
   }
 }
 

@@ -112,12 +112,17 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   border-radius: 50%;
   background: var(--magenta-texto);
   color: var(--blanco);
-  font-size: 0.8rem;
+  font-size: 1rem;
+  font-weight: 700;
+  /* line-height 1 y un pelito arriba: la letra Poppins deja los números un poco bajos */
+  line-height: 1;
+  padding-top: 1px;
+  font-variant-numeric: tabular-nums;
 }
 
 .perso__opcional,

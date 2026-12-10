@@ -927,10 +927,13 @@
   max-height: 24vh;
 }
 
-/* El mug es un <canvas>: con la altura limitada se aplastaba (un SVG no, porque
-   guarda su forma solo). object-fit lo deja con su forma real, y un poco más alto. */
+/* El mug es un <canvas>: con width: 100% y la altura limitada se aplastaba (un SVG no,
+   porque guarda su forma solo). Con width y height en auto, el navegador respeta su
+   forma cuadrada (800 × 800) y lo achica lo necesario para caber, también en iPhone. */
 .pocillo3d__lienzo {
-  object-fit: contain;
+  width: auto;
+  height: auto;
+  max-width: min(100%, 440px);
 }
 .perso--ventana .pocillo3d__lienzo {
   max-height: 30vh;

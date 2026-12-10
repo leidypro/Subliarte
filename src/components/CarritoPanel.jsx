@@ -4,8 +4,8 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, idDiseno, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
-import { aArchivo, compartir, sePuedeCompartir } from '../utils/imagenesDiseno.js'
-import { abrirPestanaEspera, subidaActiva, subirImagen } from '../utils/subirImagen.js'
+import { archivosParaCompartir, compartir } from '../utils/imagenesDiseno.js'
+import { abrirPestanaEspera, estaSubido, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import Icono from './Icono.jsx'
 import './CarritoPanel.css'
@@ -29,13 +29,13 @@ export default function CarritoPanel() {
   })
   const cantidadImagenes = Object.keys(imagenesParaEnviar).length
   // ¿Todas las imágenes ya están subidas a internet? Entonces el mensaje lleva sus enlaces
-  const conEnlaces = cantidadImagenes > 0 && Object.values(imagenesParaEnviar).every((img) => img.url)
+  const conEnlaces = cantidadImagenes > 0 && Object.values(imagenesParaEnviar).every(estaSubido)
 
   const mensaje = mensajePedido(seleccionados, { imagenes: imagenesParaEnviar })
   const enlace = enlaceWhatsApp(mensaje)
-  const archivos = Object.values(imagenesParaEnviar).map(aArchivo)
-  // En el celular las imágenes se envían junto con el mensaje (menú "Compartir")
-  const conCompartir = sePuedeCompartir(archivos)
+  // En el celular las imágenes (maquetas y originales) se envían junto con el mensaje (menú "Compartir")
+  const archivos = archivosParaCompartir(Object.values(imagenesParaEnviar))
+  const conCompartir = archivos.length > 0
 
   const alEnviar = (e) => {
     if (seleccionados.length === 0) {
@@ -50,12 +50,12 @@ export default function CarritoPanel() {
       // Computador: sube las imágenes que falten y abre WhatsApp con sus enlaces
       const pestana = abrirPestanaEspera()
       const ids = Object.keys(imagenesParaEnviar)
-      Promise.all(ids.map((id) => subirImagen(imagenesParaEnviar[id].blob, imagenesParaEnviar[id].nombre)))
-        .then((urls) => {
+      Promise.all(ids.map((id) => subirDiseno(imagenesParaEnviar[id])))
+        .then((subidos) => {
           const conUrl = {}
           ids.forEach((id, i) => {
-            conUrl[id] = { ...imagenesParaEnviar[id], url: urls[i] }
-            carrito.guardarImagen(id, conUrl[id])
+            conUrl[id] = subidos[i]
+            carrito.guardarImagen(id, subidos[i])
           })
           if (!pestana) throw new Error('Pestaña bloqueada')
           pestana.location.href = enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: conUrl }))
@@ -301,7 +301,11 @@ export default function CarritoPanel() {
       </aside>
 
       {guiaEnvio && (
-        <EnviarDiseno imagenes={Object.values(imagenesParaEnviar)} enlace={enlace} alCerrar={() => setGuiaEnvio(false)} />
+        <EnviarDiseno
+          imagenes={Object.values(imagenesParaEnviar).flatMap((img) => [img, ...(img.originales || [])])}
+          enlace={enlace}
+          alCerrar={() => setGuiaEnvio(false)}
+        />
       )}
     </div>
   )

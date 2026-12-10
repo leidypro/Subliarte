@@ -5,8 +5,8 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, mensajePedido } from '../utils/whatsapp.js'
-import { aArchivo, compartir, crearPNG, esCelular, sePuedeCompartir, svgALienzo } from '../utils/imagenesDiseno.js'
-import { abrirPestanaEspera, subidaActiva, subirImagen } from '../utils/subirImagen.js'
+import { archivosParaCompartir, compartir, crearPNG, esCelular, svgALienzo } from '../utils/imagenesDiseno.js'
+import { abrirPestanaEspera, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
 import Maqueta, { colorLetra as colorLetraDe, esOscuro, letraDe, tamanoDe, tieneDiseno } from './Maqueta.jsx'
@@ -157,7 +157,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   }
 
   // Revisa el archivo y lo muestra (sin subirlo a ningún lado)
-  const cargarArchivo = (archivo) => {
+  const cargarArchivo = async (archivo) => {
     if (!archivo) return
     if (!archivo.type.startsWith('image/')) {
       setError({ donde: 'diseno', texto: 'Ese archivo no es una imagen. Usa una foto o logo en JPG o PNG.' })
@@ -167,8 +167,42 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       setError({ donde: 'diseno', texto: `La imagen pesa más de ${PERSONALIZADOR.pesoMaximoMB} MB. Prueba con una más liviana.` })
       return
     }
+    const url = URL.createObjectURL(archivo)
+    // Mide la imagen (ancho y alto en píxeles) para revisar su calidad
+    const medida = new Image()
+    medida.src = url
+    await medida.decode().catch(() => {})
     if (diseno.imagen) URL.revokeObjectURL(diseno.imagen.url)
-    cambiarDiseno({ modo: 'imagen', imagen: { url: URL.createObjectURL(archivo), nombre: archivo.name } })
+    // "archivo" es el original del cliente: se envía tal cual, con su calidad completa, para imprimir
+    cambiarDiseno({
+      modo: 'imagen',
+      imagen: { url, nombre: archivo.name, archivo, ancho: medida.naturalWidth, alto: medida.naturalHeight },
+    })
+  }
+
+  /* Calidad de la imagen de una zona al estamparla en su tamaño real.
+     La imagen se ajusta dentro del área (sin recortarse), así que sus puntos
+     por pulgada (ppp) dependen del lado que más se estira.
+     Devuelve null si no hay imagen o no se conoce su medida. */
+  const calidadDe = (z) => {
+    const d = disenos[z]
+    const zn = forma.zonas[z]
+    if (d?.modo !== 'imagen' || !d.imagen.ancho) return null
+    const tamano = zn.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d)) : null
+    const cm = tamano?.cm || zn.cm
+    if (!cm) return null
+    const { ancho, alto } = d.imagen
+    const ppp = 2.54 * Math.max(ancho / cm.ancho, alto / cm.alto)
+    const falta = PERSONALIZADOR.pppMinimo / ppp // cuántas veces más grande debería ser
+    return {
+      baja: ppp < PERSONALIZADOR.pppMinimo,
+      ancho,
+      alto,
+      minimo: `${Math.ceil(ancho * falta)} × ${Math.ceil(alto * falta)} px`,
+      donde: tamano ? `tamaño ${tamano.nombre.toLowerCase()} (${cm.ancho} × ${cm.alto} cm)` : `${zn.nombre.toLowerCase()} (${cm.ancho} × ${cm.alto} cm)`,
+      // Se puede sugerir un tamaño menor si no es ya el más pequeño
+      hayMenor: Boolean(tamano) && TAMANOS.indexOf(tamano) > 0,
+    }
   }
 
   const cambiarCantidad = (clave, valor) => {
@@ -179,15 +213,19 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   }
 
   // ---------- Resumen (sirve para el carrito y para WhatsApp) ----------
+  const calidadZona = calidadDe(zonaId) // calidad de la imagen de la zona que se está editando
+
   const describirZona = (z) => {
     const zn = forma.zonas[z]
     const d = disenos[z]
     const partes = []
     if (zn.conUbicacion) partes.push(UBICACIONES.find((u) => u.id === d.ubicacion).nombre.toLowerCase())
     if (zn.conTamano) partes.push(`tamaño ${TAMANOS.find((t) => t.id === tamanoDe(d)).nombre.toLowerCase()}`)
+    const calidad = calidadDe(z)
+    const medida = calidad ? ` (${calidad.ancho} × ${calidad.alto} px${calidad.baja ? ', baja calidad para este tamaño' : ''})` : ''
     const que =
       d.modo === 'imagen'
-        ? `imagen "${d.imagen.nombre}"`
+        ? `imagen "${d.imagen.nombre}"${medida}`
         : `texto "${d.texto.trim()}" (letra ${letraDe(d).nombre.toLowerCase()}, color ${colorLetra(zn, d).nombre.toLowerCase()})`
     return `${zn.nombre}${partes.length ? ` (${partes.join(', ')})` : ''}: ${que}`
   }
@@ -240,7 +278,15 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       titulo: producto.nombre,
       detalle: [color?.nombre, tecnicaElegida.nombre].filter(Boolean).join(' · '),
     })
-    return { blob, nombre: `subliarte-${producto.id}-${idPersonalizacion}.png` }
+    // Archivos originales del cliente (uno por zona con imagen), sin cambios
+    const originales = zonasConDiseno
+      .filter((z) => disenos[z].modo === 'imagen' && disenos[z].imagen.archivo)
+      .map((z) => ({
+        zona: forma.zonas[z].nombre,
+        blob: disenos[z].imagen.archivo,
+        nombre: `original-${z}-${disenos[z].imagen.nombre}`,
+      }))
+    return { blob, nombre: `subliarte-${producto.id}-${idPersonalizacion}.png`, originales }
   }
 
   refCrearImagen.current = zonasConDiseno.length > 0 ? crearImagen : null
@@ -277,11 +323,12 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       const imagen = await imagenActual()
       // Mismo id para todas las tallas de este diseño (así no se mezcla con otros)
       idPersonalizacion = imagen.id
-      guardarImagen(idPersonalizacion, { blob: imagen.blob, nombre: imagen.nombre })
-      // La imagen se sube a internet sin esperar: así, al cotizar desde el carrito, el enlace ya está listo
+      const { id: _id, ...paraGuardar } = imagen
+      guardarImagen(idPersonalizacion, paraGuardar)
+      // Se sube a internet sin esperar: así, al cotizar desde el carrito, los enlaces ya están listos
       if (subidaActiva) {
-        subirImagen(imagen.blob, imagen.nombre)
-          .then((url) => guardarImagen(imagen.id, { blob: imagen.blob, nombre: imagen.nombre, url }))
+        subirDiseno(paraGuardar)
+          .then((subido) => guardarImagen(idPersonalizacion, subido))
           .catch(() => {})
       }
     } catch {
@@ -300,8 +347,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
 
     // Celular con el PNG listo: imágenes + mensaje de una vez (menú "Compartir")
     if (png) {
-      const archivos = [aArchivo(png)]
-      if (sePuedeCompartir(archivos)) {
+      const archivos = archivosParaCompartir([png])
+      if (archivos.length > 0) {
         const mensaje = mensajePedido(lineasPedido(png.id), { imagenes: { [png.id]: png } })
         const resultado = await compartir(archivos, mensaje)
         if (resultado !== 'error') return
@@ -317,12 +364,12 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       const lineas = lineasPedido(imagen.id)
       try {
         if (!pestana) throw new Error('Sin subida')
-        const url = await subirImagen(imagen.blob, imagen.nombre)
-        pestana.location.href = enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: { ...imagen, url } } }))
+        const subido = await subirDiseno(imagen)
+        pestana.location.href = enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: subido } }))
       } catch {
         // Sin subida (o falló): guía para copiar la imagen, abrir el chat y pegarla
         pestana?.close()
-        setEnvio({ imagenes: [imagen], enlace: enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: imagen } })) })
+        setEnvio({ imagenes: [imagen, ...imagen.originales], enlace: enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: imagen } })) })
       }
     } catch {
       // Sin imagen: se abre el chat solo con el mensaje
@@ -494,47 +541,62 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
             </fieldset>
 
             {diseno.modo === 'imagen' ? (
-              // Zona para tocar o arrastrar la imagen. El input real está dentro (accesible con teclado).
-              <label
-                className={`perso__subir ${arrastrando ? 'perso__subir--encima' : ''}`}
-                onDragOver={(e) => {
-                  e.preventDefault()
-                  setArrastrando(true)
-                }}
-                onDragLeave={() => setArrastrando(false)}
-                onDrop={(e) => {
-                  e.preventDefault()
-                  setArrastrando(false)
-                  cargarArchivo(e.dataTransfer.files[0])
-                }}
-              >
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="perso__archivo"
-                  onChange={(e) => {
-                    cargarArchivo(e.target.files[0])
-                    e.target.value = '' // permite volver a elegir la misma imagen
+              <>
+                {/* Zona para tocar o arrastrar la imagen. El input real está dentro (accesible con teclado). */}
+                <label
+                  className={`perso__subir ${arrastrando ? 'perso__subir--encima' : ''}`}
+                  onDragOver={(e) => {
+                    e.preventDefault()
+                    setArrastrando(true)
                   }}
-                  aria-describedby={error?.donde === 'diseno' ? `${id}-error-diseno` : undefined}
-                />
-                <span className="perso__subir-icono" aria-hidden="true">
-                  <Icono nombre={diseno.imagen ? 'listo' : 'foto'} tamano={24} />
-                </span>
-                <span className="perso__subir-texto">
-                  {diseno.imagen ? (
-                    <>
-                      <strong>Cambiar imagen ({zona.nombre.toLowerCase()})</strong>
-                      <span className="perso__archivo-nombre">{diseno.imagen.nombre}</span>
-                    </>
-                  ) : (
-                    <>
-                      <strong>Sube tu foto o logo ({zona.nombre.toLowerCase()})</strong>
-                      <span>JPG o PNG (mejor con fondo transparente) · hasta {PERSONALIZADOR.pesoMaximoMB} MB</span>
-                    </>
+                  onDragLeave={() => setArrastrando(false)}
+                  onDrop={(e) => {
+                    e.preventDefault()
+                    setArrastrando(false)
+                    cargarArchivo(e.dataTransfer.files[0])
+                  }}
+                >
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="perso__archivo"
+                    onChange={(e) => {
+                      cargarArchivo(e.target.files[0])
+                      e.target.value = '' // permite volver a elegir la misma imagen
+                    }}
+                    aria-describedby={error?.donde === 'diseno' ? `${id}-error-diseno` : undefined}
+                  />
+                  <span className="perso__subir-icono" aria-hidden="true">
+                    <Icono nombre={diseno.imagen ? 'listo' : 'foto'} tamano={24} />
+                  </span>
+                  <span className="perso__subir-texto">
+                    {diseno.imagen ? (
+                      <>
+                        <strong>Cambiar imagen ({zona.nombre.toLowerCase()})</strong>
+                        <span className="perso__archivo-nombre">{diseno.imagen.nombre}</span>
+                      </>
+                    ) : (
+                      <>
+                        <strong>Sube tu foto o logo ({zona.nombre.toLowerCase()})</strong>
+                        <span>JPG o PNG (mejor con fondo transparente) · hasta {PERSONALIZADOR.pesoMaximoMB} MB</span>
+                      </>
+                    )}
+                  </span>
+                </label>
+                {/* Aviso si la imagen es pequeña para el tamaño elegido (no impide pedir) */}
+                <div role="status">
+                  {calidadZona?.baja && (
+                    <div className="perso__alerta">
+                      <p>
+                        Tu imagen ({calidadZona.ancho} × {calidadZona.alto} px) es pequeña para {calidadZona.donde} y puede
+                        verse borrosa al estamparla. Para que quede nítida, súbela de al menos{' '}
+                        <strong>{calidadZona.minimo}</strong>
+                        {calidadZona.hayMenor ? ' o elige un tamaño menor.' : '.'}
+                      </p>
+                    </div>
                   )}
-                </span>
-              </label>
+                </div>
+              </>
             ) : (
               <div className="perso__texto">
                 <label htmlFor={`${id}-texto`} className="perso__etiqueta">

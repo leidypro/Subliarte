@@ -125,7 +125,22 @@ export function descargar(blob, nombre) {
    así que allá las imágenes se descargan para adjuntarlas. */
 
 // Convierte { blob, nombre } en un archivo que se puede compartir
-export const aArchivo = (imagen) => new File([imagen.blob], imagen.nombre, { type: 'image/png' })
+const aArchivo = (imagen) => new File([imagen.blob], imagen.nombre, { type: 'image/png' })
+
+// Todos los archivos de un diseño: la maqueta y las imágenes originales del cliente
+const archivosDe = (imagen) => [
+  aArchivo(imagen),
+  ...(imagen.originales || []).map((o) => new File([o.blob], o.nombre, { type: o.blob.type })),
+]
+
+// Archivos que se pueden compartir desde el celular (lista vacía si no se puede).
+// Si el teléfono no acepta los originales, se comparten al menos las maquetas.
+export function archivosParaCompartir(imagenes) {
+  const todos = imagenes.flatMap(archivosDe)
+  if (sePuedeCompartir(todos)) return todos
+  const maquetas = imagenes.map(aArchivo)
+  return sePuedeCompartir(maquetas) ? maquetas : []
+}
 
 // ¿Es un celular o una tableta? (pantalla táctil o el navegador dice que es móvil;
 // el iPad se presenta como Mac, pero con pantalla táctil)
@@ -140,7 +155,7 @@ export function esCelular() {
 }
 
 // ¿Este equipo puede compartir estas imágenes con otras apps? (celulares y tabletas)
-export function sePuedeCompartir(archivos) {
+function sePuedeCompartir(archivos) {
   try {
     return archivos.length > 0 && esCelular() && Boolean(navigator.canShare?.({ files: archivos }))
   } catch {

@@ -15,6 +15,8 @@ import './EnviarDiseno.css'
    3. Pegarla en el chat con Ctrl + V
    WhatsApp Web y WhatsApp para computador aceptan imágenes pegadas.
    Props: imagenes [{ blob, nombre }], enlace (wa.me), alCerrar
+   Las imágenes que no son PNG (los originales del cliente, ej. JPG) solo se
+   descargan: el portapapeles del navegador solo acepta PNG.
    ===================================================================== */
 
 // ¿El navegador deja copiar imágenes? (Chrome, Edge, Safari y Firefox recientes)
@@ -28,6 +30,7 @@ export default function EnviarDiseno({ imagenes, enlace, alCerrar }) {
   const esMac = /Mac/i.test(navigator.platform || navigator.userAgent)
   const pegar = esMac ? '⌘ + V' : 'Ctrl + V'
   const varias = imagenes.length > 1
+  const hayOriginales = imagenes.some((img) => img.blob.type !== 'image/png')
 
   // Miniaturas (se liberan al cerrar)
   const miniaturas = useMemo(() => imagenes.map((img) => URL.createObjectURL(img.blob)), [imagenes])
@@ -82,10 +85,10 @@ export default function EnviarDiseno({ imagenes, enlace, alCerrar }) {
               </strong>
               <ul className="enviar__imagenes">
                 {imagenes.map((img, i) => (
-                  <li key={img.nombre} className="enviar__imagen">
-                    <img src={miniaturas[i]} alt={`Diseño ${i + 1}`} />
+                  <li key={`${i}-${img.nombre}`} className="enviar__imagen">
+                    <img src={miniaturas[i]} alt={img.zona ? `Imagen original (${img.zona.toLowerCase()})` : `Diseño ${i + 1}`} />
                     <div className="enviar__botones">
-                      {puedeCopiar && (
+                      {puedeCopiar && img.blob.type === 'image/png' && (
                         <button
                           type="button"
                           className={`enviar__boton ${copiada === i ? 'enviar__boton--listo' : ''}`}
@@ -138,6 +141,7 @@ export default function EnviarDiseno({ imagenes, enlace, alCerrar }) {
                 )}
               </strong>
               {varias && <span>Si son varias, copia y pega una por una.</span>}
+              {hayOriginales && <span>Las imágenes originales (para imprimir con buena calidad) descárgalas y adjúntalas en el chat.</span>}
             </div>
           </li>
         </ol>

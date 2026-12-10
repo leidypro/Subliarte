@@ -294,7 +294,10 @@ export const OTROS_PRODUCTOS = [
    Se pueden personalizar los productos de las categorías camisetas, buzos,
    pocillos, gorras y bolsos (los dibujos están en formasProductos.js).
    - pesoMaximoMB: tamaño máximo de cada imagen.
-   - tamanos: tamaños del estampado. "escala" es qué parte del área ocupa (0 a 1).
+   - tamanos: tamaños del estampado. "escala" es qué parte del área ocupa (0 a 1) y
+     "cm" la medida real (sirve para revisar si la imagen tiene buena calidad).
+   - pppMinimo: puntos por pulgada mínimos para que la imagen quede nítida al estampar.
+     Si la imagen del cliente no alcanza para el tamaño elegido, se le avisa (150 es lo usual en DTF y sublimación).
    - tecnicas: "soloClaras: true" avisa si se elige en una prenda oscura.
    - ubicaciones: dónde va el diseño del frente. "bolsillo: true" obliga tamaño bolsillo.
    - letras y coloresTexto: opciones cuando el cliente escribe un texto.
@@ -303,14 +306,15 @@ export const OTROS_PRODUCTOS = [
      Si los dejas en '', la imagen no se sube: el cliente la adjunta en el chat. */
 export const PERSONALIZADOR = {
   pesoMaximoMB: 10,
+  pppMinimo: 150,
   nube: {
     cloudName: 'cteskpis', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
     uploadPreset: 'disenos_subliarte', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'
   },
   tamanos: [
-    { id: 'bolsillo', nombre: 'Bolsillo', detalle: 'Hasta 10 × 10 cm', escala: 0.38 },
-    { id: 'carta', nombre: 'Carta', detalle: 'Hasta 21 × 28 cm', escala: 0.72 },
-    { id: 'doble-carta', nombre: 'Doble carta', detalle: 'Hasta 28 × 43 cm', escala: 1 },
+    { id: 'bolsillo', nombre: 'Bolsillo', detalle: 'Hasta 10 × 10 cm', escala: 0.38, cm: { ancho: 10, alto: 10 } },
+    { id: 'carta', nombre: 'Carta', detalle: 'Hasta 21 × 28 cm', escala: 0.72, cm: { ancho: 21, alto: 28 } },
+    { id: 'doble-carta', nombre: 'Doble carta', detalle: 'Hasta 28 × 43 cm', escala: 1, cm: { ancho: 28, alto: 43 } },
   ],
   tecnicas: [
     { id: 'dtf', nombre: 'DTF', detalle: 'Full color en cualquier tela y color de prenda.' },

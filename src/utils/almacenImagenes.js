@@ -3,7 +3,8 @@
    localStorage solo guarda texto y poco; las imágenes PNG del
    personalizador se guardan aquí para que no se pierdan al recargar.
    Nada sale del computador o celular del cliente.
-   Cada imagen se guarda con el id del diseño: { id, blob, nombre }.
+   Cada diseño se guarda con su id: { id, blob, nombre, url, originales }
+   (la maqueta, su enlace en internet si ya se subió y los archivos originales).
    Si el navegador no deja guardar (modo privado), todo sigue funcionando
    pero las imágenes duran solo mientras la página está abierta.
    ===================================================================== */
@@ -37,13 +38,13 @@ async function usarTabla(modo, operacion) {
 }
 
 export const guardarImagenGuardada = (id, imagen) =>
-  usarTabla('readwrite', (tabla) => tabla.put({ id, blob: imagen.blob, nombre: imagen.nombre })).catch(() => {})
+  usarTabla('readwrite', (tabla) => tabla.put({ ...imagen, id })).catch(() => {})
 
-// Devuelve { id: { blob, nombre } } con todas las imágenes guardadas
+// Devuelve { id: { blob, nombre, url, originales } } con todas las imágenes guardadas
 export async function leerImagenesGuardadas() {
   try {
     const lista = await usarTabla('readonly', (tabla) => tabla.getAll())
-    return Object.fromEntries((lista || []).map(({ id, blob, nombre }) => [id, { blob, nombre }]))
+    return Object.fromEntries((lista || []).map(({ id, ...imagen }) => [id, imagen]))
   } catch {
     return {}
   }

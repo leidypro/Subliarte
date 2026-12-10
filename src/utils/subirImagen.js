@@ -17,7 +17,7 @@ export const subidaActiva = Boolean(cloudName && uploadPreset)
 const subidas = new WeakMap()
 
 // Sube el PNG y devuelve su dirección. Si algo falla, lanza un error.
-export function subirImagen(blob, nombre) {
+function subirImagen(blob, nombre) {
   if (!subidaActiva) return Promise.reject(new Error('Subida no configurada'))
   if (!subidas.has(blob)) {
     const datos = new FormData()
@@ -53,3 +53,18 @@ export function abrirPestanaEspera() {
   }
   return ventana
 }
+
+// Sube el diseño completo: la maqueta (PNG) y los archivos originales del cliente
+// (con su calidad completa, para imprimir). Devuelve el mismo diseño con sus enlaces (url).
+// Si un original no sube, queda sin enlace y el mensaje muestra su nombre.
+export async function subirDiseno(imagen) {
+  const originales = imagen.originales || []
+  const [url, ...urls] = await Promise.all([
+    subirImagen(imagen.blob, imagen.nombre),
+    ...originales.map((o) => subirImagen(o.blob, o.nombre).catch(() => '')),
+  ])
+  return { ...imagen, url, originales: originales.map((o, i) => ({ ...o, url: urls[i] })) }
+}
+
+// ¿Ya tiene todos sus enlaces (maqueta y originales)?
+export const estaSubido = (imagen) => Boolean(imagen?.url) && (imagen.originales || []).every((o) => o.url)

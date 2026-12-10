@@ -1,5 +1,6 @@
 import { NEGOCIO } from '../data/tienda.js'
 import { formatearPrecio } from './formato.js'
+import { estaSubido } from './subirImagen.js'
 
 // Arma el enlace de WhatsApp con un mensaje ya escrito.
 // encodeURIComponent convierte espacios, tildes y emojis en un formato
@@ -39,15 +40,25 @@ export function textosPersonalizacion(personalizacion) {
   ].filter(Boolean)
 }
 
+// Líneas de la imagen de un diseño: la maqueta y los archivos originales (por zona)
+function lineasImagen(imagen) {
+  if (!imagen) return []
+  return [
+    imagen.url ? `• Ver diseño: ${imagen.url}` : `• Imagen del diseño: ${imagen.nombre}`,
+    ...(imagen.originales || []).map((o) => `• Archivo original (${o.zona}): ${o.url || o.nombre}`),
+  ]
+}
+
 const SEPARADOR = '━━━━━━━━━━━━━━'
 // OJO: sin emojis "grandes" (👋 📎 💰…): WhatsApp para computador los muestra como "�"
 // cuando llegan desde un enlace. Los símbolos de aquí (━ • ◦ ✔) sí se ven bien.
 
 /* Arma el mensaje ordenado del pedido o la cotización.
    - items: líneas del carrito (las tallas de un mismo diseño se juntan en un bloque)
-   - imagenes: { idPersonalizacion: { nombre, url } } de los PNG del diseño.
-     Si la imagen se subió a internet (url), va su enlace; si no, el nombre del
-     archivo que el cliente adjunta en el chat. */
+   - imagenes: { idPersonalizacion: { nombre, url, originales: [{ zona, nombre, url }] } }
+     La maqueta (PNG) y los archivos originales del cliente (para imprimir con buena calidad).
+     Si se subieron a internet (url), va su enlace; si no, el nombre del archivo
+     que el cliente adjunta en el chat. */
 export function mensajePedido(items, { imagenes = {} } = {}) {
   // Junta las líneas de un mismo diseño personalizado (una por talla)
   const grupos = []
@@ -84,16 +95,16 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
       p?.fecha && `• Lo necesito para el: ${p.fecha}`,
       p?.notas && `• Notas: ${p.notas}`,
       unidades > 0 && `• Valor: ${unidades} × ${formatearPrecio(primero.precio)} = *${formatearPrecio(subtotal)}*`,
-      imagenes[grupo.llave]?.url
-        ? `• Ver diseño: ${imagenes[grupo.llave].url}`
-        : imagenes[grupo.llave] && `• Imagen del diseño: ${imagenes[grupo.llave].nombre}`,
+      ...lineasImagen(imagenes[grupo.llave]),
     ]
       .filter(Boolean)
       .join('\n')
   })
 
-  const cantidadImagenes = grupos.filter((g) => imagenes[g.llave]).length
-  const todasConEnlace = cantidadImagenes > 0 && grupos.every((g) => !imagenes[g.llave] || imagenes[g.llave].url)
+  // Cuántos archivos van (maquetas + originales) y si todos tienen enlace
+  const conImagen = grupos.map((g) => imagenes[g.llave]).filter(Boolean)
+  const cantidadImagenes = conImagen.reduce((suma, img) => suma + 1 + (img.originales?.length || 0), 0)
+  const todasConEnlace = conImagen.length > 0 && conImagen.every(estaSubido)
   const hayPersonalizados = grupos.some((g) => g.items[0].personalizacion)
 
   return [
@@ -108,7 +119,7 @@ export function mensajePedido(items, { imagenes = {} } = {}) {
     total > 0 && '_El precio final me lo confirman por aquí._',
     total > 0 && '',
     todasConEnlace
-      ? `✔ ${cantidadImagenes === 1 ? 'La imagen de mi diseño está en el enlace' : 'Las imágenes de mis diseños están en los enlaces'} "Ver diseño".`
+      ? `✔ ${cantidadImagenes === 1 ? 'La imagen de mi diseño está en el enlace' : 'Las imágenes de mi diseño están en los enlaces'}.`
       : cantidadImagenes > 0
       ? `✔ Te envío ${cantidadImagenes === 1 ? 'la imagen' : `las ${cantidadImagenes} imágenes`} del diseño por aquí.`
       : hayPersonalizados

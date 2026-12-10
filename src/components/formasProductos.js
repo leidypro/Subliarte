@@ -7,6 +7,8 @@
               tiene su área máxima (x, y, ancho w, alto h).
    - conTamano: si la zona deja elegir tamaño (bolsillo, carta, doble carta).
    - conUbicacion: si deja elegir centro / pecho izquierdo / pecho derecho.
+   - cm: medida real máxima del estampado en las zonas sin tamaño (para revisar
+     si la imagen del cliente tiene buena calidad; las demás usan PERSONALIZADOR.tamanos).
    - En "cuerpo", sombra: true oscurece un poco esa parte y blanco: true
      la pinta siempre blanca (panel de la gorra trucker).
    - tecnicas: ids de PERSONALIZADOR.tecnicas que sirven para este producto.
@@ -38,8 +40,8 @@ export const FORMAS = {
       frente: { nombre: 'Frente', vista: 'frente', area: { x: 142, y: 108, w: 116, h: 150 }, conTamano: true, conUbicacion: true },
       espalda: { nombre: 'Espalda', vista: 'espalda', area: { x: 134, y: 92, w: 132, h: 180 }, conTamano: true },
       // Manga derecha de quien la usa = lado izquierdo del dibujo (vista de frente)
-      'manga-derecha': { nombre: 'Manga derecha', vista: 'frente', area: { x: 64, y: 112, w: 28, h: 28 } },
-      'manga-izquierda': { nombre: 'Manga izquierda', vista: 'frente', area: { x: 308, y: 112, w: 28, h: 28 } },
+      'manga-derecha': { nombre: 'Manga derecha', vista: 'frente', area: { x: 64, y: 112, w: 28, h: 28 }, cm: { ancho: 8, alto: 8 } },
+      'manga-izquierda': { nombre: 'Manga izquierda', vista: 'frente', area: { x: 308, y: 112, w: 28, h: 28 }, cm: { ancho: 8, alto: 8 } },
     },
     tecnicas: ['dtf', 'sublimacion', 'asesoria'],
   },
@@ -64,8 +66,8 @@ export const FORMAS = {
     zonas: {
       frente: { nombre: 'Frente', vista: 'frente', area: { x: 148, y: 152, w: 104, h: 92 }, conTamano: true, conUbicacion: true },
       espalda: { nombre: 'Espalda', vista: 'espalda', area: { x: 130, y: 140, w: 140, h: 160 }, conTamano: true },
-      'manga-derecha': { nombre: 'Manga derecha', vista: 'frente', area: { x: 72, y: 166, w: 26, h: 26 } },
-      'manga-izquierda': { nombre: 'Manga izquierda', vista: 'frente', area: { x: 302, y: 166, w: 26, h: 26 } },
+      'manga-derecha': { nombre: 'Manga derecha', vista: 'frente', area: { x: 72, y: 166, w: 26, h: 26 }, cm: { ancho: 8, alto: 8 } },
+      'manga-izquierda': { nombre: 'Manga izquierda', vista: 'frente', area: { x: 302, y: 166, w: 26, h: 26 }, cm: { ancho: 8, alto: 8 } },
     },
     tecnicas: ['dtf', 'sublimacion', 'asesoria'],
   },
@@ -83,7 +85,7 @@ export const FORMAS = {
       },
     },
     zonas: {
-      frente: { nombre: 'Frente', vista: 'frente', area: { x: 122, y: 145, w: 136, h: 150 } },
+      frente: { nombre: 'Frente', vista: 'frente', area: { x: 122, y: 145, w: 136, h: 150 }, cm: { ancho: 9, alto: 9 } },
     },
     tecnicas: ['sublimacion'],
   },
@@ -104,7 +106,7 @@ export const FORMAS = {
     },
     zonas: {
       // sobreBlanco: el diseño va sobre el panel blanco, aunque la gorra sea de color
-      frente: { nombre: 'Frente', vista: 'frente', area: { x: 146, y: 140, w: 112, h: 84 }, sobreBlanco: true },
+      frente: { nombre: 'Frente', vista: 'frente', area: { x: 146, y: 140, w: 112, h: 84 }, sobreBlanco: true, cm: { ancho: 10, alto: 6 } },
     },
     tecnicas: ['dtf', 'sublimacion', 'asesoria'],
   },

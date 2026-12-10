@@ -57,8 +57,14 @@ WhatsApp no deja que una página web adjunte archivos. Por eso, si conectas una 
    ```
 5. `npm run build` y vuelve a publicar.
 
+En el mensaje llegan dos enlaces por diseño: **Ver diseño** (cómo queda en la prenda) y **Archivo original** (la imagen tal cual la subió el cliente, con su calidad completa: esa es la que se usa para imprimir). Si en el preset pusiste *Allowed formats*, agrega también `jpg, jpeg, webp`, porque los originales suelen ser fotos JPG.
+
 Para ver los diseños de tus clientes: en Cloudinary, menú **Media Library** → carpeta `disenos`. El plan gratis alcanza para miles de imágenes; puedes borrar las viejas cuando quieras.
 Estos dos datos **no son contraseñas** (van dentro de la página). Nunca pegues aquí el *API Secret* de Cloudinary.
+
+## Calidad de las imágenes
+
+Si la imagen del cliente es muy pequeña para el tamaño de estampado que eligió, la página le muestra un aviso con la medida recomendada (y en el mensaje sale "baja calidad para este tamaño"). El mínimo está en `tienda.js`: `PERSONALIZADOR.pppMinimo` (150 puntos por pulgada). Las medidas en cm de cada tamaño están en `PERSONALIZADOR.tamanos`.
 
 ## Publicarla gratis
 

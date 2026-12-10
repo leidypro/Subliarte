@@ -101,3 +101,17 @@
     padding: 3.5rem;
   }
 }
+
+/* Celular: todo centrado (etiqueta, título, texto, botón y lista de productos) */
+@media (max-width: 899px) {
+  .personaliza__texto {
+    text-align: center;
+  }
+  .personaliza__texto p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .personaliza__lista {
+    justify-content: center;
+  }
+}

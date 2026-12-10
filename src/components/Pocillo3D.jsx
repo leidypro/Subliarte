@@ -246,7 +246,7 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
           <span className="solo-lector">{girando ? 'Detener el giro' : 'Girar solo'}</span>
         </button>
         <label className="pocillo3d__rango">
-          <span className="solo-lector">Girar el pocillo</span>
+          <span className="solo-lector">Girar el mug</span>
           <input
             type="range"
             min="0"
@@ -260,7 +260,7 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
           />
         </label>
       </div>
-      <p className="pocillo3d__ayuda">Arrastra el pocillo para girarlo</p>
+      <p className="pocillo3d__ayuda">Arrastra el mug para girarlo</p>
     </div>
   )
 }

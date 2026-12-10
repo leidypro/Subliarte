@@ -246,3 +246,27 @@
     padding-right: 5rem;
   }
 }
+
+/* Celular: el pie de página centrado (una columna) */
+@media (max-width: 639px) {
+  .footer__grilla {
+    text-align: center;
+  }
+  .footer__redes {
+    justify-content: center;
+  }
+  .footer__titulo::after {
+    left: 50%;
+    transform: translateX(-50%);
+  }
+  /* Contacto: el ícono arriba y el dato debajo, centrados */
+  .footer__lista li {
+    flex-direction: column;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .footer__final-contenido {
+    text-align: center;
+    justify-content: center;
+  }
+}

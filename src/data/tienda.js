@@ -352,7 +352,7 @@ export const PERSONALIZADOR = {
     {
       id: 'sublimacion',
       nombre: 'Sublimación',
-      detalle: 'Colores que no se sienten al tacto. Para telas claras de poliéster y pocillos.',
+      detalle: 'Colores que no se sienten al tacto. Para telas claras de poliéster y mugs.',
       soloClaras: true,
     },
     { id: 'asesoria', nombre: 'Que me asesoren', detalle: 'Te recomendamos la mejor según tu diseño y tu prenda.' },

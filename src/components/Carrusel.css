@@ -253,3 +253,14 @@
   border-radius: 0.25em 0.7em 0.35em 0.8em / 0.7em 0.3em 0.8em 0.35em;
   transform: rotate(-1.5deg);
 }
+
+/* Celular: título, texto y botón centrados */
+@media (max-width: 899px) {
+  .carrusel__texto {
+    text-align: center;
+  }
+  .carrusel__texto p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+}

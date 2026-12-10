@@ -149,7 +149,8 @@ button {
 }
 
 .seccion--suave {
-  background: var(--fondo-suave);
+  /* Fondo con un toque muy suave de los colores de la marca */
+  background: var(--degradado-suave);
 }
 
 .seccion__encabezado {
@@ -171,11 +172,12 @@ button {
   position: absolute;
   left: 50%;
   bottom: 0;
-  width: 64px;
-  height: 5px;
-  border-radius: 5px;
+  width: 96px;
+  height: 6px;
+  border-radius: 6px;
   transform: translateX(-50%);
-  background: var(--magenta);
+  /* Barra arcoíris con los colores del logo */
+  background: var(--degradado-marca);
 }
 
 .seccion__subtitulo {

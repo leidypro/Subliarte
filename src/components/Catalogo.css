@@ -36,12 +36,13 @@
 }
 
 .catalogo__filtro:hover {
-  border-color: var(--negro);
+  border-color: var(--magenta);
 }
 
+/* Filtro elegido en magenta (el tono para letra blanca) */
 .catalogo__filtro--activo {
-  background: var(--negro);
-  border-color: var(--negro);
+  background: var(--magenta-texto);
+  border-color: var(--magenta-texto);
   color: var(--blanco);
 }
 
@@ -78,7 +79,12 @@
   box-shadow: var(--sombra);
   overflow: hidden;
   transition: transform 0.3s ease, box-shadow 0.3s ease;
+  /* Franja de color arriba; se turnan los tres colores del logo */
+  border-top: 5px solid var(--magenta);
 }
+
+.catalogo__grilla > li:nth-child(3n + 2) .producto { border-top-color: var(--cian); }
+.catalogo__grilla > li:nth-child(3n) .producto { border-top-color: var(--amarillo); }
 
 .producto:hover {
   transform: translateY(-6px);

@@ -85,10 +85,11 @@ Datos para Google (JSON-LD de negocio local): `vite.config.js` los arma solos de
 | Cian para **texto** | `--cian-texto` | `#00749F` |
 | Botones de WhatsApp | `--verde-whatsapp` | `#15803D` |
 
-- Fondo blanco, con degradados suaves magenta → cian → amarillo (`--degradado-suave`, `--degradado-marca`).
+- Fondo blanco, con degradados suaves magenta → cian → amarillo (`--degradado-suave` en las secciones `.seccion--suave`, `--degradado-marca` en la barra arcoíris bajo los títulos). Las tarjetas del catálogo llevan arriba una franja que turna magenta, cian y amarillo; el filtro elegido va en `--magenta-texto`.
 - ⚠️ Contraste: el cian y el amarillo puros **no** sirven para texto sobre blanco, y el magenta puro con letra blanca queda justo en el límite. Para texto usa las variables `-texto`. Sobre amarillo, el texto va en negro.
 
 **Tipografías:** títulos (también los del carrusel) en **Poppins** (600–700); textos en **Nunito**. Variables `--fuente-titulos` y `--fuente-texto`.
+- Letras del personalizador (`PERSONALIZADOR.letras`): Moderna, Redondeada, Clásica, Divertida (Pacifico), Retro (Lobster), Impacto (Bebas Neue), Elegante (Dancing Script), Marcador (Permanent Marker) e Infantil (Fredoka). Cada letra de Google debe estar también en el enlace de fuentes de `index.html` (con su grosor), si no, no sale en la vista previa ni en el PNG.
 
 **Logo:**
 - Archivos: `public/img/logo/subliarte-logo.svg` (horizontal, header) y `public/img/logo/subliarte-logo-circular.svg` (circular, footer y favicon).

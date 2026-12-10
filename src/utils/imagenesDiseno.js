@@ -28,7 +28,7 @@ async function fuentesDelTexto(svg) {
   const enlace = document.querySelector('link[href*="fonts.googleapis.com/css"]')
   const usadas = new Set(
     [...svg.querySelectorAll('text')].map(
-      (t) => `${(t.getAttribute('font-family') || '').split(',')[0].trim()}|${t.getAttribute('font-weight') || 400}`,
+      (t) => `${(t.getAttribute('font-family') || '').split(',')[0].trim().replace(/['"]/g, '')}|${t.getAttribute('font-weight') || 400}`,
     ),
   )
   if (!enlace || usadas.size === 0) return ''

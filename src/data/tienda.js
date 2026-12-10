@@ -366,6 +366,13 @@ export const PERSONALIZADOR = {
     { id: 'moderna', nombre: 'Moderna', familia: 'Poppins, sans-serif', peso: 700 },
     { id: 'redondeada', nombre: 'Redondeada', familia: 'Nunito, sans-serif', peso: 800 },
     { id: 'clasica', nombre: 'Clásica', familia: 'Georgia, serif', peso: 700 },
+    // Letras de Google Fonts: si agregas otra, súmala también al enlace de fuentes en index.html
+    { id: 'divertida', nombre: 'Divertida', familia: "'Pacifico', cursive", peso: 400 },
+    { id: 'retro', nombre: 'Retro', familia: "'Lobster', cursive", peso: 400 },
+    { id: 'impacto', nombre: 'Impacto', familia: "'Bebas Neue', sans-serif", peso: 400 },
+    { id: 'elegante', nombre: 'Elegante', familia: "'Dancing Script', cursive", peso: 700 },
+    { id: 'marcador', nombre: 'Marcador', familia: "'Permanent Marker', cursive", peso: 400 },
+    { id: 'infantil', nombre: 'Infantil', familia: "'Fredoka', sans-serif", peso: 600 },
   ],
   coloresTexto: [
     { nombre: 'Negro', hex: '#111111' },

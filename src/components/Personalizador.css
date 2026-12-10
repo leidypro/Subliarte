@@ -927,6 +927,15 @@
   max-height: 24vh;
 }
 
+/* El mug es un <canvas>: con la altura limitada se aplastaba (un SVG no, porque
+   guarda su forma solo). object-fit lo deja con su forma real, y un poco más alto. */
+.pocillo3d__lienzo {
+  object-fit: contain;
+}
+.perso--ventana .pocillo3d__lienzo {
+  max-height: 30vh;
+}
+
 .perso--ventana .perso__lados {
   position: absolute;
   top: 0.6rem;

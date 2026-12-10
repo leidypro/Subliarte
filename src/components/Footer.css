@@ -9,12 +9,17 @@
   color: #c9c9d2;
 }
 
-/* Franja con los colores de la marca arriba del pie de página */
+/* Ola con los colores de la marca arriba del pie de página.
+   El degradado arcoíris se ve solo a través de la forma de la ola (mask),
+   un dibujo SVG de 160 px de ancho que se repite a lo largo. */
 .footer::before {
   content: '';
   display: block;
-  height: 6px;
+  height: 22px;
   background: var(--degradado-marca);
+  --ola: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='22' viewBox='0 0 160 22'%3E%3Cpath d='M0 0H160V10Q120 22 80 10T0 10Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--ola) repeat-x 0 0 / 160px 22px;
+  mask: var(--ola) repeat-x 0 0 / 160px 22px;
 }
 
 /* ".footer >" hace la regla más fuerte que .contenedor, que si no borra este espacio */

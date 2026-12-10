@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { DIAPOSITIVAS } from '../data/tienda.js'
+import { DIAPOSITIVAS, NEGOCIO } from '../data/tienda.js'
 import { enlaceWhatsApp } from '../utils/whatsapp.js'
 import Icono from './Icono.jsx'
 import Imagen from './Imagen.jsx'
@@ -25,6 +25,15 @@ function tituloResaltado(titulo, resaltar) {
       {despues.join(resaltar)}
     </>
   )
+}
+
+// Parte un texto en palabras, cada una en un <span> (para darle color y movimiento con CSS)
+function palabrasDeColores(texto) {
+  return texto.split(' ').map((palabra, n, todas) => (
+    <span key={n} style={{ '--n': n }}>
+      {n < todas.length - 1 ? `${palabra} ` : palabra}
+    </span>
+  ))
 }
 
 export default function Carrusel() {
@@ -129,6 +138,10 @@ export default function Carrusel() {
           const i = conCopias ? (lugar - 1 + total) % total : lugar
           const esCopia = conCopias && (lugar === 0 || lugar === total + 1)
           const visible = lugar === posicion
+          const esEslogan = d.titulo === NEGOCIO.eslogan
+          // Título con palabras de colores (si es el eslogan) o con su subrayado amarillo
+          const titulo = esEslogan ? palabrasDeColores(d.titulo) : tituloResaltado(d.titulo, d.resaltar)
+          const claseTitulo = esEslogan ? 'carrusel__palabras' : undefined
           return (
             <div
               key={esCopia ? `${d.id}-copia-${lugar}` : d.id}
@@ -143,15 +156,18 @@ export default function Carrusel() {
               {d.manchas !== false && <Manchas />}
               <div className="contenedor carrusel__contenido">
                 <div className="carrusel__texto">
+                  {/* Si el título es el mismo eslogan, el título lleva las palabras de colores (ver abajo);
+                      si no, el eslogan sale pequeño arriba del título */}
+                  {!esEslogan && <p className="carrusel__eslogan carrusel__palabras">{palabrasDeColores(NEGOCIO.eslogan)}</p>}
                   {/* Solo la primera diapositiva (la real) es el título principal (h1).
                       Las copias del carrusel infinito usan un div con el mismo estilo,
                       así Google no las lee como títulos y el primero que encuentra es el h1. */}
                   {esCopia ? (
-                    <div className="carrusel__titulo">{tituloResaltado(d.titulo, d.resaltar)}</div>
+                    <div className={`carrusel__titulo ${claseTitulo || ''}`}>{titulo}</div>
                   ) : i === 0 ? (
-                    <h1>{tituloResaltado(d.titulo, d.resaltar)}</h1>
+                    <h1 className={claseTitulo}>{titulo}</h1>
                   ) : (
-                    <h2>{tituloResaltado(d.titulo, d.resaltar)}</h2>
+                    <h2 className={claseTitulo}>{titulo}</h2>
                   )}
                   <p>{d.texto}</p>
                   <a className="boton boton--whatsapp" href={enlaceWhatsApp(d.mensaje)} target="_blank" rel="noopener noreferrer">

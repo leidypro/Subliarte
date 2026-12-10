@@ -433,29 +433,32 @@
   white-space: nowrap; /* que no se parta en dos líneas */
 }
 
-/* Discreto: solo borde y letra magenta; se rellena al pasar el mouse.
+/* Degradado magenta → cian con letra blanca, para que llame la atención.
+   Se usan los tonos "-texto" (más oscuros) para que la letra blanca se lea bien.
    ".producto" delante para que gane sobre el estilo general de .boton */
 .producto .producto__boton {
-  background: #FDEBF4; /* rosado muy suave */
-  color: var(--magenta-texto);
-  border: 1.5px solid #F5BFDC;
-  font-weight: 900; /* un poquito más gruesa */
+  /* El degradado mide el doble del botón (magenta, cian, magenta) y se ve la mitad izquierda */
+  background: linear-gradient(90deg, var(--magenta-texto), var(--cian-texto), var(--magenta-texto)) 0 0 / 200% 100%;
+  color: var(--blanco);
+  border: 0;
+  font-weight: 900;
+  transition: background-position 0.4s ease, transform 0.2s ease;
 }
 
-/* Al pasar el mouse: un rosado un poco más fuerte, sin oscurecer.
-   El texto sigue en magenta-texto para que se lea bien (buen contraste) */
+/* Al pasar el mouse, el degradado se corre un poco y el botón sube */
 .producto .producto__boton:hover,
 .producto .producto__boton:focus-visible {
-  background: #FAD3E8;
-  border-color: var(--magenta-texto);
-  color: var(--magenta-texto);
+  background-position: 100% 0;
+  color: var(--blanco);
+  transform: translateY(-1px);
 }
 
 /* Por un momento después de agregar: verde suave con ✓ "Agregado" */
 .producto .producto__boton--listo,
 .producto .producto__boton--listo:hover {
   background: #E7F6EC;
-  border-color: #9FD8B2;
+  transform: none;
+  border: 1.5px solid #9FD8B2;
   color: var(--verde-whatsapp);
 }
 .producto__boton--listo svg {

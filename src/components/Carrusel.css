@@ -65,6 +65,41 @@
   margin-bottom: 0.25em;
 }
 
+/* "Tus ideas a todo color" (.carrusel__palabras): cada palabra con un color de la marca.
+   Tonos oscuros (los "-texto", morado y naranja) para que se lean bien sobre el fondo claro. */
+.carrusel__texto .carrusel__eslogan {
+  margin-bottom: 0.4rem;
+  font-family: var(--fuente-titulos);
+  font-size: clamp(1rem, 2vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.carrusel__palabras span {
+  display: inline-block;
+  white-space: pre; /* conserva el espacio después de cada palabra */
+  animation: ola-eslogan 2.6s ease-in-out infinite;
+  animation-delay: calc(var(--n) * 0.15s); /* cada palabra empieza un poquito después */
+}
+
+.carrusel__palabras span:nth-child(5n + 1) { color: var(--magenta-texto); }
+.carrusel__palabras span:nth-child(5n + 2) { color: var(--cian-texto); }
+.carrusel__palabras span:nth-child(5n + 3) { color: #7B3FA0; }
+.carrusel__palabras span:nth-child(5n + 4) { color: #B54708; }
+.carrusel__palabras span:nth-child(5n) { color: var(--negro); background: linear-gradient(transparent 60%, var(--amarillo) 60%); }
+
+@keyframes ola-eslogan {
+  0%, 60%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-6px); }
+}
+
+/* Con "reducir movimiento", las palabras se quedan quietas (con sus colores) */
+@media (prefers-reduced-motion: reduce) {
+  .carrusel__palabras span {
+    animation: none;
+  }
+}
+
 .carrusel__texto p {
   font-size: 1rem;
   max-width: 480px;

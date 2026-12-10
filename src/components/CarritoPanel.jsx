@@ -4,7 +4,7 @@ import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import { formatearPrecio } from '../utils/formato.js'
 import { enlaceWhatsApp, idDiseno, mensajePedido, textosPersonalizacion } from '../utils/whatsapp.js'
-import { archivosParaCompartir, compartir } from '../utils/imagenesDiseno.js'
+import { archivosParaCompartir, compartir, esCelular } from '../utils/imagenesDiseno.js'
 import { abrirPestanaEspera, estaSubido, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
 import AvisoNavegadorApp from './AvisoNavegadorApp.jsx'
@@ -45,11 +45,13 @@ export default function CarritoPanel() {
       return
     }
     if (cantidadImagenes === 0) return // solo texto: el enlace abre WhatsApp
-    if (!conCompartir && conEnlaces) return // computador con las imágenes ya subidas: el mensaje lleva los enlaces
+    if (conEnlaces) return // imágenes ya subidas: el enlace abre el chat con los enlaces en el mensaje
     e.preventDefault()
-    if (!conCompartir && subidaActiva) {
-      // Computador: sube las imágenes que falten y abre WhatsApp con sus enlaces
-      const pestana = abrirPestanaEspera()
+    if (subidaActiva) {
+      // Sube las imágenes que falten y abre el chat de SUBLIARTE con sus enlaces (celular y computador).
+      // En el computador la pestaña se abre ya (dentro del clic) para que el navegador no la bloquee;
+      // en el celular WhatsApp se abre desde esta misma página.
+      const pestana = esCelular() ? null : abrirPestanaEspera()
       const ids = Object.keys(imagenesParaEnviar)
       Promise.all(ids.map((id) => subirDiseno(imagenesParaEnviar[id])))
         .then((subidos) => {
@@ -59,17 +61,17 @@ export default function CarritoPanel() {
             carrito.guardarImagen(id, subidos[i])
           })
           const enlaceConImagenes = enlaceWhatsApp(mensajePedido(seleccionados, { imagenes: conUrl }))
-          // Si el navegador bloqueó la pestaña nueva (pasa dentro de Instagram o Facebook), WhatsApp se abre aquí mismo
           if (pestana) pestana.location.href = enlaceConImagenes
           else window.location.href = enlaceConImagenes
         })
         .catch(() => {
-          // Si no se pudo subir, la guía para copiar y pegar la imagen
+          // Si no se pudo subir: en el celular, menú "Compartir"; si tampoco, la guía para copiar y pegar
           pestana?.close()
-          setGuiaEnvio(true)
+          if (conCompartir) compartir(archivos, mensaje).then((resultado) => resultado === 'error' && setGuiaEnvio(true))
+          else setGuiaEnvio(true)
         })
     } else if (conCompartir) {
-      // Celular: imágenes + mensaje de una vez. Si falla, se muestra la guía.
+      // Celular sin subida configurada: imágenes + mensaje de una vez. Si falla, se muestra la guía.
       compartir(archivos, mensaje).then((resultado) => resultado === 'error' && setGuiaEnvio(true))
     } else {
       // Computador: guía para copiar la imagen, abrir el chat y pegarla
@@ -256,7 +258,7 @@ export default function CarritoPanel() {
               </a>
               {cantidadImagenes > 0 && (
                 <p className="carrito__nota carrito__nota--imagenes">
-                  {conCompartir
+                  {conCompartir && !subidaActiva
                     ? `${cantidadImagenes === 1 ? 'La imagen' : `Las ${cantidadImagenes} imágenes`} de tu diseño se envían con el mensaje: elige WhatsApp y el chat de ${NEGOCIO.nombre}.`
                     : subidaActiva
                       ? `${cantidadImagenes === 1 ? 'La imagen' : 'Las imágenes'} de tu diseño se guarda${cantidadImagenes === 1 ? '' : 'n'} en línea y su enlace va en el mensaje.`

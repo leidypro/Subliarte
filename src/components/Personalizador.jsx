@@ -434,8 +434,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   const alCotizar = async () => {
     if (!validar(false) || procesando) return
 
-    // Celular con el PNG listo: imágenes + mensaje de una vez (menú "Compartir")
-    if (png) {
+    // Celular sin subida configurada: imágenes + mensaje de una vez (menú "Compartir")
+    if (png && !subidaActiva) {
       const archivos = archivosParaCompartir([png])
       if (archivos.length > 0) {
         const mensaje = mensajePedido(lineasPedido(png.id), { imagenes: { [png.id]: png } })
@@ -444,9 +444,11 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       }
     }
 
-    // Computador: si la subida está configurada, la imagen se sube y su enlace va en el mensaje.
-    // La pestaña se abre ya (dentro del clic) para que el navegador no la bloquee.
-    const pestana = subidaActiva ? abrirPestanaEspera() : null
+    // Con la subida configurada, la imagen se sube y su enlace va en el mensaje: se abre
+    // directo el chat de SUBLIARTE (celular y computador). En el computador la pestaña se
+    // abre ya (dentro del clic) para que el navegador no la bloquee; en el celular,
+    // WhatsApp se abre desde esta misma página.
+    const pestana = subidaActiva && !esCelular() ? abrirPestanaEspera() : null
     setProcesando(true)
     try {
       const imagen = await imagenActual()
@@ -455,13 +457,17 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
         if (!subidaActiva) throw new Error('Sin subida')
         const subido = await subirDiseno(imagen)
         const enlace = enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: subido } }))
-        // Si el navegador bloqueó la pestaña nueva (pasa dentro de Instagram o Facebook), WhatsApp se abre aquí mismo
         if (pestana) pestana.location.href = enlace
         else window.location.href = enlace
       } catch {
-        // Sin subida (o falló): guía para copiar la imagen, abrir el chat y pegarla
         pestana?.close()
-        setEnvio({ imagenes: [imagen, ...imagen.originales], enlace: enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: imagen } })) })
+        // Si no se pudo subir: en el celular, menú "Compartir"
+        const archivos = archivosParaCompartir([imagen])
+        const resultado = archivos.length > 0 ? await compartir(archivos, mensajePedido(lineas, { imagenes: { [imagen.id]: imagen } })) : 'error'
+        // Si tampoco: guía para copiar la imagen, abrir el chat y pegarla
+        if (resultado === 'error') {
+          setEnvio({ imagenes: [imagen, ...imagen.originales], enlace: enlaceWhatsApp(mensajePedido(lineas, { imagenes: { [imagen.id]: imagen } })) })
+        }
       }
     } catch {
       // Sin imagen: se abre el chat solo con el mensaje
@@ -1023,10 +1029,10 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
           </div>
           {envio && <EnviarDiseno imagenes={envio.imagenes} enlace={envio.enlace} alCerrar={() => setEnvio(null)} />}
           <p className="perso__nota">
-            {esTactil
-              ? 'Al cotizar, tu diseño se envía como imagen junto con el mensaje.'
-              : subidaActiva
-                ? 'Al cotizar, la imagen de tu diseño se guarda en línea y su enlace va en el mensaje de WhatsApp.'
+            {subidaActiva
+              ? 'Al cotizar, la imagen de tu diseño se guarda en línea y su enlace va en el mensaje de WhatsApp.'
+              : esTactil
+                ? 'Al cotizar, tu diseño se envía como imagen junto con el mensaje.'
                 : 'Al cotizar te mostramos cómo enviar la imagen de tu diseño por WhatsApp.'}{' '}
             Las zonas extra pueden cambiar el precio. {PERSONALIZADOR.avisoPrivacidad}
           </p>

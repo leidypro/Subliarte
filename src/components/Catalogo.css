@@ -50,15 +50,16 @@
   margin: 0;
   padding: 0;
   display: grid;
-  /* Celular: 2 por fila. Computador: hasta 5 por fila (como una vitrina) */
+  /* Celular: 2 por fila. Computador: 4 por fila (como una vitrina) */
   grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
   gap: 0.9rem;
 }
 
 @media (min-width: 768px) {
   .catalogo__grilla {
-    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-    gap: 1.25rem;
+    /* 4 por fila: con 8 productos quedan 2 filas completas (sin huecos) */
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.5rem;
   }
 }
 

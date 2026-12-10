@@ -7,7 +7,7 @@ const PASOS = [
   {
     icono: 'elegir',
     titulo: 'Elige tu producto',
-    texto: 'Explora el catálogo, escoge la talla y el color, y agrégalo a tu pedido.',
+    texto: 'Explora el catálogo, toca «Personalizar» y mira cómo queda tu foto, nombre o frase.',
   },
   {
     icono: 'enviar',

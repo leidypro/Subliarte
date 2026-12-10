@@ -36,9 +36,10 @@ export const NEGOCIO = {
   horarioGoogle: ['Mo-Fr 08:00-18:00', 'Sa 08:00-14:00'],
   // Deja la dirección en '' si aún no tienes esa red social: no se mostrará.
   redes: {
-    instagram: '[https://instagram.com/tu-usuario]',
-    facebook: '[https://facebook.com/tu-pagina]',
-    tiktok: '[https://tiktok.com/@tu-usuario]',
+    // Ejemplo: instagram: 'https://instagram.com/subliarte'
+    instagram: '',
+    facebook: '',
+    tiktok: '',
   },
   // Mapa de Google Maps. Para tu ubicación exacta: en Google Maps busca
   // tu local → Compartir → Insertar un mapa → copia solo la dirección que
@@ -125,7 +126,7 @@ export const DIAPOSITIVAS = [
     id: 'regalos',
     titulo: 'Regalos que se recuerdan',
     resaltar: 'se recuerdan',
-    texto: 'Pocillos, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
+    texto: 'Mugs, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
     imagen: '/img/carrusel/regalos.webp',
     alt: 'Mugs para regalar: con foto de pareja y calendario, mug mágico para mamá y mug Madre hay una sola',
     icono: 'pocillo',
@@ -385,7 +386,4 @@ export const TRABAJOS = [
   { id: 't4', titulo: 'Camiseta para niño', imagen: '/img/productos/camiseta-nino-astronauta.webp', alt: 'Camiseta azul de niño con un astronauta sobre un cohete' },
   { id: 't5', titulo: 'Amor propio', imagen: '/img/productos/camiseta-mujer-amor-propio.webp', alt: 'Camiseta blanca con el diseño Amor propio' },
   { id: 't6', titulo: 'Regalo para mamá', imagen: '/img/productos/mug-magico-mama.webp', alt: 'Mug mágico con la palabra Amá hecha con fotos' },
-  { id: 't7', titulo: 'Diseño de autor', imagen: '/img/productos/camiseta-hombre-lagartija.webp', alt: 'Camiseta blanca con una lagartija de mosaico' },
-  { id: 't8', titulo: 'Camiseta para niña', imagen: '/img/productos/camiseta-nina-gatitos.webp', alt: 'Camiseta rosada de niña con tres gatitos' },
-  { id: 't9', titulo: 'Día de la madre', imagen: '/img/productos/mug-blanco-madre.webp', alt: 'Mug blanco con la frase Madre hay una sola' },
 ]

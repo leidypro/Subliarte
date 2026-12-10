@@ -81,13 +81,13 @@ export default function Carrusel() {
     return () => clearTimeout(temporizador)
   }, [posicion, enPausa, detenido, total])
 
-  // Deslizar con el dedo en el celular
-  const alTocar = (e) => {
-    inicioToque.current = e.touches[0].clientX
+  // Deslizar con el dedo (celular) o arrastrando con el mouse (computador)
+  const empezar = (x) => {
+    inicioToque.current = x
   }
-  const alSoltar = (e) => {
+  const terminar = (x) => {
     if (inicioToque.current === null) return
-    const distancia = e.changedTouches[0].clientX - inicioToque.current
+    const distancia = x - inicioToque.current
     if (distancia > DISTANCIA_MINIMA_DESLIZAR) anterior()
     if (distancia < -DISTANCIA_MINIMA_DESLIZAR) siguiente()
     inicioToque.current = null
@@ -106,12 +106,18 @@ export default function Carrusel() {
       aria-roledescription="carrusel"
       aria-label="Promociones de SUBLIARTE"
       onMouseEnter={() => setEnPausa(true)}
-      onMouseLeave={() => setEnPausa(false)}
+      onMouseLeave={() => {
+        setEnPausa(false)
+        inicioToque.current = null // si suelta el mouse fuera del carrusel, no cuenta
+      }}
       onFocus={() => setEnPausa(true)}
       onBlur={() => setEnPausa(false)}
       onKeyDown={alPresionarTecla}
-      onTouchStart={alTocar}
-      onTouchEnd={alSoltar}
+      onTouchStart={(e) => empezar(e.touches[0].clientX)}
+      onTouchEnd={(e) => terminar(e.changedTouches[0].clientX)}
+      onMouseDown={(e) => e.button === 0 && empezar(e.clientX)}
+      onMouseUp={(e) => terminar(e.clientX)}
+      onDragStart={(e) => e.preventDefault()} // que el navegador no "agarre" la foto como archivo
     >
       <div
         className="carrusel__pista"

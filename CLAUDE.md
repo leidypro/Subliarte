@@ -21,7 +21,7 @@ Menú: Inicio (`#inicio`), Catálogo (`#catalogo`), Personaliza (`#personaliza`)
 ## 2. Stack, estructura y cómo correrlo
 
 - **React 19 + Vite**. CSS normal (un `.css` por componente + `src/styles/global.css`).
-- **Cero librerías extra.** El carrusel, el lightbox, los íconos (SVG a mano) y las animaciones están hechos con React puro y CSS.
+- **Cero librerías extra.** El carrusel, el lightbox, los íconos (SVG a mano) y las animaciones están hechos con React puro y CSS. El carrusel se cambia con flechas, puntos, teclado, deslizando con el dedo o arrastrando con el mouse.
 - Tipografías desde Google Fonts (enlace en `index.html`). Mapa con iframe de Google Maps (no requiere clave de API).
 
 ```

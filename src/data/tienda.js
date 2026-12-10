@@ -105,7 +105,8 @@ const AZUL_REY = { nombre: 'Azul rey', hex: '#2D4FC4' }
 const AMARILLO = { nombre: 'Amarillo', hex: '#F5C400' }
 
 /* ---------- 4. Carrusel (parte de arriba de la página) ----------
-   Puedes tener las diapositivas que quieras. "mensaje" es el texto que
+   Puedes tener las diapositivas que quieras. Las fotos (1280 × 720, .webp) están
+   armadas con 3 fotos de productos; cámbialas cuando tengas fotos propias. "mensaje" es el texto que
    se escribe solo en WhatsApp al tocar "Cotiza por WhatsApp".
    - resaltar: (opcional) palabra o frase del título que lleva el subrayado
                amarillo. Debe estar escrita igual que en "titulo". */
@@ -115,8 +116,8 @@ export const DIAPOSITIVAS = [
     titulo: 'Tus ideas a todo color',
     resaltar: 'a todo color',
     texto: 'Estampamos camisetas para toda la familia y mugs con sublimación y DTF en Paipa. Enviamos a toda Colombia.',
-    imagen: '', // ejemplo: '/img/carrusel/principal.jpg'
-    alt: 'Camisetas y pocillos estampados a todo color',
+    imagen: '/img/carrusel/principal.webp',
+    alt: 'Camiseta Amor propio, mugs mágicos con foto y camiseta de niño con un astronauta',
     icono: 'camiseta',
     mensaje: '¡Hola SUBLIARTE! Quiero cotizar un estampado.',
   },
@@ -125,8 +126,8 @@ export const DIAPOSITIVAS = [
     titulo: 'Regalos que se recuerdan',
     resaltar: 'se recuerdan',
     texto: 'Pocillos, camisetas y cojines con tus fotos y frases para cumpleaños, aniversarios y fechas especiales.',
-    imagen: '',
-    alt: 'Pocillos personalizados para regalar',
+    imagen: '/img/carrusel/regalos.webp',
+    alt: 'Mugs para regalar: con foto de pareja y calendario, mug mágico para mamá y mug Madre hay una sola',
     icono: 'pocillo',
     mensaje: '¡Hola SUBLIARTE! Quiero cotizar un regalo personalizado.',
   },
@@ -135,8 +136,8 @@ export const DIAPOSITIVAS = [
     titulo: 'Uniformes para tu equipo',
     resaltar: 'equipo',
     texto: 'Camisetas y buzos para empresas, colegios, equipos y eventos. Pregunta por precios especiales por cantidad.',
-    imagen: '',
-    alt: 'Uniformes estampados para equipos y empresas',
+    imagen: '/img/carrusel/grupos.webp',
+    alt: 'Camisetas estampadas con tu diseño, un gato con luna roja y una lagartija de mosaico',
     icono: 'buzo',
     mensaje: '¡Hola SUBLIARTE! Quiero cotizar uniformes o un pedido por cantidad.',
   },
@@ -145,8 +146,8 @@ export const DIAPOSITIVAS = [
     titulo: '¿Tienes otra idea? ¡Cuéntanos!',
     resaltar: '¡Cuéntanos!',
     texto: 'También estampamos cojines, termos, mousepads, rompecabezas, llaveros y mucho más.',
-    imagen: '',
-    alt: 'Productos personalizados variados',
+    imagen: '/img/carrusel/otra-idea.webp',
+    alt: 'Mugs para parejas, camiseta con diseño adelante y atrás y camiseta de niña con gatitos',
     icono: 'magia',
     mensaje: '¡Hola SUBLIARTE! Tengo una idea y quiero cotizarla.',
     manchas: true, // adorno de manchas de pintura (true = se muestran)

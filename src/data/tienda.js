@@ -328,6 +328,8 @@ export const OTROS_PRODUCTOS = [
    - tecnicas: "soloClaras: true" avisa si se elige en una prenda oscura.
    - ubicaciones: dónde va el diseño del frente. "bolsillo: true" obliga tamaño bolsillo.
    - letras y coloresTexto: opciones cuando el cliente escribe un texto.
+   - ejemploNotas: ejemplo que sale (en gris) en "Notas para el diseñador", según la
+     categoría del producto; "otro" es para las categorías que no están en la lista.
    - avisoPrivacidad: texto corto que sale junto al botón "Cotizar" (Ley 1581 de 2012,
      protección de datos). Cámbialo si tu política es otra (por ejemplo, cuándo borran las imágenes).
    - nube: datos de tu cuenta de Cloudinary para subir la imagen del diseño y
@@ -336,6 +338,11 @@ export const OTROS_PRODUCTOS = [
 export const PERSONALIZADOR = {
   pesoMaximoMB: 10,
   pppMinimo: 150,
+  ejemploNotas: {
+    camisetas: 'Ej: el logo más pequeño, un nombre distinto en cada camiseta, es para un uniforme…',
+    pocillos: 'Ej: que la foto dé toda la vuelta al mug, el nombre en letra cursiva, es para un regalo de cumpleaños…',
+    otro: 'Ej: el diseño un poco más pequeño, un nombre distinto en cada uno, es para un regalo…',
+  },
   avisoPrivacidad:
     'Al enviarla, aceptas que la usemos solo para preparar tu pedido. No la publicamos sin tu permiso.',
   nube: {

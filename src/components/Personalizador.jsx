@@ -994,7 +994,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                 rows="3"
                 maxLength={300}
                 value={notas}
-                placeholder="Ej: el diseño un poco más pequeño, un nombre distinto en cada uno, es para un regalo…"
+                placeholder={PERSONALIZADOR.ejemploNotas[producto.categoria] || PERSONALIZADOR.ejemploNotas.otro}
                 onChange={(e) => setNotas(e.target.value)}
               />
             </div>

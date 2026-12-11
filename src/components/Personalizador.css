@@ -595,6 +595,12 @@
   border-color: var(--negro);
 }
 
+.perso__flecha[aria-disabled='true'] {
+  /* Flecha apagada: el diseño ya no se puede mover hacia ese lado */
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
 .perso__flecha:focus-visible {
   outline: 3px solid var(--cian-texto);
   outline-offset: 2px;

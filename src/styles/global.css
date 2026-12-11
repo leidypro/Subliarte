@@ -48,6 +48,13 @@
   box-sizing: border-box;
 }
 
+/* Nada puede mover la página de lado (en el celular dejaba ver una franja blanca).
+   "clip" corta lo que se salga sin romper los elementos "sticky" (hidden sí los rompe). */
+html,
+body {
+  overflow-x: clip;
+}
+
 html {
   scroll-behavior: smooth;
   /* Para que al ir a una sección el header fijo no tape el título */

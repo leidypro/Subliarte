@@ -26,6 +26,7 @@ import Maqueta, {
   fondoZona,
   letraDe,
   nuevoAjuste,
+  proporcionDe,
   tamanoDe,
   tieneDiseno,
 } from './Maqueta.jsx'
@@ -267,12 +268,12 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     const tamano = zn.conTamano ? TAMANOS.find((t) => t.id === tamanoDe(d)) : null
     const cm = tamano?.cm || zn.cm
     if (!cm) return null
-    // El marco en cm por la escala; si es imagen, con su forma (entra completa, sin deformarse)
+    // El marco en cm por la escala, con la forma de la imagen o del texto (entra completo, sin deformarse)
     const escala = ajusteDe(d).escala
     let ancho = cm.ancho * escala
     let alto = cm.alto * escala
-    if (d.modo === 'imagen' && d.imagen.ancho) {
-      const proporcion = d.imagen.ancho / d.imagen.alto
+    const proporcion = proporcionDe(d) // forma de la imagen o del texto escrito
+    if (proporcion) {
       if (ancho / alto > proporcion) ancho = alto * proporcion
       else alto = ancho / proporcion
     }
@@ -993,7 +994,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                 rows="3"
                 maxLength={300}
                 value={notas}
-                placeholder="Ej: el logo más pequeño, nombres distintos en cada camiseta, es para un regalo…"
+                placeholder={PERSONALIZADOR.ejemploNotas[producto.categoria] || PERSONALIZADOR.ejemploNotas.otro}
                 onChange={(e) => setNotas(e.target.value)}
               />
             </div>

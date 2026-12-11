@@ -143,6 +143,18 @@
   min-width: 0;
 }
 
+/* El navegador pone el título (legend) de un fieldset de forma especial y le ignora
+   el margen de abajo: las opciones quedaban encima del título. Con float vuelve a
+   comportarse como un título normal, y lo que sigue empieza debajo (clear). */
+/* (no a los títulos escondidos .solo-lector: esos deben seguir midiendo 1 px) */
+.perso__grupo > legend:not(.solo-lector) {
+  float: left;
+  width: 100%;
+}
+.perso__grupo > legend:not(.solo-lector) + * {
+  clear: both;
+}
+
 .perso__etiqueta {
   display: block;
   margin-bottom: 0.45rem;
@@ -493,7 +505,9 @@
   gap: 0.9rem;
 }
 
-.perso__texto .perso__etiqueta {
+/* Solo la etiqueta del campo de texto (hija directa) se acerca a su campo;
+   los títulos de "Tipo de letra" y "Color" (dentro de su fieldset) no, para que no los tapen */
+.perso__texto > .perso__etiqueta {
   margin-bottom: -0.45rem;
 }
 

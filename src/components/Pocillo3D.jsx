@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { ajusteDe, colocar, colorLetra, letraDe, partirTexto, tamanoLetraPara, tieneDiseno } from './Maqueta.jsx'
+import { ajusteDe, colocar, colorLetra, letraDe, partirTexto, proporcionDe, tamanoLetraPara, tieneDiseno } from './Maqueta.jsx'
 import Icono from './Icono.jsx'
 
 /* =====================================================================
@@ -56,7 +56,7 @@ export async function crearTextura(fondo, diseno, zona) {
     const r = colocar(area, area, ajuste, img.width / img.height)
     ctx.drawImage(img, r.x, r.y, r.w, r.h)
   } else {
-    const { x, y, w, h } = colocar(area, area, ajuste)
+    const { x, y, w, h } = colocar(area, area, ajuste, proporcionDe(diseno))
     const lineas = partirTexto(diseno.texto.trim())
     const letra = letraDe(diseno)
     const tamano = tamanoLetraPara(lineas, w, h)

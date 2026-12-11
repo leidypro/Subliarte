@@ -89,7 +89,17 @@ export function colocar(marco, limite, ajuste, proporcion) {
   }
 }
 
-const proporcionDe = (d) => (d.modo === 'imagen' && d.imagen?.ancho ? d.imagen.ancho / d.imagen.alto : null)
+/* Proporción (ancho / alto) del diseño:
+   - imagen: la de la foto.
+   - texto: la del texto escrito (aprox.), con las mismas cuentas de tamanoLetraPara.
+     Así la caja del texto es solo lo que ocupan las letras y se puede mover con las
+     flechas o arrastrando (antes ocupaba toda la zona y no había espacio para moverlo). */
+export function proporcionDe(d) {
+  if (d.modo === 'imagen') return d.imagen?.ancho ? d.imagen.ancho / d.imagen.alto : null
+  const lineas = partirTexto((d.texto || '').trim())
+  const largo = Math.max(...lineas.map((l) => l.length), 3)
+  return largo / 1.75 / (lineas.length * 1.25)
+}
 
 // Rectángulo donde se dibuja el diseño dentro del área de impresión de la zona
 export const rectDiseno = (zona, d) => colocar(marcoDe(zona, d), zona.area, ajusteDe(d), proporcionDe(d))

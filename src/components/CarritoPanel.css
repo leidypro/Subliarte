@@ -3,6 +3,7 @@
   inset: 0;
   z-index: 100;
   visibility: hidden;
+  overflow: hidden; /* el panel cerrado queda escondido fuera de la pantalla: que no se pueda llegar a él deslizando de lado */
   transition: visibility 0s linear 0.35s; /* se esconde cuando termina de cerrarse */
 }
 

@@ -6,7 +6,7 @@ import Imagen from './Imagen.jsx'
 import Manchas from './Manchas.jsx'
 import './Carrusel.css'
 
-const TIEMPO_ENTRE_DIAPOSITIVAS = 5000 // 5 segundos
+const TIEMPO_ENTRE_DIAPOSITIVAS = 4000 // 4 segundos
 const DISTANCIA_MINIMA_DESLIZAR = 50 // píxeles que hay que mover el dedo
 
 // ¿La persona pidió "reducir movimiento" en su sistema? Entonces no avanza solo.

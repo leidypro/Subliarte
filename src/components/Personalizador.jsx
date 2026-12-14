@@ -17,6 +17,7 @@ import {
 import AvisoNavegadorApp from './AvisoNavegadorApp.jsx'
 import { abrirPestanaEspera, subidaActiva, subirDiseno } from '../utils/subirImagen.js'
 import EnviarDiseno from './EnviarDiseno.jsx'
+import RecortarImagen from './RecortarImagen.jsx'
 import { FORMAS, NOMBRES_VISTAS } from './formasProductos.js'
 import Maqueta, {
   ajusteDe,
@@ -98,6 +99,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   const [notas, setNotas] = useState('')
   const [error, setError] = useState(null) // { donde: 'diseno' | 'cantidad', texto }
   const [arrastrando, setArrastrando] = useState(false)
+  const [recortando, setRecortando] = useState(false) // ventana para recortar la imagen de la zona
 
   const refDiseno = useRef(null)
   const refCantidades = useRef(null)
@@ -213,14 +215,15 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
     if (zona.vista !== v) setZonaId(Object.keys(forma.zonas).find((z) => forma.zonas[z].vista === v))
   }
 
-  // Revisa el archivo y lo muestra (sin subirlo a ningún lado)
-  const cargarArchivo = async (archivo) => {
+  // Revisa el archivo y lo muestra (sin subirlo a ningún lado).
+  // recorte: { base, corte } cuando el archivo es un recorte de la imagen original "base"
+  const cargarArchivo = async (archivo, recorte = {}) => {
     if (!archivo) return
     if (!archivo.type.startsWith('image/')) {
       setError({ donde: 'diseno', texto: 'Ese archivo no es una imagen. Usa una foto o logo en JPG o PNG.' })
       return
     }
-    if (archivo.size > PERSONALIZADOR.pesoMaximoMB * 1024 * 1024) {
+    if (!recorte.base && archivo.size > PERSONALIZADOR.pesoMaximoMB * 1024 * 1024) {
       setError({ donde: 'diseno', texto: `La imagen pesa más de ${PERSONALIZADOR.pesoMaximoMB} MB. Prueba con una más liviana.` })
       return
     }
@@ -250,8 +253,17 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
         ancho: medida.naturalWidth,
         alto: medida.naturalHeight,
         fondoBlanco: tieneFondoBlanco(medida), // para avisar en prendas oscuras
+        ...recorte, // base: imagen original sin recortar; corte: parte elegida (para volver a recortar)
       },
     })
+  }
+
+  // Recorte listo (RecortarImagen.jsx): se usa la parte elegida, o la original si eligió toda la imagen.
+  // El recorte se hace siempre sobre la original, así se puede cambiar o quitar después.
+  const aplicarRecorte = ({ archivo, corte }) => {
+    setRecortando(false)
+    const base = diseno.imagen.base || diseno.imagen.archivo
+    cargarArchivo(archivo || base, archivo ? { base, corte } : {})
   }
 
   /* Calidad de la imagen de una zona al estamparla en su tamaño real.
@@ -723,6 +735,20 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                     )}
                   </span>
                 </label>
+                {diseno.imagen && (
+                  <button type="button" className="perso__recortar" onClick={() => setRecortando(true)}>
+                    <Icono nombre="recortar" tamano={18} />
+                    {diseno.imagen.corte ? 'Cambiar recorte' : 'Recortar imagen'}
+                  </button>
+                )}
+                {recortando && diseno.imagen && (
+                  <RecortarImagen
+                    archivo={diseno.imagen.base || diseno.imagen.archivo}
+                    corte={diseno.imagen.corte}
+                    alAplicar={aplicarRecorte}
+                    alCerrar={() => setRecortando(false)}
+                  />
+                )}
                 {/* Aviso si la imagen es pequeña para el tamaño elegido (no impide pedir) */}
                 <div role="status">
                   {calidadZona?.baja && (

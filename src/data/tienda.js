@@ -151,6 +151,7 @@ export const DIAPOSITIVAS = [
     alt: 'Mugs para parejas, camiseta con diseño adelante y atrás y camiseta de niña con gatitos',
     icono: 'magia',
     mensaje: '¡Hola SUBLIARTE! Tengo una idea y quiero cotizarla.',
+    manchas: true, // adorno de manchas de pintura (true = se muestran)
   },
 ]
 
@@ -348,9 +349,8 @@ export const PERSONALIZADOR = {
   },
   avisoPrivacidad:
     'Al enviarla, aceptas que la usemos solo para preparar tu pedido. No la publicamos sin tu permiso.',
-  // Fotos del mug para la vista 3D, según el color del mug. Cada archivo es una tira de 7 fotos
-  // (400 × 348 px cada una) del mug girado 0°, 45°, 135°, 180°, 225°, 270° y 315°.
-  // Un color que no esté aquí se dibuja (sin foto).
+  // Fotos del mug (400 × 348 px, de frente y sin asa) de donde la vista 3D toma las luces
+  // y brillos, según el color del mug. Un color que no esté aquí usa luces dibujadas.
   fotosPocillo: {
     [BLANCO.hex]: '/img/pocillo/mug-blanco.webp',
     [NEGRO.hex]: '/img/pocillo/mug-negro.webp',

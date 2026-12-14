@@ -126,6 +126,7 @@
   max-width: 350px;
   width: 64%; /* deja espacio a los lados para las manchas en celular */
   justify-self: center;
+  transform: rotate(-2deg); /* un poco ladeada, como antes */
 }
 
 .carrusel__visual {
@@ -144,6 +145,7 @@
   position: absolute;
   inset: -32.5% -26% -33.8% -28%;
   background: url('/img/carrusel/marco-manchas.webp') center / 100% 100% no-repeat;
+  opacity: 0.55; /* más claras, para que acompañen la foto sin taparla */
   pointer-events: none;
 }
 

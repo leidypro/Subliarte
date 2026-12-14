@@ -1,4 +1,4 @@
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PERSONALIZADOR } from '../data/tienda.js'
 
 /* =====================================================================
@@ -118,6 +118,84 @@ export function nuevoAjuste(zona, d, cambios) {
   }
 }
 
+/* ---------- Fotos realistas (camisetas) ----------
+   La foto es de una camiseta blanca sin fondo. Aquí se pinta del color elegido,
+   píxel por píxel (como "multiplicar" la foto por el color: quedan los pliegues).
+   En colores oscuros se suma un poco de brillo de la foto; si no, los pliegues no se verían.
+   También se arma "sombras": la misma foto en gris, con el tono normal de la tela llevado
+   a blanco, para que encima del diseño solo se noten los pliegues.
+   Se guarda lo ya hecho (por foto y color) para no repetirlo. */
+const fotosHechas = new Map()
+
+export function prepararFoto(url, color) {
+  const clave = `${url}|${color}`
+  if (!fotosHechas.has(clave)) {
+    const promesa = new Promise((resolve, reject) => {
+      const img = new Image()
+      img.onload = () => resolve(img)
+      img.onerror = reject
+      img.src = url
+    })
+      .then((img) => {
+        const lienzo = document.createElement('canvas')
+        lienzo.width = img.naturalWidth
+        lienzo.height = img.naturalHeight
+        const ctx = lienzo.getContext('2d')
+        ctx.drawImage(img, 0, 0)
+        const original = ctx.getImageData(0, 0, lienzo.width, lienzo.height)
+        const p = original.data
+        const n = parseInt(color.slice(1), 16)
+        const rgb = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((c) => c / 255)
+        const oscuro = esOscuro(color)
+        // Tono normal de la tela: el más común entre los puntos de la camiseta (la mediana)
+        const luces = []
+        for (let i = 0; i < p.length; i += 16) if (p[i + 3] > 200) luces.push(p[i])
+        luces.sort((a, b) => a - b)
+        const normal = luces[Math.floor(luces.length / 2)] || 255
+        const tenida = ctx.createImageData(lienzo.width, lienzo.height)
+        const sombras = ctx.createImageData(lienzo.width, lienzo.height)
+        for (let i = 0; i < p.length; i += 4) {
+          for (let c = 0; c < 3; c++) {
+            const v = p[i + c] / 255
+            let valor = v * rgb[c]
+            if (oscuro) valor = 1 - (1 - valor) * (1 - Math.max(0, v * 0.5 - 0.36))
+            tenida.data[i + c] = valor * 255
+            sombras.data[i + c] = Math.min(255, (p[i + c] * 255) / normal)
+          }
+          tenida.data[i + 3] = p[i + 3]
+          sombras.data[i + 3] = p[i + 3]
+        }
+        const aURL = (datos) => {
+          ctx.putImageData(datos, 0, 0)
+          return lienzo.toDataURL('image/png')
+        }
+        const hecha = { tenida: aURL(tenida), sombras: aURL(sombras) }
+        fotosHechas.set(clave, { listo: hecha })
+        return hecha
+      })
+      .catch(() => null)
+    fotosHechas.set(clave, { promesa })
+  }
+  const guardada = fotosHechas.get(clave)
+  return guardada.listo ? Promise.resolve(guardada.listo) : guardada.promesa
+}
+
+// La foto ya pintada (o null mientras se prepara)
+function useFotoPintada(foto, color) {
+  const clave = foto && `${foto.imagen}|${color}`
+  const [hecha, setHecha] = useState(() => (clave ? fotosHechas.get(clave)?.listo || null : null))
+  useEffect(() => {
+    if (!foto) return
+    let vigente = true
+    setHecha(fotosHechas.get(clave)?.listo || null)
+    prepararFoto(foto.imagen, color).then((h) => vigente && setHecha(h))
+    return () => {
+      vigente = false
+    }
+  }, [clave])
+  return hecha
+}
+
 /* Props:
    - forma, vista: dibujo del producto (formasProductos.js) y lado a mostrar
    - fondo: color del producto
@@ -127,10 +205,18 @@ export function nuevoAjuste(zona, d, cambios) {
    - descripcion: texto para lectores de pantalla (sin él, el SVG queda oculto para ellos)
    - alErrorImagen(zona): si una imagen no se puede mostrar
    - alMover(zona, x, y): si se da, el diseño se puede arrastrar con el dedo o el mouse;
-     x e y son cuánto se movió, como parte del ancho y alto del área de esa zona */
-export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia = null, descripcion, alErrorImagen, alMover, className }) {
+     x e y son cuánto se movió, como parte del ancho y alto del área de esa zona
+   - fotos: (opcional) fotos realistas del producto por vista ("fotosMaqueta" en tienda.js);
+     si hay foto para esta vista, se usa en vez del dibujo */
+export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia = null, descripcion, alErrorImagen, alMover, className, fotos }) {
   const arrastre = useRef(null) // { zona, x, y } mientras se arrastra
   const v = forma.vistas[vista]
+  const foto = fotos?.[vista]
+  const pintada = useFotoPintada(foto, fondo)
+  // La foto con su posición (href: la pintada del color o la de sombras)
+  const imagenFoto = (href, props) =>
+    foto &&
+    pintada && <image href={href} x={foto.x} y={foto.y} width={foto.w} height={foto.h} preserveAspectRatio="none" {...props} />
   const zonas = Object.entries(forma.zonas).filter(([, z]) => z.vista === vista)
   const colorGuia = zonaGuia && esOscuro(fondoZona(zonaGuia, fondo)) ? '#fff' : '#111'
 
@@ -184,8 +270,11 @@ export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia
         </>
       )}
 
-      {/* Cuerpo del producto */}
-      {v.cuerpo.map((parte, i) => (
+      {/* Foto del producto, del color elegido */}
+      {imagenFoto(pintada?.tenida)}
+
+      {/* Cuerpo del producto (dibujo, si no hay foto) */}
+      {!foto && v.cuerpo.map((parte, i) => (
         <g key={i}>
           <path
             d={parte.d}
@@ -200,7 +289,7 @@ export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia
       ))}
 
       {/* Interior (cuello de la camiseta, capota) un poco más oscuro */}
-      {v.interior && (
+      {!foto && v.interior && (
         <>
           <path d={v.interior} fill={fondo} />
           <path d={v.interior} fill="#000" fillOpacity="0.2" />
@@ -274,8 +363,16 @@ export default function Maqueta({ forma, vista, fondo, disenos, idBase, zonaGuia
       {/* Luz y sombra encima de todo (también sobre el diseño, para que se vea "puesto").
           pointerEvents="none": no tapan el diseño, así se puede arrastrar */}
       <g pointerEvents="none">
-        <rect x="0" y="0" width="400" height="400" fill={`url(#${idBase}-luz)`} clipPath={`url(#${idBase}-cuerpo)`} />
-        {v.lineas && <path d={v.lineas} fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />}
+        {/* Con foto: los pliegues de la tela también pasan por encima del diseño */}
+        {foto &&
+          zonas
+            .filter(([z]) => tieneDiseno(disenos[z]))
+            .map(([z]) => (
+              // El recorte va en la misma imagen (un grupo recortado no se mezcla con lo de abajo)
+              <g key={z}>{imagenFoto(pintada?.sombras, { clipPath: `url(#${idBase}-zona-${z})`, style: { mixBlendMode: 'multiply' } })}</g>
+            ))}
+        {!foto && <rect x="0" y="0" width="400" height="400" fill={`url(#${idBase}-luz)`} clipPath={`url(#${idBase}-cuerpo)`} />}
+        {!foto && v.lineas && <path d={v.lineas} fill="none" stroke="#000" strokeOpacity="0.18" strokeWidth="3" strokeLinecap="round" />}
         {v.boton && <circle {...v.boton} fill={fondo} stroke="#000" strokeOpacity="0.2" strokeWidth="2" />}
       </g>
 

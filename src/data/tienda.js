@@ -168,6 +168,27 @@ export const CATEGORIAS = [
 /* Última tarjeta de "¿Qué quieres estampar?": lleva a la sección Personaliza */
 export const CATEGORIA_OTROS = { nombre: 'Algo más', icono: 'magia', color: 'amarillo', detalle: 'Buzos, gorras, cojines y detalles' }
 
+/* Fotos de camisetas para el personalizador (blancas, sin fondo). La página las pinta
+   del color elegido. x, y, w, h: dónde va la foto en el cuadro de 400 × 400 del dibujo
+   (así las zonas de estampado caen sobre el pecho, la espalda y las mangas).
+   "zonas" cambia el lugar de una zona para que caiga sobre la foto (ej. las mangas). */
+const MAQUETA_MUJER = {
+  frente: { imagen: '/img/personalizar/camiseta-mujer-frente.webp', x: 64, y: 50, w: 272, h: 300 },
+  espalda: { imagen: '/img/personalizar/camiseta-mujer-espalda.webp', x: 64, y: 50, w: 272, h: 300 },
+  zonas: {
+    'manga-derecha': { x: 86, y: 118, w: 26, h: 26 },
+    'manga-izquierda': { x: 288, y: 118, w: 26, h: 26 },
+  },
+}
+const MAQUETA_HOMBRE = {
+  frente: { imagen: '/img/personalizar/camiseta-hombre-frente.webp', x: 55, y: 50, w: 290, h: 304 },
+  espalda: { imagen: '/img/personalizar/camiseta-hombre-espalda.webp', x: 55, y: 50, w: 290, h: 304 },
+  zonas: {
+    'manga-derecha': { x: 76, y: 120, w: 28, h: 28 },
+    'manga-izquierda': { x: 296, y: 120, w: 28, h: 28 },
+  },
+}
+
 /* ---------- 6. Productos del catálogo ----------
    Campos de cada producto:
    - id:          identificador único, en minúscula y con guiones.
@@ -183,6 +204,7 @@ export const CATEGORIA_OTROS = { nombre: 'Algo más', icono: 'magia', color: 'am
    - etiqueta:    (opcional) cinta sobre la foto, ej. 'Más vendido', 'Nuevo' u 'Oferta'.
    - fotos:       (opcional) más fotos o ideas de diseño. Salen en la ventana del
                   producto como miniaturas: { imagen: '/img/productos/…', alt: 'qué se ve' }.
+   - fotosMaqueta: (opcional) foto realista para el personalizador (ver MAQUETA_MUJER arriba).
    Precios tomados del catálogo de WhatsApp. */
 export const PRODUCTOS = [
   {
@@ -254,6 +276,7 @@ export const PRODUCTOS = [
       { imagen: '/img/productos/camiseta-mujer-perrito-calabaza.webp', alt: 'Camiseta naranja con un perrito y calabazas' },
     ],
     tallas: TALLAS_ADULTO,
+    fotosMaqueta: MAQUETA_MUJER, // foto realista en el personalizador
     colores: [BLANCO, NEGRO, CRUDO, ROSADO, NARANJA],
   },
   {
@@ -270,6 +293,7 @@ export const PRODUCTOS = [
       { imagen: '/img/productos/camiseta-hombre-tu-diseno.webp', alt: 'Camiseta blanca de frente y de espalda con el texto Tu diseño personalizado aquí' },
     ],
     tallas: TALLAS_ADULTO,
+    fotosMaqueta: MAQUETA_HOMBRE, // foto realista en el personalizador
     colores: [BLANCO, NEGRO],
   },
   {
@@ -281,6 +305,7 @@ export const PRODUCTOS = [
     imagen: '/img/productos/camiseta-nina-gatitos.webp',
     fotos: [{ imagen: '/img/productos/camiseta-nina-momia.webp', alt: 'Camiseta color crudo con una momia y una calabaza' }],
     tallas: TALLAS_NINO,
+    fotosMaqueta: MAQUETA_MUJER, // foto realista en el personalizador
     colores: [BLANCO, ROSADO, CRUDO, MORADO],
   },
   {
@@ -295,6 +320,7 @@ export const PRODUCTOS = [
       { imagen: '/img/productos/camiseta-nino-tung-tung.webp', alt: 'Camiseta azul oscuro con el personaje Tung Tung Tung Sahur' },
     ],
     tallas: TALLAS_NINO,
+    fotosMaqueta: MAQUETA_HOMBRE, // foto realista en el personalizador
     colores: [BLANCO, NEGRO, AZUL, AZUL_REY, CELESTE, AMARILLO],
   },
 ]

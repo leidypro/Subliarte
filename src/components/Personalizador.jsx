@@ -26,6 +26,7 @@ import Maqueta, {
   fondoZona,
   letraDe,
   nuevoAjuste,
+  prepararFoto,
   proporcionDe,
   tamanoDe,
   tieneDiseno,
@@ -56,6 +57,15 @@ const { tamanos: TAMANOS, tecnicas: TECNICAS, ubicaciones: UBICACIONES, letras: 
 // Productos que tienen dibujo (camisetas, buzos, pocillos, gorras y bolsos)
 export const PRODUCTOS_PERSONALIZABLES = PRODUCTOS.filter((p) => FORMAS[p.categoria])
 export const sePuedePersonalizar = (producto) => Boolean(FORMAS[producto.categoria])
+
+// Si el producto tiene foto realista con zonas propias (ej. las mangas en otro lugar),
+// se usa la forma con esas zonas movidas; si no, la forma tal cual
+function formaCon(forma, fotos) {
+  if (!fotos?.zonas) return forma
+  const zonas = { ...forma.zonas }
+  for (const [z, area] of Object.entries(fotos.zonas)) if (zonas[z]) zonas[z] = { ...zonas[z], area }
+  return { ...forma, zonas }
+}
 
 // Fecha de hoy en formato AAAA-MM-DD (hora de Colombia del navegador), para el calendario
 function hoyISO() {
@@ -122,7 +132,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   }, [disenos, color, producto, tecnica])
 
   if (!producto) return null
-  const forma = FORMAS[producto.categoria]
+  const forma = formaCon(FORMAS[producto.categoria], producto.fotosMaqueta)
   const zona = forma.zonas[zonaId] || forma.zonas.frente
   const diseno = disenos[zonaId] || DISENO_NUEVO
   const fondo = color?.hex || '#FFFFFF'
@@ -369,6 +379,13 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       dibujarPocillo(lienzo, await crearTextura(fondo, disenos.frente, forma.zonas.frente), fondo, 0, luz)
       vistas.push({ lienzo, nombre: 'Frente' })
     } else {
+      // Si la foto de la camiseta todavía se está pintando del color, se espera (y un momento
+      // más para que la página la ponga en el dibujo) antes de convertirlo en imagen
+      const fotos = producto.fotosMaqueta
+      if (fotos) {
+        await Promise.all(vistasConDiseno.map((v) => fotos[v] && prepararFoto(fotos[v].imagen, fondo)))
+        await new Promise((r) => setTimeout(r, 50))
+      }
       for (const v of vistasConDiseno) {
         vistas.push({ lienzo: await svgALienzo(refsExportar.current[v], 900), nombre: NOMBRES_VISTAS[v] || v })
       }
@@ -525,6 +542,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
         ) : (
           <Maqueta
             forma={forma}
+            fotos={producto.fotosMaqueta}
             vista={vista}
             fondo={fondo}
             disenos={disenos}
@@ -545,7 +563,7 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
           {!forma.en3d &&
             vistasConDiseno.map((v) => (
               <div key={v} ref={(el) => (refsExportar.current[v] = el?.firstChild)}>
-                <Maqueta forma={forma} vista={v} fondo={fondo} disenos={disenos} idBase={`${id}-png-${v}`} />
+                <Maqueta forma={forma} fotos={producto.fotosMaqueta} vista={v} fondo={fondo} disenos={disenos} idBase={`${id}-png-${v}`} />
               </div>
             ))}
         </div>

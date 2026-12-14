@@ -171,21 +171,26 @@ export const CATEGORIA_OTROS = { nombre: 'Algo más', icono: 'magia', color: 'am
 /* Fotos de camisetas para el personalizador (blancas, sin fondo). La página las pinta
    del color elegido. x, y, w, h: dónde va la foto en el cuadro de 400 × 400 del dibujo
    (así las zonas de estampado caen sobre el pecho, la espalda y las mangas).
+   izquierda / derecha: fotos de lado (perfil), donde se diseñan las mangas.
    "zonas" cambia el lugar de una zona para que caiga sobre la foto (ej. las mangas). */
 const MAQUETA_MUJER = {
   frente: { imagen: '/img/personalizar/camiseta-mujer-frente.webp', x: 64, y: 50, w: 272, h: 300 },
   espalda: { imagen: '/img/personalizar/camiseta-mujer-espalda.webp', x: 64, y: 50, w: 272, h: 300 },
+  izquierda: { imagen: '/img/personalizar/camiseta-mujer-izquierda.webp', x: 133, y: 50, w: 134, h: 299 },
+  derecha: { imagen: '/img/personalizar/camiseta-mujer-derecha.webp', x: 133, y: 50, w: 134, h: 300 },
   zonas: {
-    'manga-derecha': { x: 86, y: 118, w: 26, h: 26 },
-    'manga-izquierda': { x: 288, y: 118, w: 26, h: 26 },
+    'manga-izquierda': { x: 193, y: 94, w: 48, h: 50 },
+    'manga-derecha': { x: 160, y: 94, w: 48, h: 50 },
   },
 }
 const MAQUETA_HOMBRE = {
   frente: { imagen: '/img/personalizar/camiseta-hombre-frente.webp', x: 55, y: 50, w: 290, h: 304 },
   espalda: { imagen: '/img/personalizar/camiseta-hombre-espalda.webp', x: 55, y: 50, w: 290, h: 304 },
+  izquierda: { imagen: '/img/personalizar/camiseta-hombre-izquierda.webp', x: 130, y: 50, w: 139, h: 304 },
+  derecha: { imagen: '/img/personalizar/camiseta-hombre-derecha.webp', x: 130, y: 50, w: 139, h: 304 },
   zonas: {
-    'manga-derecha': { x: 76, y: 120, w: 28, h: 28 },
-    'manga-izquierda': { x: 296, y: 120, w: 28, h: 28 },
+    'manga-izquierda': { x: 187, y: 101, w: 54, h: 58 },
+    'manga-derecha': { x: 157, y: 101, w: 54, h: 58 },
   },
 }
 

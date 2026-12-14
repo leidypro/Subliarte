@@ -44,10 +44,14 @@
 /* Botones Frente / Espalda */
 .perso__lados {
   display: flex;
+  /* En pantallas angostas los 4 botones (frente, espalda y lados) pasan a dos filas */
+  flex-wrap: wrap;
+  justify-content: center;
   width: fit-content;
+  max-width: 100%;
   margin: 0 auto 0.5rem;
   padding: 4px;
-  border-radius: 999px;
+  border-radius: 22px;
   background: var(--blanco);
   border: 1px solid var(--gris-borde);
 }
@@ -62,6 +66,7 @@
   font-weight: 800;
   font-size: 0.88rem;
   color: var(--gris-texto);
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -1057,18 +1062,20 @@
 .perso--ventana .perso__lados {
   position: absolute;
   top: 0.6rem;
-  left: 0.75rem;
+  left: 0.5rem;
   z-index: 1;
   margin: 0;
+  display: flex;
   flex-direction: column;
+  flex-wrap: nowrap;
   border-radius: 14px;
 }
 
 .perso--ventana .perso__lados button {
   min-height: 32px;
-  padding: 0.2rem 0.8rem;
+  padding: 0.2rem 0.55rem;
   border-radius: 10px;
-  font-size: 0.8rem;
+  font-size: 0.74rem;
 }
 
 .perso--ventana .pocillo3d__ayuda,
@@ -1105,6 +1112,16 @@
 
 /* Celular: total y botones más compactos ("Cotizar por WhatsApp" → "Cotizar") */
 @media (max-width: 479px) {
+  /* Botones de las vistas en cuadrícula de 2 × 2 */
+  .perso__lados {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .perso__lados button {
+    padding: 0.3rem 0.7rem;
+  }
+
   .perso__solo-grande {
     position: absolute;
     width: 1px;

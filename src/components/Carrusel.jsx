@@ -3,7 +3,6 @@ import { DIAPOSITIVAS, NEGOCIO } from '../data/tienda.js'
 import { enlaceWhatsApp } from '../utils/whatsapp.js'
 import Icono from './Icono.jsx'
 import Imagen from './Imagen.jsx'
-import Manchas from './Manchas.jsx'
 import './Carrusel.css'
 
 const TIEMPO_ENTRE_DIAPOSITIVAS = 5000 // 5 segundos
@@ -157,8 +156,6 @@ export default function Carrusel() {
               aria-hidden={!visible}
               inert={!visible ? true : undefined}
             >
-              {/* Manchas de pintura en todas las diapositivas (para quitarlas en una: manchas: false) */}
-              {d.manchas !== false && <Manchas />}
               <div className="contenedor carrusel__contenido">
                 <div className="carrusel__texto">
                   {/* Si el título es el mismo eslogan, el título lleva las palabras de colores (ver abajo);
@@ -177,8 +174,11 @@ export default function Carrusel() {
                     Cotiza por WhatsApp
                   </a>
                 </div>
-                <div className="carrusel__visual">
-                  <Imagen src={d.imagen} alt={d.alt} icono={d.icono} tono={i} perezosa={i !== 0 || esCopia} className="carrusel__imagen" />
+                {/* Marco blanco de la foto con manchas de pintura alrededor (adorno hecho en CSS) */}
+                <div className="carrusel__marco">
+                  <div className="carrusel__visual">
+                    <Imagen src={d.imagen} alt={d.alt} icono={d.icono} tono={i} perezosa={i !== 0 || esCopia} className="carrusel__imagen" />
+                  </div>
                 </div>
               </div>
             </div>

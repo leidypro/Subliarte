@@ -30,7 +30,7 @@ import Maqueta, {
   tamanoDe,
   tieneDiseno,
 } from './Maqueta.jsx'
-import Pocillo3D, { crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
+import Pocillo3D, { cargarFotoPocillo, crearTextura, dibujarPocillo } from './Pocillo3D.jsx'
 import Icono from './Icono.jsx'
 import './Personalizador.css'
 
@@ -365,7 +365,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       // Pocillo: se dibuja de frente en un lienzo grande
       const lienzo = document.createElement('canvas')
       lienzo.width = lienzo.height = 900
-      dibujarPocillo(lienzo, await crearTextura(fondo, disenos.frente, forma.zonas.frente), fondo, 0)
+      const foto = await cargarFotoPocillo(fondo)
+      dibujarPocillo(lienzo, await crearTextura(fondo, disenos.frente, forma.zonas.frente, !!foto), fondo, 0, foto)
       vistas.push({ lienzo, nombre: 'Frente' })
     } else {
       for (const v of vistasConDiseno) {
@@ -689,6 +690,17 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                       <>
                         <strong>Sube tu foto o logo ({zona.nombre.toLowerCase()})</strong>
                         <span>JPG o PNG (mejor con fondo transparente) · hasta {PERSONALIZADOR.pesoMaximoMB} MB</span>
+                        {/* Parece un botón, pero es parte de la misma zona (el input de arriba hace el trabajo) */}
+                        <span className="perso__subir-acciones" aria-hidden="true">
+                          <span className="perso__subir-boton">
+                            <Icono nombre="foto" tamano={16} /> Seleccionar archivo
+                          </span>
+                          <span className="perso__subir-o">o</span>
+                          <span className="perso__subir-boton">Arrastra aquí tu diseño</span>
+                        </span>
+                        <span className="perso__subir-sello">
+                          <Icono nombre="magia" tamano={14} /> Alta resolución recomendada
+                        </span>
                       </>
                     )}
                   </span>

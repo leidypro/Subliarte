@@ -27,10 +27,18 @@
 
 /* ---------- Vista previa ---------- */
 .perso__vista {
+  position: relative; /* para ubicar el sello "Vista 3D" */
   padding: 1rem 1.25rem 0.85rem;
-  border-radius: 24px;
-  background: var(--fondo-suave);
-  border: 1px solid var(--gris-borde);
+  border-radius: 28px;
+  /* Blanco con luces suaves de los colores de la marca en las esquinas */
+  background:
+    radial-gradient(circle at 6% 10%, rgba(0, 174, 239, 0.14), transparent 38%),
+    radial-gradient(circle at 96% 16%, rgba(230, 0, 126, 0.12), transparent 38%),
+    radial-gradient(circle at 92% 94%, rgba(255, 237, 0, 0.22), transparent 40%),
+    radial-gradient(circle at 6% 92%, rgba(155, 92, 255, 0.12), transparent 38%),
+    linear-gradient(180deg, #ffffff, #fbf8ff);
+  border: 1px solid rgba(123, 63, 160, 0.12);
+  box-shadow: 0 20px 50px rgba(60, 20, 90, 0.1);
 }
 
 /* Botones Frente / Espalda */
@@ -92,7 +100,7 @@
 .perso__controles {
   display: flex;
   flex-direction: column;
-  gap: 1.75rem;
+  gap: 1rem;
   min-width: 0;
 }
 
@@ -100,6 +108,11 @@
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
+  padding: 1.1rem 1.15rem 1.2rem;
+  border-radius: 20px;
+  background: var(--blanco);
+  border: 1px solid var(--gris-borde);
+  box-shadow: 0 6px 20px rgba(60, 20, 90, 0.05);
 }
 
 /* Título de cada paso con su número en un círculo */
@@ -115,10 +128,11 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: var(--magenta-texto);
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--magenta-texto), #7B3FA0);
+  box-shadow: 0 4px 10px rgba(184, 0, 106, 0.25);
   color: var(--blanco);
   font-size: 1rem;
   font-weight: 700;
@@ -174,9 +188,6 @@
   display: flex;
   flex-direction: column;
   gap: 1.1rem;
-  padding: 1rem;
-  border-radius: 18px;
-  background: var(--fondo-suave);
 }
 
 /* ----- Botones de opción ("chips"): radios escondidos con una caja visible ----- */
@@ -214,9 +225,10 @@
     display: flex;
     flex-wrap: nowrap;
     overflow-x: auto;
-    margin: 0 -1.25rem;
-    padding: 2px 1.25rem 6px;
-    scroll-padding-inline: 1.25rem;
+    /* Llega hasta el borde de la tarjeta del paso (mismo espacio que su relleno) */
+    margin: 0 -1.15rem;
+    padding: 2px 1.15rem 6px;
+    scroll-padding-inline: 1.15rem;
     scroll-snap-type: x proximity;
     scrollbar-width: none;
     /* Se desvanece en el borde derecho: invita a deslizar */
@@ -297,14 +309,44 @@
 }
 
 .perso__chip:hover .perso__chip-caja {
-  border-color: var(--negro);
+  border-color: #C9B6E8;
+  background: #F7F2FF; /* lila clarito al pasar el mouse */
 }
 
-/* Elegido: negro con letra blanca (igual que las tallas) */
+/* Elegido: morado muy oscuro con letra blanca */
 .perso__chip input:checked + .perso__chip-caja {
+  border-color: #1E1530;
+  background: #1E1530;
+  color: var(--blanco);
+  box-shadow: 0 4px 12px rgba(30, 21, 48, 0.22);
+}
+
+/* Producto elegido: además lleva un visto rosado a la derecha */
+.perso__chips--productos input:checked + .perso__chip-caja::after {
+  content: '';
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  border-radius: 50%;
+  background: var(--magenta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* Pestañas (Subir imagen / Escribir texto): como un interruptor, la elegida en negro */
+.perso__pestanas {
+  padding: 4px;
+  border-radius: 14px;
+  background: var(--fondo-suave);
+}
+.perso__pestanas .perso__chip-caja {
+  border-color: transparent;
+  background: transparent;
+}
+.perso__pestanas .perso__chip input:checked + .perso__chip-caja {
   border-color: var(--negro);
   background: var(--negro);
   color: var(--blanco);
+  box-shadow: 0 4px 12px rgba(17, 17, 17, 0.18);
 }
 
 .perso__chip input:focus-visible + .perso__chip-caja,
@@ -365,13 +407,14 @@
 }
 
 .perso__tarjeta:hover .perso__tarjeta-caja {
-  border-color: var(--negro);
+  border-color: var(--magenta-texto);
 }
 
-/* Elegida: borde negro grueso (igual que los botones de opción y las tallas) */
+/* Elegida: borde magenta grueso y fondo rosado clarito */
 .perso__tarjeta input:checked + .perso__tarjeta-caja {
-  border-color: var(--negro);
-  box-shadow: inset 0 0 0 1px var(--negro);
+  border-color: var(--magenta-texto);
+  background: #FFF7FB;
+  box-shadow: inset 0 0 0 1px var(--magenta-texto), 0 6px 16px rgba(184, 0, 106, 0.1);
 }
 
 /* Desactivada (ej. tamaño carta cuando el diseño va en el pecho) */
@@ -406,7 +449,7 @@
 }
 
 .perso__tarjeta--fila input:checked + .perso__tarjeta-caja::before {
-  border: 5px solid var(--negro);
+  border: 5px solid var(--magenta-texto);
 }
 
 /* Dibujito del tamaño: el cuadro de adentro crece según el tamaño */
@@ -435,11 +478,11 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 0.9rem;
-  padding: 0.9rem 1rem;
-  border: 2px dashed #F5BFDC;
-  border-radius: 16px;
-  background: #FFF7FB;
+  gap: 1rem;
+  padding: 1.15rem 1.15rem;
+  border: 2px dashed #E9B6D6;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #FFF5FA, #F3FBFF);
   cursor: pointer;
   transition: border-color 0.2s, background-color 0.2s;
 }
@@ -469,12 +512,54 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, var(--magenta-texto), #7B3FA0 55%, var(--cian-texto));
+  color: var(--blanco);
+  box-shadow: 0 8px 18px rgba(123, 63, 160, 0.28);
+}
+
+/* "Elegir archivo  o arrástralo aquí" */
+.perso__subir-acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.6rem;
+  margin-top: 0.45rem;
+}
+.perso__subir-boton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 10px;
   background: var(--blanco);
-  color: var(--magenta-texto);
-  box-shadow: var(--sombra);
+  font-weight: 800;
+  color: var(--negro);
+  transition: border-color 0.2s;
+}
+.perso__subir:hover .perso__subir-boton {
+  border-color: var(--magenta-texto);
+}
+.perso__subir-o {
+  font-weight: 700;
+}
+
+/* "Alta resolución recomendada" */
+.perso__subir-sello {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  width: fit-content;
+  margin-top: 0.5rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  background: #F3ECFF;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #5B2D80;
 }
 
 .perso__subir-texto {
@@ -806,8 +891,9 @@
   gap: 0.75rem;
   padding: 1.1rem;
   border-radius: 20px;
-  background: var(--fondo-suave);
+  background: var(--blanco);
   border: 1px solid var(--gris-borde);
+  box-shadow: 0 10px 30px rgba(60, 20, 90, 0.1);
 }
 
 .perso__total {
@@ -855,6 +941,7 @@
 .perso__acciones .boton {
   padding-inline: 0.9rem;
 }
+
 
 .perso__nota {
   margin: 0;
@@ -984,7 +1071,9 @@
   font-size: 0.8rem;
 }
 
-.perso--ventana .pocillo3d__ayuda {
+.perso--ventana .pocillo3d__ayuda,
+.perso--ventana .pocillo3d__sello,
+.perso--ventana .pocillo3d__lados {
   display: none;
 }
 
@@ -1057,7 +1146,7 @@
     height: 100%;
   }
   .perso--ventana .perso__vista {
-    position: static;
+    position: relative; /* el sello "Vista 3D" se ubica dentro de esta columna */
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -1088,8 +1177,12 @@
     border-radius: 999px;
     font-size: 0.88rem;
   }
-  .perso--ventana .pocillo3d__ayuda {
-    display: block;
+  .perso--ventana .pocillo3d__ayuda,
+  .perso--ventana .pocillo3d__lados {
+    display: flex;
+  }
+  .perso--ventana .pocillo3d__sello {
+    display: inline-flex;
   }
   /* Solo la columna de opciones se desliza */
   .perso--ventana .perso__controles {
@@ -1142,6 +1235,11 @@
   touch-action: pan-y; /* se puede bajar la página con el dedo; de lado, gira */
 }
 
+/* Con foto: el fondo blanco de la foto se "funde" con el fondo de la tarjeta */
+.pocillo3d__lienzo--foto {
+  mix-blend-mode: multiply;
+}
+
 .pocillo3d__lienzo:active {
   cursor: grabbing;
 }
@@ -1176,16 +1274,101 @@
   flex: 1;
 }
 
+/* Deslizador: la parte recorrida con el degradado de la marca, el resto gris */
 .pocillo3d__rango input {
+  -webkit-appearance: none;
+  appearance: none;
+  display: block;
   width: 100%;
-  accent-color: var(--magenta-texto);
+  height: 8px;
+  border-radius: 999px;
+  background:
+    linear-gradient(90deg, var(--magenta), #9B5CFF, var(--cian)) 0 0 / var(--avance, 0%) 100% no-repeat,
+    #E3E4EC;
   cursor: pointer;
+}
+.pocillo3d__rango input::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border: 4px solid #7B3FA0;
+  border-radius: 50%;
+  background: var(--blanco);
+  box-shadow: 0 3px 8px rgba(60, 20, 90, 0.3);
+}
+.pocillo3d__rango input::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border: 4px solid #7B3FA0;
+  border-radius: 50%;
+  background: var(--blanco);
+  box-shadow: 0 3px 8px rgba(60, 20, 90, 0.3);
 }
 
 .pocillo3d__ayuda {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
   margin: 0;
   font-size: 0.78rem;
   color: var(--gris-texto);
+}
+
+/* Sello "Vista 3D · 360°" arriba a la izquierda */
+.pocillo3d__sello {
+  position: absolute;
+  top: 0.9rem;
+  left: 0.9rem;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--gris-borde);
+  box-shadow: 0 4px 12px rgba(60, 20, 90, 0.08);
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--negro);
+}
+
+/* Frente / Lado / Atrás */
+.pocillo3d__lados {
+  display: flex;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+}
+.pocillo3d__lado {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  min-width: 68px;
+  padding: 0.45rem 0.6rem;
+  border: 1.5px solid var(--gris-borde);
+  border-radius: 12px;
+  background: var(--blanco);
+  font: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--negro);
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+.pocillo3d__lado:hover {
+  border-color: var(--magenta-texto);
+}
+.pocillo3d__lado[aria-pressed='true'] {
+  border-color: var(--magenta-texto);
+  background: #FFF0F8;
+  box-shadow: inset 0 0 0 1px var(--magenta-texto);
+}
+.pocillo3d__lado:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
 }
 
 /* En la ventana del computador el pocillo ocupa el alto libre */
@@ -1198,6 +1381,6 @@
     flex: 0 1 auto;
     width: auto;
     max-width: 100%;
-    max-height: calc(100% - 80px);
+    max-height: calc(100% - 150px); /* deja lugar al deslizador y a Frente / Lado / Atrás */
   }
 }

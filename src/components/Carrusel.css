@@ -153,7 +153,7 @@
 /* Al pasar el mouse (como en el catálogo): el rectángulo sube un poco, la foto se
    acerca y gira un poquito, y aparece el brillo. Las manchas de fondo no se mueven. */
 .carrusel__visual:hover {
-  transform: translateY(-6px);
+  transform: translateY(-4px);
   box-shadow: 0 26px 50px rgba(60, 20, 90, 0.26), 0 0 0 1px rgba(17, 17, 17, 0.04);
 }
 .carrusel__visual:hover::after {
@@ -181,7 +181,7 @@
 }
 
 .carrusel__visual:hover .carrusel__imagen {
-  transform: scale(1.08) rotate(-1.5deg);
+  transform: scale(1.03) rotate(-0.8deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

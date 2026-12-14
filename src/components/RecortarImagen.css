@@ -1,0 +1,184 @@
+/* =====================================================================
+   VENTANA PARA RECORTAR LA IMAGEN (personalizador)
+   ===================================================================== */
+.recortar {
+  position: fixed;
+  inset: 0;
+  z-index: 130; /* encima del personalizador a pantalla completa */
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  background: rgba(17, 17, 17, 0.55);
+}
+
+.recortar__caja {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: min(640px, 100%);
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+  padding: 1.5rem 1.25rem 1.25rem;
+  border-radius: 24px;
+  background: var(--blanco);
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.3);
+}
+
+.recortar__cerrar {
+  position: absolute;
+  top: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--fondo-suave);
+  color: var(--negro);
+  cursor: pointer;
+}
+
+.recortar__titulo {
+  margin: 0 2.75rem 0.3rem 0;
+  font-size: 1.3rem;
+}
+
+.recortar__ayuda {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+  color: var(--gris-texto);
+}
+
+/* Fondo de cuadritos: así se nota la parte transparente de un PNG */
+.recortar__lienzo {
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
+  border-radius: 16px;
+  background: repeating-conic-gradient(#eceef3 0% 25%, #ffffff 0% 50%) 0 0 / 20px 20px;
+}
+
+/* El marco mide lo mismo que la imagen: el recuadro se ubica en % sobre ella */
+.recortar__marco {
+  position: relative;
+  line-height: 0;
+  user-select: none;
+}
+
+.recortar__imagen {
+  display: block;
+  max-width: 100%;
+  max-height: 55vh;
+  width: auto;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Todo lo de afuera del recuadro, oscurecido (sin salirse de la imagen) */
+.recortar__sombra {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.recortar__sombra > div {
+  position: absolute;
+  box-shadow: 0 0 0 9999px rgba(17, 17, 17, 0.55);
+}
+
+/* La parte que se queda: borde blanco y todo lo de afuera oscurecido */
+.recortar__recuadro {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid var(--blanco);
+  outline: 1px solid rgba(17, 17, 17, 0.5);
+  cursor: move;
+  touch-action: none; /* el dedo arrastra el recuadro en vez de mover la página */
+  /* Líneas de tercios, como en la cámara del celular */
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)) 33.33% 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)) 66.66% 0 / 1px 100% no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)) 0 33.33% / 100% 1px no-repeat,
+    linear-gradient(rgba(255, 255, 255, 0.45), rgba(255, 255, 255, 0.45)) 0 66.66% / 100% 1px no-repeat;
+}
+
+.recortar__recuadro:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+/* Esquinas para cambiar el tamaño (grandes para el dedo) */
+.recortar__esquina {
+  position: absolute;
+  width: 28px;
+  height: 28px;
+  touch-action: none;
+}
+.recortar__esquina::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: var(--blanco);
+  border: 2px solid var(--magenta-texto);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+.recortar__esquina--nw { top: -14px; left: -14px; cursor: nwse-resize; }
+.recortar__esquina--ne { top: -14px; right: -14px; cursor: nesw-resize; }
+.recortar__esquina--sw { bottom: -14px; left: -14px; cursor: nesw-resize; }
+.recortar__esquina--se { bottom: -14px; right: -14px; cursor: nwse-resize; }
+
+.recortar__medida {
+  margin: 0.6rem 0 0.9rem;
+  font-size: 0.85rem;
+  text-align: center;
+  color: var(--gris-texto);
+}
+
+.recortar__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.recortar__acciones .boton:last-child {
+  margin-left: auto;
+}
+
+.recortar__toda {
+  min-height: 44px;
+  padding: 0 0.4rem;
+  border: 0;
+  background: none;
+  color: var(--magenta-texto);
+  font: inherit;
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.recortar__cerrar:focus-visible,
+.recortar__toda:focus-visible {
+  outline: 3px solid var(--cian-texto);
+  outline-offset: 2px;
+}
+
+/* Celular: los botones ocupan todo el ancho */
+@media (max-width: 479px) {
+  .recortar__acciones .boton {
+    flex: 1 1 40%;
+    padding: 0.7rem 0.9rem;
+    font-size: 0.95rem;
+  }
+  .recortar__acciones .boton:last-child {
+    margin-left: 0;
+  }
+  .recortar__acciones .boton--borde {
+    flex: 0 0 auto; /* "Cancelar" ocupa solo lo necesario: "Aplicar recorte" cabe en una línea */
+  }
+  .recortar__toda {
+    flex: 1 1 100%;
+  }
+}

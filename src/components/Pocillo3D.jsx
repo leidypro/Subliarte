@@ -72,7 +72,9 @@ export async function crearTextura(fondo, diseno, zona) {
   return lienzo
 }
 
-// Dibuja el pocillo girado "giro" radianes en un lienzo cuadrado
+// Dibuja el pocillo girado "giro" radianes en un lienzo cuadrado.
+// Las luces y sombras son capas semitransparentes encima del color: así sirven
+// igual para un mug blanco que para uno negro.
 export function dibujarPocillo(lienzo, textura, fondo, giro) {
   const ctx = lienzo.getContext('2d')
   const k = lienzo.width / 400 // escala del cuadro 400 × 400 al lienzo real
@@ -80,11 +82,19 @@ export function dibujarPocillo(lienzo, textura, fondo, giro) {
   ctx.clearRect(0, 0, lienzo.width, lienzo.height)
   ctx.scale(k, k)
 
-  // Sombra en el piso
-  ctx.fillStyle = 'rgba(0,0,0,0.08)'
+  // Sombra en el piso: difuminada, más oscura justo debajo del mug
+  ctx.save()
+  ctx.translate(CX + 6, ABAJO + 10)
+  ctx.scale(1, 0.13)
+  const piso = ctx.createRadialGradient(0, 0, 0, 0, 0, 170)
+  piso.addColorStop(0, 'rgba(40,20,60,0.32)')
+  piso.addColorStop(0.55, 'rgba(40,20,60,0.12)')
+  piso.addColorStop(1, 'rgba(40,20,60,0)')
+  ctx.fillStyle = piso
   ctx.beginPath()
-  ctx.ellipse(200, 364, 130, 10, 0, 0, Math.PI * 2)
+  ctx.arc(0, 0, 170, 0, Math.PI * 2)
   ctx.fill()
+  ctx.restore()
 
   // Asa: está a 90° del diseño. Si queda atrás, se dibuja antes que el cuerpo.
   const anguloAsa = Math.PI / 2 - giro
@@ -93,15 +103,29 @@ export function dibujarPocillo(lienzo, textura, fondo, giro) {
     const lado = Math.sin(anguloAsa)
     const x0 = CX + RADIO * lado * 0.97
     const sale = ASA * lado
+    // La curva del asa (se usa varias veces con distinto grosor y color)
+    const curva = (dx, dy) => {
+      ctx.beginPath()
+      ctx.moveTo(x0 + dx, 146 + dy)
+      ctx.bezierCurveTo(x0 + sale * 1.25 + dx, 132 + dy, x0 + sale * 1.25 + dx, 290 + dy, x0 + dx, 276 + dy)
+    }
     ctx.lineCap = 'round'
-    ctx.lineWidth = 18
-    ctx.beginPath()
-    ctx.moveTo(x0, 150)
-    ctx.bezierCurveTo(x0 + sale * 1.2, 140, x0 + sale * 1.2, 282, x0, 272)
+    // Cuerpo del asa en el color del mug
+    curva(0, 0)
+    ctx.lineWidth = 21
     ctx.strokeStyle = fondo
     ctx.stroke()
-    // Más oscura cuando queda de lado o atrás
-    ctx.strokeStyle = `rgba(0,0,0,${0.12 + (asaAdelante ? 0 : 0.12)})`
+    // Sombra general (más oscura cuando queda de lado o atrás)
+    ctx.strokeStyle = `rgba(0,0,0,${0.1 + (asaAdelante ? 0 : 0.14) + (1 - Math.abs(lado)) * 0.08})`
+    ctx.stroke()
+    // Sombra del lado de adentro y brillo del lado de afuera: le dan volumen
+    curva(-3 * lado, 2)
+    ctx.lineWidth = 11
+    ctx.strokeStyle = 'rgba(0,0,0,0.06)'
+    ctx.stroke()
+    curva(4 * lado, -2)
+    ctx.lineWidth = 2.5
+    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
     ctx.stroke()
   }
   if (!asaAdelante) dibujarAsa()
@@ -127,32 +151,62 @@ export function dibujarPocillo(lienzo, textura, fondo, giro) {
     const bajar = ELIPSE * Math.sqrt(1 - s * s) // la curva de los bordes
     ctx.drawImage(textura, Math.floor(u * TEX_ANCHO), 0, 1, TEX_ALTO, x - 0.5 / k, ARRIBA + bajar, 1.4 / k, ABAJO - ARRIBA)
   }
-  // Luz: oscuro en los bordes y un brillo a la izquierda (da el volumen)
+  const capa = (gradiente) => {
+    ctx.fillStyle = gradiente
+    ctx.fillRect(CX - RADIO, ARRIBA - ELIPSE, RADIO * 2, ABAJO - ARRIBA + ELIPSE * 3)
+  }
+  // Luz de lado a lado: bordes oscuros, un brillo fuerte y angosto a la izquierda
+  // (como la cerámica esmaltada) y una luz suave de rebote en el borde derecho
   const luz = ctx.createLinearGradient(CX - RADIO, 0, CX + RADIO, 0)
-  luz.addColorStop(0, 'rgba(0,0,0,0.28)')
-  luz.addColorStop(0.18, 'rgba(0,0,0,0.04)')
-  luz.addColorStop(0.3, 'rgba(255,255,255,0.32)')
-  luz.addColorStop(0.42, 'rgba(255,255,255,0.05)')
-  luz.addColorStop(0.75, 'rgba(0,0,0,0.06)')
-  luz.addColorStop(1, 'rgba(0,0,0,0.32)')
-  ctx.fillStyle = luz
-  ctx.fillRect(CX - RADIO, ARRIBA - ELIPSE, RADIO * 2, ABAJO - ARRIBA + ELIPSE * 3)
+  luz.addColorStop(0, 'rgba(0,0,0,0.42)')
+  luz.addColorStop(0.07, 'rgba(0,0,0,0.16)')
+  luz.addColorStop(0.17, 'rgba(255,255,255,0.08)')
+  luz.addColorStop(0.24, 'rgba(255,255,255,0.5)')
+  luz.addColorStop(0.27, 'rgba(255,255,255,0.62)')
+  luz.addColorStop(0.31, 'rgba(255,255,255,0.14)')
+  luz.addColorStop(0.5, 'rgba(255,255,255,0)')
+  luz.addColorStop(0.74, 'rgba(0,0,0,0.1)')
+  luz.addColorStop(0.88, 'rgba(0,0,0,0.2)')
+  luz.addColorStop(0.94, 'rgba(255,255,255,0.12)')
+  luz.addColorStop(1, 'rgba(0,0,0,0.38)')
+  capa(luz)
+  // Luz de arriba a abajo: el fondo del mug un poco más oscuro
+  const alto = ctx.createLinearGradient(0, ARRIBA, 0, ABAJO + ELIPSE)
+  alto.addColorStop(0, 'rgba(255,255,255,0.06)')
+  alto.addColorStop(0.8, 'rgba(0,0,0,0)')
+  alto.addColorStop(1, 'rgba(0,0,0,0.2)')
+  capa(alto)
   ctx.restore()
 
-  ctx.strokeStyle = 'rgba(0,0,0,0.14)'
-  ctx.lineWidth = 2
+  ctx.strokeStyle = 'rgba(0,0,0,0.16)'
+  ctx.lineWidth = 1.5
   ctx.stroke(silueta)
 
-  // Boca del pocillo (con el interior oscuro)
+  // Boca del pocillo: el borde (labio) y el interior en sombra
   ctx.beginPath()
   ctx.ellipse(CX, ARRIBA, RADIO, ELIPSE, 0, 0, Math.PI * 2)
   ctx.fillStyle = fondo
   ctx.fill()
   ctx.stroke()
+  ctx.save()
   ctx.beginPath()
-  ctx.ellipse(CX, ARRIBA + 1.5, RADIO - 7, ELIPSE - 4, 0, 0, Math.PI * 2)
-  ctx.fillStyle = 'rgba(0,0,0,0.24)'
+  ctx.ellipse(CX, ARRIBA + 1, RADIO - 6, ELIPSE - 3.5, 0, 0, Math.PI * 2)
+  ctx.fillStyle = fondo
   ctx.fill()
+  ctx.clip()
+  const adentro = ctx.createLinearGradient(0, ARRIBA - ELIPSE, 0, ARRIBA + ELIPSE)
+  adentro.addColorStop(0, 'rgba(0,0,0,0.5)')
+  adentro.addColorStop(0.6, 'rgba(0,0,0,0.22)')
+  adentro.addColorStop(1, 'rgba(0,0,0,0.08)')
+  ctx.fillStyle = adentro
+  ctx.fillRect(CX - RADIO, ARRIBA - ELIPSE, RADIO * 2, ELIPSE * 2)
+  ctx.restore()
+  // Brillo en el labio de adelante
+  ctx.beginPath()
+  ctx.ellipse(CX, ARRIBA, RADIO - 2.5, ELIPSE - 1.2, 0, 0.15 * Math.PI, 0.85 * Math.PI)
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'
+  ctx.lineWidth = 1.6
+  ctx.stroke()
 
   if (asaAdelante) dibujarAsa()
 }
@@ -221,8 +275,22 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
 
   const grados = Math.round(((((giro * 180) / Math.PI) % 360) + 360) % 360)
 
+  // Botones para ver el mug desde un lado fijo (el ángulo es el giro en grados)
+  const LADOS = [
+    { nombre: 'Frente', grados: 0 },
+    { nombre: 'Lado', grados: 35 },
+    { nombre: 'Atrás', grados: 180 },
+  ]
+  const elegirLado = (g) => {
+    setGirando(false)
+    setGiro((g * Math.PI) / 180)
+  }
+
   return (
     <div className="pocillo3d">
+      <p className="pocillo3d__sello">
+        <Icono nombre="girar" tamano={14} /> Vista 3D · 360°
+      </p>
       <canvas
         ref={refLienzo}
         width="800"
@@ -252,6 +320,7 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
             min="0"
             max="359"
             value={grados}
+            style={{ '--avance': `${(grados / 359) * 100}%` }}
             onChange={(e) => {
               setGirando(false)
               setGiro((Number(e.target.value) * Math.PI) / 180)
@@ -260,7 +329,23 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
           />
         </label>
       </div>
-      <p className="pocillo3d__ayuda">Arrastra el mug para girarlo</p>
+      <p className="pocillo3d__ayuda">
+        <Icono nombre="girar" tamano={14} /> Arrastra el mug para girarlo 360°
+      </p>
+      <div className="pocillo3d__lados" role="group" aria-label="Ver el mug desde">
+        {LADOS.map((l) => (
+          <button
+            key={l.nombre}
+            type="button"
+            className="pocillo3d__lado"
+            aria-pressed={!girando && grados === l.grados}
+            onClick={() => elegirLado(l.grados)}
+          >
+            <Icono nombre="pocillo" tamano={20} />
+            {l.nombre}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }

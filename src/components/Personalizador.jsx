@@ -689,6 +689,13 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                       <>
                         <strong>Sube tu foto o logo ({zona.nombre.toLowerCase()})</strong>
                         <span>JPG o PNG (mejor con fondo transparente) · hasta {PERSONALIZADOR.pesoMaximoMB} MB</span>
+                        {/* Parece un botón, pero es parte de la misma zona (el input de arriba hace el trabajo) */}
+                        <span className="perso__subir-acciones" aria-hidden="true">
+                          <span className="perso__subir-boton">
+                            <Icono nombre="foto" tamano={16} /> Elegir archivo
+                          </span>
+                          <span className="perso__subir-o">o arrástralo aquí</span>
+                        </span>
                       </>
                     )}
                   </span>

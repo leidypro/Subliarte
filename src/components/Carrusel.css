@@ -126,7 +126,19 @@
   max-width: 350px;
   width: 64%; /* deja espacio a los lados para las manchas en celular */
   justify-self: center;
-  transform: rotate(-2deg); /* un poco ladeada, como antes */
+  transform: rotate(-4deg); /* ladeada: el lado derecho queda un poco más alto */
+  transition: transform 0.35s ease;
+}
+
+/* Al pasar el mouse por la foto, se acerca un poco (y se endereza un poquito) */
+.carrusel__marco:hover {
+  transform: rotate(-2deg) scale(1.06);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrusel__marco {
+    transition: none;
+  }
 }
 
 .carrusel__visual {

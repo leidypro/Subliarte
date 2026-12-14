@@ -177,8 +177,14 @@ export default function Carrusel() {
                     Cotiza por WhatsApp
                   </a>
                 </div>
-                <div className="carrusel__visual">
-                  <Imagen src={d.imagen} alt={d.alt} icono={d.icono} tono={i} perezosa={i !== 0 || esCopia} className="carrusel__imagen" />
+                {/* Marco blanco de la foto con burbujas de colores detrás (solo adorno) */}
+                <div className="carrusel__marco">
+                  <span className="carrusel__burbujas" aria-hidden="true">
+                    <span /><span /><span /><span />
+                  </span>
+                  <div className="carrusel__visual">
+                    <Imagen src={d.imagen} alt={d.alt} icono={d.icono} tono={i} perezosa={i !== 0 || esCopia} className="carrusel__imagen" />
+                  </div>
                 </div>
               </div>
             </div>

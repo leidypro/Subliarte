@@ -17,6 +17,16 @@
 // ---------- Trazos reutilizables ----------
 const CAMISETA =
   'M150,60 Q200,84 250,60 L292,72 Q322,84 340,110 L354,150 Q334,168 306,172 L297,160 Q292,250 298,342 Q200,358 102,342 Q108,250 103,160 L94,172 Q66,168 46,150 L60,110 Q78,84 108,72 Z'
+// Camiseta de lado (perfil): cuerpo y manga. Lado izquierdo de quien la usa;
+// el lado derecho es el mismo dibujo al revés (espejo).
+const LADO_IZQUIERDO = {
+  cuerpo: 'M168,62 Q200,52 236,62 Q258,110 256,180 L262,342 Q200,354 140,342 L146,180 Q140,110 168,62 Z',
+  manga: 'M200,70 Q252,72 264,112 L270,172 Q240,182 210,174 L204,120 Q200,92 200,70 Z',
+}
+const LADO_DERECHO = {
+  cuerpo: 'M232,62 Q200,52 164,62 Q142,110 144,180 L138,342 Q200,354 260,342 L254,180 Q260,110 232,62 Z',
+  manga: 'M200,70 Q148,72 136,112 L130,172 Q160,182 190,174 L196,120 Q200,92 200,70 Z',
+}
 const BUZO =
   'M146,92 Q200,110 254,92 L296,104 Q322,116 332,150 L352,302 Q338,314 316,312 L300,206 L298,326 Q200,340 102,326 L100,206 L84,312 Q62,314 48,302 L68,150 Q78,116 104,104 Z'
 const BOLSO = 'M88,140 L312,140 L318,350 L82,350 Z'
@@ -35,13 +45,16 @@ export const FORMAS = {
         cuerpo: [{ d: CAMISETA }],
         lineas: 'M150,60 Q200,72 250,60 M103,162 L94,172 M297,162 L306,172',
       },
+      // Vistas de lado: ahí se ven bien los diseños de las mangas
+      izquierda: { cuerpo: [{ d: LADO_IZQUIERDO.cuerpo }, { d: LADO_IZQUIERDO.manga, sombra: true }] },
+      derecha: { cuerpo: [{ d: LADO_DERECHO.cuerpo }, { d: LADO_DERECHO.manga, sombra: true }] },
     },
     zonas: {
       frente: { nombre: 'Frente', vista: 'frente', area: { x: 142, y: 108, w: 116, h: 150 }, conTamano: true, conUbicacion: true },
       espalda: { nombre: 'Espalda', vista: 'espalda', area: { x: 134, y: 92, w: 132, h: 180 }, conTamano: true },
-      // Manga derecha de quien la usa = lado izquierdo del dibujo (vista de frente)
-      'manga-derecha': { nombre: 'Manga derecha', vista: 'frente', area: { x: 64, y: 112, w: 28, h: 28 }, cm: { ancho: 8, alto: 8 } },
-      'manga-izquierda': { nombre: 'Manga izquierda', vista: 'frente', area: { x: 308, y: 112, w: 28, h: 28 }, cm: { ancho: 8, alto: 8 } },
+      // Cada manga se diseña en su vista de lado, donde se ve grande
+      'manga-derecha': { nombre: 'Manga derecha', vista: 'derecha', area: { x: 142, y: 108, w: 46, h: 52 }, cm: { ancho: 8, alto: 8 } },
+      'manga-izquierda': { nombre: 'Manga izquierda', vista: 'izquierda', area: { x: 212, y: 108, w: 46, h: 52 }, cm: { ancho: 8, alto: 8 } },
     },
     tecnicas: ['dtf', 'sublimacion', 'asesoria'],
   },
@@ -126,4 +139,4 @@ export const FORMAS = {
 }
 
 // Nombre de cada vista para las pestañas
-export const NOMBRES_VISTAS = { frente: 'Frente', espalda: 'Espalda' }
+export const NOMBRES_VISTAS = { frente: 'Frente', espalda: 'Espalda', izquierda: 'Lado izquierdo', derecha: 'Lado derecho' }

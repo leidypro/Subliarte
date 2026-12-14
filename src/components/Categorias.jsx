@@ -1,7 +1,25 @@
-import { CATEGORIAS } from '../data/tienda.js'
+import { CATEGORIAS, CATEGORIA_OTROS } from '../data/tienda.js'
 import Icono from './Icono.jsx'
 import Revelar from './Revelar.jsx'
 import './Categorias.css'
+
+// Lo de adentro de cada tarjeta: ícono, nombre, frase corta y flecha
+function ContenidoTarjeta({ cat }) {
+  return (
+    <>
+      <span className="categoria__icono">
+        <Icono nombre={cat.icono} tamano={24} />
+      </span>
+      <span className="categoria__textos">
+        <span className="categoria__nombre">{cat.nombre}</span>
+        {cat.detalle && <span className="categoria__detalle">{cat.detalle}</span>}
+      </span>
+      <span className="categoria__flecha" aria-hidden="true">
+        <Icono nombre="derecha" tamano={18} />
+      </span>
+    </>
+  )
+}
 
 // Tarjetas de categoría. Al tocar una, se filtra el catálogo y la página baja hasta él.
 export default function Categorias({ activa, alElegir }) {
@@ -23,27 +41,21 @@ export default function Categorias({ activa, alElegir }) {
             <Revelar as="li" key={cat.id} retraso={i * 80}>
               <button
                 type="button"
-                className={`categoria ${activa === cat.id ? 'categoria--activa' : ''}`}
+                className={`categoria categoria--${cat.color} ${activa === cat.id ? 'categoria--activa' : ''}`}
                 aria-pressed={activa === cat.id}
                 onClick={() => elegir(cat.id)}
               >
-                <span className={`categoria__icono categoria__icono--${cat.color}`}>
-                  <Icono nombre={cat.icono} tamano={34} />
-                </span>
-                <span className="categoria__nombre">{cat.nombre}</span>
+                <ContenidoTarjeta cat={cat} />
               </button>
             </Revelar>
           ))}
           <Revelar as="li" retraso={CATEGORIAS.length * 80}>
             <button
               type="button"
-              className="categoria categoria--mas"
+              className={`categoria categoria--${CATEGORIA_OTROS.color}`}
               onClick={() => document.getElementById('personaliza')?.scrollIntoView()}
             >
-              <span className="categoria__icono categoria__icono--magenta">
-                <Icono nombre="magia" tamano={34} />
-              </span>
-              <span className="categoria__nombre">Algo más</span>
+              <ContenidoTarjeta cat={CATEGORIA_OTROS} />
             </button>
           </Revelar>
         </ul>

@@ -1,78 +1,97 @@
+/* "¿Qué quieres estampar?": sección compacta para que quepa
+   junto con el carrusel en la primera pantalla del computador */
 .seccion.categorias {
-  padding: 1.5rem 0 2rem;
+  padding: 0.75rem 0 1rem;
 }
 
 .categorias .seccion__encabezado {
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.7rem;
 }
 
 .categorias .seccion__titulo {
-  font-size: clamp(1.5rem, 3vw, 2rem);
+  font-size: clamp(1.4rem, 2.6vw, 1.75rem);
   padding-bottom: 0.25rem;
 }
 
 .categorias .seccion__subtitulo {
-  margin-top: 0.25rem;
+  margin-top: 0.15rem;
   margin-bottom: 0;
+  font-size: 0.95rem;
 }
 
+/* Celular: una tarjeta debajo de otra. Computador: las 3 en una fila */
 .categorias__lista {
   list-style: none;
-  margin: 0;
+  margin: 0 auto;
   padding: 0;
-  /* Tarjetas del mismo ancho y centradas, sin importar cuántas categorías haya */
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 1rem;
+  display: grid;
+  gap: 0.75rem;
+  max-width: 1140px;
 }
 
-.categorias__lista > li {
-  flex: 0 1 170px;
-}
-
-/* Celular: 3 columnas compactas */
-@media (max-width: 520px) {
+@media (min-width: 760px) {
   .categorias__lista {
-    gap: 0.75rem;
-  }
-  .categorias__lista > li {
-    flex: 1 1 0; /* las 3 en una fila, del mismo ancho */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
   }
 }
 
+/* Tarjeta horizontal: ícono, nombre con su frase y flecha */
 .categoria {
   width: 100%;
+  height: 100%;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.85rem 0.5rem;
-  border: 2px solid var(--gris-borde);
-  border-radius: var(--radio);
-  background: var(--blanco);
+  gap: 0.8rem;
+  padding: 0.8rem 1rem;
+  border: 1.5px solid var(--borde-tarjeta);
+  border-radius: 16px;
+  background: var(--fondo-tarjeta);
   color: var(--negro);
-  box-shadow: var(--sombra);
+  text-align: left;
   transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
 }
 
+/* Cada color de la marca: fondo muy claro, borde suave y su tono para la flecha */
+.categoria--magenta {
+  --fondo-tarjeta: #fff0f8;
+  --borde-tarjeta: #ffc9e5;
+  --circulo: #ffd6ec;
+  --tono: var(--magenta-texto);
+}
+.categoria--cian {
+  --fondo-tarjeta: #eefaff;
+  --borde-tarjeta: #b9e8fb;
+  --circulo: #ccf0fd;
+  --tono: var(--cian-texto);
+}
+.categoria--amarillo {
+  --fondo-tarjeta: #fffbe3;
+  --borde-tarjeta: #f8e88a;
+  --circulo: #fff3a3;
+  --tono: #7a5f00; /* amarillo oscuro: el amarillo puro no se lee sobre claro */
+}
+
 .categoria:hover {
-  transform: translateY(-6px);
+  transform: translateY(-3px);
   box-shadow: var(--sombra-hover);
-  border-color: var(--magenta);
+  border-color: var(--tono);
 }
 
 .categoria--activa {
-  border-color: var(--magenta-texto);
-  background: #fff0f8;
+  border: 2px solid var(--tono);
+  box-shadow: var(--sombra);
 }
 
 .categoria__icono {
+  flex: none;
   display: grid;
   place-items: center;
-  width: 52px;
-  height: 52px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
+  background: var(--circulo);
+  color: var(--tono);
   transition: transform 0.3s ease;
 }
 
@@ -80,10 +99,41 @@
   transform: rotate(-8deg) scale(1.08);
 }
 
-.categoria__icono--magenta { background: #ffd6ec; }
-.categoria__icono--cian { background: #ccf0fd; }
-.categoria__icono--amarillo { background: #fff6a6; }
+.categoria__textos {
+  flex: 1;
+  display: grid;
+  gap: 0.1rem;
+  min-width: 0;
+}
 
 .categoria__nombre {
-  font-weight: 800;
+  font-family: var(--fuente-titulos);
+  font-weight: 700;
+  font-size: 1.1rem;
+  line-height: 1.2;
+}
+
+.categoria__detalle {
+  font-size: 0.85rem;
+  line-height: 1.3;
+  color: var(--gris-texto);
+}
+
+.categoria__flecha {
+  flex: none;
+  display: grid;
+  color: var(--tono);
+  transition: transform 0.25s ease;
+}
+
+.categoria:hover .categoria__flecha {
+  transform: translateX(4px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .categoria,
+  .categoria__icono,
+  .categoria__flecha {
+    transition: none;
+  }
 }

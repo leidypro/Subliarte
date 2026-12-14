@@ -1235,11 +1235,6 @@
   touch-action: pan-y; /* se puede bajar la página con el dedo; de lado, gira */
 }
 
-/* Con foto: el fondo blanco de la foto se "funde" con el fondo de la tarjeta */
-.pocillo3d__lienzo--foto {
-  mix-blend-mode: multiply;
-}
-
 .pocillo3d__lienzo:active {
   cursor: grabbing;
 }

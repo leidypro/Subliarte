@@ -18,26 +18,48 @@ const RADIO = 90
 const ARRIBA = 112 // borde de arriba
 const ABAJO = 324 // borde de abajo
 const ELIPSE = 15 // qué tan "achatada" se ve la boca (perspectiva)
-const ASA = 62 // cuánto sale el asa
+const ASA = 66 // cuánto sale el asa
 // Etiqueta: ancho = toda la vuelta, alto = alto del pocillo (misma proporción)
 const TEX_ANCHO = 1200
 const TEX_ALTO = Math.round((TEX_ANCHO * (ABAJO - ARRIBA)) / (2 * Math.PI * RADIO))
 // Parte de la etiqueta donde va el diseño (centrada al frente)
 const AREA = { ancho: 0.32, alto: 0.72 }
 
-// Fotos del mug: cada tira tiene 7 fotos del mug girado, de 400 × 348 px.
-// "arriba" y "abajo" son la línea del borde de la boca y la de la base; "radio", la mitad del ancho del cuerpo.
-const ANGULOS_FOTO = [0, 45, 135, 180, 225, 270, 315]
-const FOTO = { ancho: 400, alto: 348, centro: 200, radio: 100, arriba: 50, abajo: 296, elipse: 13 }
+// Luces del mug sacadas de una foto real (blanco o negro): de la foto del cuerpo
+// (400 × 348 px, sin asa) se toma una franja de lado a lado del cuerpo, que dice qué
+// tan claro u oscuro se ve cada parte (bordes, brillos, reflejos). Esa franja se estira
+// sobre el mug dibujado, así el mug gira suave y nítido pero con la luz de la foto.
+const CUERPO_FOTO = { izquierda: 102, derecha: 298, arriba: 90, abajo: 250 }
 
-// Foto del mug para ese color (o null si no hay foto y toca dibujarlo).
+// Franja de luz para ese color (o null si no hay foto: se usan las luces dibujadas).
 // Se guarda la promesa para no descargar la misma foto varias veces.
-const fotosCargadas = {}
+const lucesCargadas = {}
 export function cargarFotoPocillo(fondo) {
   const url = PERSONALIZADOR.fotosPocillo?.[fondo?.toUpperCase()]
   if (!url) return Promise.resolve(null)
-  fotosCargadas[url] ??= cargarImagen(url).catch(() => null) // si falla, se dibuja
-  return fotosCargadas[url]
+  lucesCargadas[url] ??= cargarImagen(url)
+    .then((foto) => {
+      const { izquierda, derecha, arriba, abajo } = CUERPO_FOTO
+      const ancho = derecha - izquierda
+      // Promedio de cada columna del cuerpo (así se borran los detalles y queda solo la luz)
+      const lienzo = document.createElement('canvas')
+      lienzo.width = ancho
+      lienzo.height = 1
+      const ctx = lienzo.getContext('2d')
+      ctx.drawImage(foto, izquierda, arriba, ancho, abajo - arriba, 0, 0, ancho, 1)
+      // Mug claro: se aclara para que lo más claro quede blanco (si no, se ve gris)
+      const datos = ctx.getImageData(0, 0, ancho, 1)
+      let maximo = 0
+      for (let n = 0; n < datos.data.length; n += 4) maximo = Math.max(maximo, datos.data[n], datos.data[n + 1], datos.data[n + 2])
+      if (maximo > 128) {
+        const subir = 252 / maximo
+        for (let n = 0; n < datos.data.length; n += 4) for (let c = 0; c < 3; c++) datos.data[n + c] = Math.min(255, datos.data[n + c] * subir)
+        ctx.putImageData(datos, 0, 0)
+      }
+      return lienzo
+    })
+    .catch(() => null) // si falla, se usan las luces dibujadas
+  return lucesCargadas[url]
 }
 
 // Carga una imagen (devuelve una promesa)
@@ -51,16 +73,13 @@ function cargarImagen(url) {
 }
 
 // Crea la etiqueta del pocillo: fondo del color y el diseño en el centro
-// (con "sinFondo" solo el diseño, transparente alrededor: para ponerlo encima de la foto)
-export async function crearTextura(fondo, diseno, zona, sinFondo = false) {
+export async function crearTextura(fondo, diseno, zona) {
   const lienzo = document.createElement('canvas')
   lienzo.width = TEX_ANCHO
   lienzo.height = TEX_ALTO
   const ctx = lienzo.getContext('2d')
-  if (!sinFondo) {
-    ctx.fillStyle = fondo
-    ctx.fillRect(0, 0, TEX_ANCHO, TEX_ALTO)
-  }
+  ctx.fillStyle = fondo
+  ctx.fillRect(0, 0, TEX_ANCHO, TEX_ALTO)
   if (!tieneDiseno(diseno)) return lienzo
 
   // Área de impresión del frente; ahí se coloca el diseño con su tamaño y posición (ajuste manual)
@@ -105,6 +124,18 @@ function sombraPiso(ctx, y) {
   ctx.arc(0, 0, 170, 0, Math.PI * 2)
   ctx.fill()
   ctx.restore()
+  // Sombra de contacto: oscura y angosta, justo donde la base toca la mesa
+  ctx.save()
+  ctx.translate(CX, y - 6)
+  ctx.scale(1, 0.16)
+  const contacto = ctx.createRadialGradient(0, 0, RADIO * 0.6, 0, 0, RADIO * 1.12)
+  contacto.addColorStop(0, 'rgba(20,10,30,0.4)')
+  contacto.addColorStop(1, 'rgba(20,10,30,0)')
+  ctx.fillStyle = contacto
+  ctx.beginPath()
+  ctx.arc(0, 0, RADIO * 1.12, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
 }
 
 // Pinta el diseño sobre el cuerpo del mug, columna por columna (se curva como en un mug real)
@@ -120,132 +151,64 @@ function pintarEtiqueta(ctx, k, textura, giro, abajo, elipse) {
   }
 }
 
-// Mug con foto: se muestra la foto más cercana al giro (con un fundido corto entre una y otra)
-// y encima el diseño curvado. El fondo es blanco; en la página el lienzo se mezcla
-// con el fondo ("multiply"), así el blanco no se nota.
-function dibujarConFoto(ctx, k, foto, textura, fondo, giro) {
-  ctx.fillStyle = '#FFFFFF'
-  ctx.fillRect(0, 0, 400, 400)
-
-  // Las dos fotos entre las que está el giro
-  const g = ((((giro * 180) / Math.PI) % 360) + 360) % 360
-  let i = 0
-  ANGULOS_FOTO.forEach((a, n) => {
-    if (a <= g) i = n
-  })
-  const j = (i + 1) % ANGULOS_FOTO.length
-  const desde = ANGULOS_FOTO[i]
-  const hasta = j === 0 ? 360 : ANGULOS_FOTO[j]
-  const avance = (g - desde) / (hasta - desde)
-  const mezcla = Math.min(1, Math.max(0, (avance - 0.45) / 0.1)) // cambia de foto en la mitad del camino
-
-  // La foto se agranda para que su cuerpo mida lo mismo que el mug dibujado
-  const esc = RADIO / FOTO.radio
-  const x = CX - FOTO.centro * esc
-  const y = ARRIBA - FOTO.arriba * esc
-  const pintarFoto = (n, alfa) => {
-    ctx.globalAlpha = alfa
-    ctx.drawImage(foto, n * FOTO.ancho, 0, FOTO.ancho, FOTO.alto, x, y, FOTO.ancho * esc, FOTO.alto * esc)
-    ctx.globalAlpha = 1
-  }
-  pintarFoto(i, 1)
-  if (mezcla > 0) pintarFoto(j, mezcla)
-  // Sombra suave en el piso ("multiply": solo oscurece lo blanco alrededor de la base)
-  ctx.save()
-  ctx.globalCompositeOperation = 'multiply'
-  sombraPiso(ctx, y + FOTO.abajo * esc + 8)
-  ctx.restore()
-
-  // Diseño encima del cuerpo
-  const abajo = y + FOTO.abajo * esc
-  const elipse = FOTO.elipse * esc
-  const cuerpo = new Path2D()
-  cuerpo.moveTo(CX - RADIO, ARRIBA)
-  cuerpo.lineTo(CX - RADIO, abajo)
-  cuerpo.ellipse(CX, abajo, RADIO, elipse, 0, Math.PI, 0, true)
-  cuerpo.lineTo(CX + RADIO, ARRIBA)
-  cuerpo.ellipse(CX, ARRIBA, RADIO, elipse, 0, 0, Math.PI, false)
-  cuerpo.closePath()
-  const oscuro = parseInt(fondo.slice(1, 3), 16) < 128
-  if (!oscuro) {
-    // Mug claro: "multiply" deja ver las sombras de la foto a través del diseño
-    ctx.save()
-    ctx.clip(cuerpo)
-    ctx.globalCompositeOperation = 'multiply'
-    pintarEtiqueta(ctx, k, textura, giro, abajo, elipse)
-    ctx.restore()
-    return
-  }
-  // Mug oscuro: el diseño se arma en otro lienzo con los brillos de la foto encima
-  // ("screen" solo suma luz) y se recorta a la forma del diseño; luego se pega sobre el mug.
-  const aparte = document.createElement('canvas')
-  aparte.width = ctx.canvas.width
-  aparte.height = ctx.canvas.height
-  const actx = aparte.getContext('2d')
-  actx.scale(k, k)
-  actx.clip(cuerpo)
-  pintarEtiqueta(actx, k, textura, giro, abajo, elipse)
-  const forma = document.createElement('canvas') // copia del diseño solo, para recortar al final
-  forma.width = aparte.width
-  forma.height = aparte.height
-  forma.getContext('2d').drawImage(aparte, 0, 0)
-  actx.globalCompositeOperation = 'screen'
-  actx.drawImage(foto, (mezcla < 0.5 ? i : j) * FOTO.ancho, 0, FOTO.ancho, FOTO.alto, x, y, FOTO.ancho * esc, FOTO.alto * esc)
-  actx.globalCompositeOperation = 'destination-in' // deja solo lo que tiene diseño
-  actx.setTransform(1, 0, 0, 1, 0, 0)
-  actx.drawImage(forma, 0, 0)
-  ctx.save()
-  ctx.setTransform(1, 0, 0, 1, 0, 0)
-  ctx.drawImage(aparte, 0, 0)
-  ctx.restore()
-}
-
 // Dibuja el pocillo girado "giro" radianes en un lienzo cuadrado.
-// Con "foto" usa las fotos del mug; sin foto lo dibuja: las luces y sombras son capas
-// semitransparentes encima del color, así sirven para cualquier color.
-export function dibujarPocillo(lienzo, textura, fondo, giro, foto = null) {
+// Con "luz" (franja sacada de la foto) usa la luz de la foto; sin ella, luces dibujadas:
+// capas semitransparentes encima del color, así sirven para cualquier color.
+export function dibujarPocillo(lienzo, textura, fondo, giro, luz = null) {
   const ctx = lienzo.getContext('2d')
   const k = lienzo.width / 400 // escala del cuadro 400 × 400 al lienzo real
   ctx.setTransform(1, 0, 0, 1, 0, 0)
   ctx.clearRect(0, 0, lienzo.width, lienzo.height)
   ctx.scale(k, k)
-  if (foto) return dibujarConFoto(ctx, k, foto, textura, fondo, giro)
 
   sombraPiso(ctx, ABAJO + 10)
 
-  // Asa: está a 90° del diseño. Si queda atrás, se dibuja antes que el cuerpo.
-  const anguloAsa = Math.PI / 2 - giro
-  const asaAdelante = Math.cos(anguloAsa) > 0
-  const dibujarAsa = () => {
-    const lado = Math.sin(anguloAsa)
-    const x0 = CX + RADIO * lado * 0.97
-    const sale = ASA * lado
-    // La curva del asa (se usa varias veces con distinto grosor y color)
-    const curva = (dx, dy) => {
-      ctx.beginPath()
-      ctx.moveTo(x0 + dx, 146 + dy)
-      ctx.bezierCurveTo(x0 + sale * 1.25 + dx, 132 + dy, x0 + sale * 1.25 + dx, 290 + dy, x0 + dx, 276 + dy)
-    }
-    ctx.lineCap = 'round'
-    // Cuerpo del asa en el color del mug
-    curva(0, 0)
-    ctx.lineWidth = 21
-    ctx.strokeStyle = fondo
-    ctx.stroke()
-    // Sombra general (más oscura cuando queda de lado o atrás)
-    ctx.strokeStyle = `rgba(0,0,0,${0.1 + (asaAdelante ? 0 : 0.14) + (1 - Math.abs(lado)) * 0.08})`
-    ctx.stroke()
-    // Sombra del lado de adentro y brillo del lado de afuera: le dan volumen
-    curva(-3 * lado, 2)
-    ctx.lineWidth = 11
-    ctx.strokeStyle = 'rgba(0,0,0,0.06)'
-    ctx.stroke()
-    curva(4 * lado, -2)
-    ctx.lineWidth = 2.5
-    ctx.strokeStyle = 'rgba(255,255,255,0.22)'
-    ctx.stroke()
+  // Asa en 3D: es un tubo que sigue una curva en forma de oreja. Cada punto de la curva
+  // tiene una distancia al eje del mug ("lejos") y una altura; según el giro se calcula
+  // dónde cae en la pantalla y qué tan adelante está ("z"). Así, de frente se ve el aro
+  // en perspectiva, como en un mug real. Las partes de atrás se pintan antes del cuerpo
+  // (él las tapa) y las de adelante, después.
+  const anguloAsa = Math.PI / 2 - giro // el asa está a 90° del diseño
+  const inclinacion = ELIPSE / RADIO // la cámara mira un poco desde arriba (como la boca ovalada)
+  const puntosAsa = []
+  for (let n = 0; n <= 60; n++) {
+    const t = n / 60
+    const u = 1 - t
+    // Curva de Bézier: sale del cuerpo arriba, se abre hacia afuera y vuelve abajo
+    const lejos = u ** 3 * RADIO * 0.96 + 3 * u * u * t * (RADIO + ASA * 1.3) + 3 * u * t * t * (RADIO + ASA * 1.3) + t ** 3 * RADIO * 0.96
+    const altura = u ** 3 * 150 + 3 * u * u * t * 128 + 3 * u * t * t * 296 + t ** 3 * 278
+    const z = lejos * Math.cos(anguloAsa)
+    puntosAsa.push({ x: CX + lejos * Math.sin(anguloAsa), y: altura + z * inclinacion, z })
   }
-  if (!asaAdelante) dibujarAsa()
+  // Tubo liso: capas de trazo una encima de otra (borde oscuro, color del mug y brillos
+  // hacia la luz, que viene de arriba a la izquierda). Se ve redondo.
+  const pintarAsa = (adelante) => {
+    const tramo = puntosAsa.filter((p) => p.z >= 0 === adelante)
+    if (tramo.length < 2) return
+    const atras = adelante ? 0 : 0.14
+    const capas = [
+      { ancho: 19, color: fondo },
+      { ancho: 19, color: `rgba(0,0,0,${0.34 + atras})` },
+      { ancho: 14, color: fondo },
+      { ancho: 14, color: `rgba(0,0,0,${0.1 + atras})` },
+      { ancho: 9, color: fondo, dx: -1, dy: -1 },
+      { ancho: 9, color: `rgba(0,0,0,${atras})`, dx: -1, dy: -1 },
+      { ancho: 5, color: 'rgba(255,255,255,0.16)', dx: -2, dy: -2 },
+      { ancho: 2, color: 'rgba(255,255,255,0.5)', dx: -3, dy: -3 },
+    ]
+    ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
+    for (const c of capas) {
+      ctx.beginPath()
+      tramo.forEach((p, n) => ctx[n ? 'lineTo' : 'moveTo'](p.x + (c.dx || 0), p.y + (c.dy || 0)))
+      ctx.lineWidth = c.ancho
+      ctx.strokeStyle = c.color
+      ctx.stroke()
+    }
+  }
+  pintarAsa(false)
+
+
 
   // Silueta del cuerpo (para recortar la luz)
   const silueta = new Path2D()
@@ -264,21 +227,37 @@ export function dibujarPocillo(lienzo, textura, fondo, giro, foto = null) {
     ctx.fillStyle = gradiente
     ctx.fillRect(CX - RADIO, ARRIBA - ELIPSE, RADIO * 2, ABAJO - ARRIBA + ELIPSE * 3)
   }
+  if (luz) {
+    // Luz de la foto estirada sobre el cuerpo. Mug claro: "multiply" oscurece donde la foto
+    // es más oscura. Mug oscuro: "screen" suma los brillos de la foto.
+    ctx.save()
+    ctx.imageSmoothingQuality = 'high'
+    ctx.globalCompositeOperation = parseInt(fondo.slice(1, 3), 16) < 128 ? 'screen' : 'multiply'
+    ctx.drawImage(luz, CX - RADIO, ARRIBA - ELIPSE, RADIO * 2, ABAJO - ARRIBA + ELIPSE * 3)
+    ctx.restore()
+    // Un brillo angosto de cerámica esmaltada a la izquierda
+    const brillo = ctx.createLinearGradient(CX - RADIO, 0, CX + RADIO, 0)
+    brillo.addColorStop(0.2, 'rgba(255,255,255,0)')
+    brillo.addColorStop(0.25, 'rgba(255,255,255,0.35)')
+    brillo.addColorStop(0.3, 'rgba(255,255,255,0)')
+    capa(brillo)
+  } else {
   // Luz de lado a lado: bordes oscuros, un brillo fuerte y angosto a la izquierda
   // (como la cerámica esmaltada) y una luz suave de rebote en el borde derecho
-  const luz = ctx.createLinearGradient(CX - RADIO, 0, CX + RADIO, 0)
-  luz.addColorStop(0, 'rgba(0,0,0,0.42)')
-  luz.addColorStop(0.07, 'rgba(0,0,0,0.16)')
-  luz.addColorStop(0.17, 'rgba(255,255,255,0.08)')
-  luz.addColorStop(0.24, 'rgba(255,255,255,0.5)')
-  luz.addColorStop(0.27, 'rgba(255,255,255,0.62)')
-  luz.addColorStop(0.31, 'rgba(255,255,255,0.14)')
-  luz.addColorStop(0.5, 'rgba(255,255,255,0)')
-  luz.addColorStop(0.74, 'rgba(0,0,0,0.1)')
-  luz.addColorStop(0.88, 'rgba(0,0,0,0.2)')
-  luz.addColorStop(0.94, 'rgba(255,255,255,0.12)')
-  luz.addColorStop(1, 'rgba(0,0,0,0.38)')
-  capa(luz)
+  const luces = ctx.createLinearGradient(CX - RADIO, 0, CX + RADIO, 0)
+  luces.addColorStop(0, 'rgba(0,0,0,0.42)')
+  luces.addColorStop(0.07, 'rgba(0,0,0,0.16)')
+  luces.addColorStop(0.17, 'rgba(255,255,255,0.08)')
+  luces.addColorStop(0.24, 'rgba(255,255,255,0.5)')
+  luces.addColorStop(0.27, 'rgba(255,255,255,0.62)')
+  luces.addColorStop(0.31, 'rgba(255,255,255,0.14)')
+  luces.addColorStop(0.5, 'rgba(255,255,255,0)')
+  luces.addColorStop(0.74, 'rgba(0,0,0,0.1)')
+  luces.addColorStop(0.88, 'rgba(0,0,0,0.2)')
+  luces.addColorStop(0.94, 'rgba(255,255,255,0.12)')
+  luces.addColorStop(1, 'rgba(0,0,0,0.38)')
+  capa(luces)
+  }
   // Luz de arriba a abajo: el fondo del mug un poco más oscuro
   const alto = ctx.createLinearGradient(0, ARRIBA, 0, ABAJO + ELIPSE)
   alto.addColorStop(0, 'rgba(255,255,255,0.06)')
@@ -317,7 +296,7 @@ export function dibujarPocillo(lienzo, textura, fondo, giro, foto = null) {
   ctx.lineWidth = 1.6
   ctx.stroke()
 
-  if (asaAdelante) dibujarAsa()
+  pintarAsa(true)
 }
 
 /* Componente con el pocillo que gira: se arrastra con el dedo o el mouse,
@@ -325,8 +304,7 @@ export function dibujarPocillo(lienzo, textura, fondo, giro, foto = null) {
 export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
   const refLienzo = useRef(null)
   const refTextura = useRef(null)
-  const refFoto = useRef(null) // foto del mug (o null: se dibuja)
-  const [conFoto, setConFoto] = useState(false)
+  const refLuz = useRef(null) // luz sacada de la foto del mug (o null: luces dibujadas)
   const [giro, setGiro] = useState(0) // en radianes
   // Gira solo al principio, salvo que la persona prefiera menos movimiento
   const [girando, setGirando] = useState(() => !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)
@@ -334,19 +312,17 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
 
   const dibujar = () => {
     if (refLienzo.current && refTextura.current)
-      dibujarPocillo(refLienzo.current, refTextura.current, fondo, giro, refFoto.current)
+      dibujarPocillo(refLienzo.current, refTextura.current, fondo, giro, refLuz.current)
   }
 
   // Rehace la etiqueta cuando cambia el color o el diseño
   useEffect(() => {
     let vigente = true
-    cargarFotoPocillo(fondo).then(async (foto) => {
-      // Con foto, la etiqueta lleva solo el diseño (sin el color de fondo)
-      const textura = await crearTextura(fondo, diseno, zona, !!foto).catch(() => crearTextura(fondo, null, zona, !!foto)) // si la imagen falla, pocillo liso
+    cargarFotoPocillo(fondo).then(async (luz) => {
+      const textura = await crearTextura(fondo, diseno, zona).catch(() => crearTextura(fondo, null, zona)) // si la imagen falla, pocillo liso
       if (!vigente) return
-      refFoto.current = foto
+      refLuz.current = luz
       refTextura.current = textura
-      setConFoto(!!foto)
       dibujar()
     })
     return () => {
@@ -409,7 +385,7 @@ export default function Pocillo3D({ fondo, diseno, zona, descripcion }) {
         ref={refLienzo}
         width="800"
         height="800"
-        className={`perso__svg pocillo3d__lienzo ${conFoto ? 'pocillo3d__lienzo--foto' : ''}`}
+        className="perso__svg pocillo3d__lienzo"
         role="img"
         aria-label={descripcion}
         onPointerDown={alPresionar}

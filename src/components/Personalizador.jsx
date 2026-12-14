@@ -365,8 +365,8 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
       // Pocillo: se dibuja de frente en un lienzo grande
       const lienzo = document.createElement('canvas')
       lienzo.width = lienzo.height = 900
-      const foto = await cargarFotoPocillo(fondo)
-      dibujarPocillo(lienzo, await crearTextura(fondo, disenos.frente, forma.zonas.frente, !!foto), fondo, 0, foto)
+      const luz = await cargarFotoPocillo(fondo)
+      dibujarPocillo(lienzo, await crearTextura(fondo, disenos.frente, forma.zonas.frente), fondo, 0, luz)
       vistas.push({ lienzo, nombre: 'Frente' })
     } else {
       for (const v of vistasConDiseno) {

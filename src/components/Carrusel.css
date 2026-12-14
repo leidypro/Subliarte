@@ -17,16 +17,34 @@
   position: relative; /* para ubicar las manchas de pintura */
 }
 
-/* Fondo: degradado suave con los colores de la marca (cada diapositiva el suyo) */
+/* Fondo: degradado suave a la izquierda (donde va el texto) y una "ola"
+   de color fuerte a la derecha, detrás de la foto. Cada diapositiva
+   tiene su combinación de colores de la marca. */
 .carrusel__diapositiva {
+  --ola: linear-gradient(135deg, var(--magenta) 0%, #7b5cff 55%, var(--cian) 100%);
   background: linear-gradient(100deg, #ffe3f1 0%, #fff6fb 45%, #e3f6fe 100%);
   overflow: hidden;
 }
 .carrusel__diapositiva--1 {
+  --ola: linear-gradient(135deg, var(--cian) 0%, #34d1bf 50%, var(--amarillo) 100%);
   background: linear-gradient(100deg, #def4fe 0%, #f7fcff 45%, #fffbe0 100%);
 }
 .carrusel__diapositiva--2 {
+  --ola: linear-gradient(135deg, #ffb800 0%, #ff5a8a 50%, var(--magenta) 100%);
   background: linear-gradient(100deg, #fff8d6 0%, #fffdf3 45%, #ffe3f1 100%);
+}
+
+/* La ola: una forma grande con bordes curvos, solo decorativa */
+.carrusel__diapositiva::before {
+  content: '';
+  position: absolute;
+  /* En celular va abajo, detrás de la foto */
+  left: -10%;
+  right: -10%;
+  bottom: -38%;
+  height: 70%;
+  border-radius: 50% 50% 0 0 / 40% 60% 0 0;
+  background: var(--ola);
 }
 
 .carrusel__contenido {
@@ -224,6 +242,16 @@
   clip-path: inset(50%);
 }
 
+/* Celular: los puntos quedan sobre la ola de color, por eso van en blanco */
+@media (max-width: 899px) {
+  .carrusel__punto::before {
+    background: rgba(255, 255, 255, 0.6);
+  }
+  .carrusel__punto--activo::before {
+    background: var(--blanco);
+  }
+}
+
 /* Computador con mouse: flechas y puntos escondidos hasta pasar el mouse */
 @media (hover: hover) {
   .carrusel__flecha,
@@ -256,6 +284,16 @@
   }
   .carrusel__flecha {
     display: grid;
+  }
+  /* En computador la ola va a la derecha, de arriba a abajo */
+  .carrusel__diapositiva::before {
+    left: auto;
+    right: -6%;
+    top: -25%;
+    bottom: -25%;
+    width: 52%;
+    height: auto;
+    border-radius: 48% 0 0 52% / 55% 0 0 45%;
   }
 }
 

@@ -158,11 +158,15 @@ export const DIAPOSITIVAS = [
 /* ---------- 5. Categorías ----------
    "id" debe coincidir con la "categoria" de cada producto.
    "icono" puede ser: camiseta, buzo, pocillo, gorra, bolso.
-   "color" es el color del círculo del ícono: magenta, cian o amarillo. */
+   "color" es el color de la tarjeta: magenta, cian o amarillo.
+   "detalle" es la frase cortita debajo del nombre. */
 export const CATEGORIAS = [
-  { id: 'camisetas', nombre: 'Camisetas', icono: 'camiseta', color: 'magenta' },
-  { id: 'pocillos', nombre: 'Mugs', icono: 'pocillo', color: 'cian' },
+  { id: 'camisetas', nombre: 'Camisetas', icono: 'camiseta', color: 'magenta', detalle: 'Sublimación y DTF a todo color' },
+  { id: 'pocillos', nombre: 'Mugs', icono: 'pocillo', color: 'cian', detalle: 'Cerámica, mágicos y regalos únicos' },
 ]
+
+/* Última tarjeta de "¿Qué quieres estampar?": lleva a la sección Personaliza */
+export const CATEGORIA_OTROS = { nombre: 'Algo más', icono: 'magia', color: 'amarillo', detalle: 'Buzos, gorras, cojines y detalles' }
 
 /* ---------- 6. Productos del catálogo ----------
    Campos de cada producto:

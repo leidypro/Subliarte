@@ -160,6 +160,15 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
   }
   const moverDiseno = (z, x, y) => ajustarDiseno(z, (a) => ({ x: a.x + x, y: a.y + y }))
 
+  // ¿El diseño se puede mover en esa dirección? (si ya toca el borde o llena todo el ancho, no)
+  const puedeMover = (z, x, y) => {
+    const d = disenos[z]
+    if (!tieneDiseno(d)) return false
+    const a = ajusteDe(d)
+    const n = nuevoAjuste(forma.zonas[z], d, { x: a.x + x, y: a.y + y })
+    return Math.abs(n.x - a.x) > 0.0001 || Math.abs(n.y - a.y) > 0.0001
+  }
+
   const quitarDiseno = (z) => {
     const d = disenos[z]
     if (d?.imagen) URL.revokeObjectURL(d.imagen.url)
@@ -839,17 +848,22 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                       { icono: 'izquierda', texto: 'Mover a la izquierda', x: -1, y: 0 },
                       { icono: 'derecha', texto: 'Mover a la derecha', x: 1, y: 0 },
                       { icono: 'abajo', texto: 'Mover abajo', x: 0, y: 1 },
-                    ].map((f) => (
+                    ].map((f) => {
+                      const puede = puedeMover(zonaId, f.x * PASO_MOVER, f.y * PASO_MOVER)
+                      return (
                       <button
                         key={f.icono}
                         type="button"
                         className={`perso__flecha perso__flecha--${f.icono}`}
-                        onClick={() => moverDiseno(zonaId, f.x * PASO_MOVER, f.y * PASO_MOVER)}
+                        // aria-disabled (y no disabled): el botón se ve apagado pero no pierde el foco del teclado
+                        aria-disabled={!puede}
+                        onClick={() => puede && moverDiseno(zonaId, f.x * PASO_MOVER, f.y * PASO_MOVER)}
                       >
                         <Icono nombre={f.icono} tamano={18} />
                         <span className="solo-lector">{f.texto}</span>
                       </button>
-                    ))}
+                      )
+                    })}
                     <button
                       type="button"
                       className="perso__flecha perso__flecha--centro"
@@ -861,6 +875,9 @@ export default function Personalizador({ productoInicial, enVentana = false, alT
                 </div>
                 <p className="perso__nota-campo">
                   {forma.en3d ? 'Usa las flechas para moverlo.' : 'También puedes arrastrar el diseño en la vista previa.'}
+                  {/* Si llena todo el ancho, no hay espacio para moverlo de lado: se explica cómo hacerlo */}
+                  {!puedeMover(zonaId, -PASO_MOVER, 0) && !puedeMover(zonaId, PASO_MOVER, 0) &&
+                    ' Para moverlo de lado, primero hazlo más pequeño con «Tamaño».'}
                   {zona.conTamano && tamanoDe(diseno) !== TAMANOS[TAMANOS.length - 1].id && ' ¿Más grande? Elige un tamaño mayor arriba.'}
                 </p>
               </fieldset>

@@ -1,2 +1,5 @@
 node_modules/
 dist/
+
+# Documentos del proyecto (Word): se guardan fuera del código
+entregables/

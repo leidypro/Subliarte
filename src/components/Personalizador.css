@@ -1396,3 +1396,48 @@
     max-height: calc(100% - 150px); /* deja lugar al deslizador y a Frente / Lado / Atrás */
   }
 }
+
+/* Celular y tableta, en la sección "Diseña tu producto": la prenda queda fija arriba
+   (debajo del menú) mientras se baja por las opciones, para ir viendo los cambios.
+   Más compacta, como en la ventana a pantalla completa. */
+@media (max-width: 899px) {
+  .perso:not(.perso--ventana) .perso__vista {
+    position: sticky;
+    top: var(--alto-header);
+    z-index: 3;
+    padding: 0.5rem 0.75rem 0.4rem;
+  }
+  .perso:not(.perso--ventana) .perso__svg {
+    max-height: 26vh;
+  }
+  .perso:not(.perso--ventana) .pocillo3d__lienzo {
+    max-height: 28vh;
+  }
+  .perso:not(.perso--ventana) .perso__lados {
+    position: absolute;
+    top: 0.6rem;
+    left: 0.5rem;
+    z-index: 1;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: nowrap;
+    border-radius: 14px;
+  }
+  .perso:not(.perso--ventana) .perso__lados button {
+    min-height: 32px;
+    padding: 0.2rem 0.55rem;
+    border-radius: 10px;
+    font-size: 0.74rem;
+  }
+  /* Al llegar con el teclado a una opción, el navegador la deja debajo de la prenda (no tapada) */
+  .perso:not(.perso--ventana) .perso__controles * {
+    scroll-margin-top: calc(var(--alto-header) + 34vh);
+  }
+  .perso:not(.perso--ventana) .perso__aviso,
+  .perso:not(.perso--ventana) .pocillo3d__ayuda,
+  .perso:not(.perso--ventana) .pocillo3d__sello,
+  .perso:not(.perso--ventana) .pocillo3d__lados {
+    display: none;
+  }
+}

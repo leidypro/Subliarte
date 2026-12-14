@@ -127,18 +127,6 @@
   width: 64%; /* deja espacio a los lados para las manchas en celular */
   justify-self: center;
   transform: rotate(-4deg); /* ladeada: el lado derecho queda un poco más alto */
-  transition: transform 0.35s ease;
-}
-
-/* Al pasar el mouse por la foto, se acerca un poco (y se endereza un poquito) */
-.carrusel__marco:hover {
-  transform: rotate(-2deg) scale(1.06);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .carrusel__marco {
-    transition: none;
-  }
 }
 
 .carrusel__visual {
@@ -167,6 +155,19 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
+}
+
+/* Al pasar el mouse, solo la foto se acerca dentro del rectángulo
+   (el marco y las manchas de colores se quedan quietos) */
+.carrusel__visual:hover .carrusel__imagen {
+  transform: scale(1.08);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .carrusel__imagen {
+    transition: none;
+  }
 }
 
 /* Flechas tipo tarjeta: cuadradas con esquinas redondeadas y sombra.

@@ -151,7 +151,6 @@ export const DIAPOSITIVAS = [
     alt: 'Mugs para parejas, camiseta con diseño adelante y atrás y camiseta de niña con gatitos',
     icono: 'magia',
     mensaje: '¡Hola SUBLIARTE! Tengo una idea y quiero cotizarla.',
-    manchas: true, // adorno de manchas de pintura (true = se muestran)
   },
 ]
 
@@ -349,6 +348,13 @@ export const PERSONALIZADOR = {
   },
   avisoPrivacidad:
     'Al enviarla, aceptas que la usemos solo para preparar tu pedido. No la publicamos sin tu permiso.',
+  // Fotos del mug para la vista 3D, según el color del mug. Cada archivo es una tira de 7 fotos
+  // (400 × 348 px cada una) del mug girado 0°, 45°, 135°, 180°, 225°, 270° y 315°.
+  // Un color que no esté aquí se dibuja (sin foto).
+  fotosPocillo: {
+    [BLANCO.hex]: '/img/pocillo/mug-blanco.webp',
+    [NEGRO.hex]: '/img/pocillo/mug-negro.webp',
+  },
   nube: {
     cloudName: 'cteskpis', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
     uploadPreset: 'disenos_subliarte', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'

@@ -124,6 +124,18 @@ function sombraPiso(ctx, y) {
   ctx.arc(0, 0, 170, 0, Math.PI * 2)
   ctx.fill()
   ctx.restore()
+  // Sombra de contacto: oscura y angosta, justo donde la base toca la mesa
+  ctx.save()
+  ctx.translate(CX, y - 6)
+  ctx.scale(1, 0.16)
+  const contacto = ctx.createRadialGradient(0, 0, RADIO * 0.6, 0, 0, RADIO * 1.12)
+  contacto.addColorStop(0, 'rgba(20,10,30,0.4)')
+  contacto.addColorStop(1, 'rgba(20,10,30,0)')
+  ctx.fillStyle = contacto
+  ctx.beginPath()
+  ctx.arc(0, 0, RADIO * 1.12, 0, Math.PI * 2)
+  ctx.fill()
+  ctx.restore()
 }
 
 // Pinta el diseño sobre el cuerpo del mug, columna por columna (se curva como en un mug real)
@@ -151,38 +163,52 @@ export function dibujarPocillo(lienzo, textura, fondo, giro, luz = null) {
 
   sombraPiso(ctx, ABAJO + 10)
 
-  // Asa: está a 90° del diseño. Si queda atrás, se dibuja antes que el cuerpo.
-  const anguloAsa = Math.PI / 2 - giro
-  const asaAdelante = Math.cos(anguloAsa) > 0
-  const dibujarAsa = () => {
-    const lado = Math.sin(anguloAsa)
-    const x0 = CX + RADIO * lado * 0.97
-    const sale = ASA * lado
-    // La curva del asa (forma de oreja, como en las fotos); se usa varias veces
-    const curva = (dx, dy) => {
-      ctx.beginPath()
-      ctx.moveTo(x0 + dx, 150 + dy)
-      ctx.bezierCurveTo(x0 + sale * 1.3 + dx, 128 + dy, x0 + sale * 1.3 + dx, 296 + dy, x0 + dx, 278 + dy)
-    }
-    // Tubo: borde oscuro, centro del color del mug y un brillo angosto hacia la luz
-    // (de arriba a la izquierda). Se ve redondo, no como una raya plana.
+  // Asa en 3D: es un tubo que sigue una curva en forma de oreja. Cada punto de la curva
+  // tiene una distancia al eje del mug ("lejos") y una altura; según el giro se calcula
+  // dónde cae en la pantalla y qué tan adelante está ("z"). Así, de frente se ve el aro
+  // en perspectiva, como en un mug real. Las partes de atrás se pintan antes del cuerpo
+  // (él las tapa) y las de adelante, después.
+  const anguloAsa = Math.PI / 2 - giro // el asa está a 90° del diseño
+  const inclinacion = ELIPSE / RADIO // la cámara mira un poco desde arriba (como la boca ovalada)
+  const puntosAsa = []
+  for (let n = 0; n <= 60; n++) {
+    const t = n / 60
+    const u = 1 - t
+    // Curva de Bézier: sale del cuerpo arriba, se abre hacia afuera y vuelve abajo
+    const lejos = u ** 3 * RADIO * 0.96 + 3 * u * u * t * (RADIO + ASA * 1.3) + 3 * u * t * t * (RADIO + ASA * 1.3) + t ** 3 * RADIO * 0.96
+    const altura = u ** 3 * 150 + 3 * u * u * t * 128 + 3 * u * t * t * 296 + t ** 3 * 278
+    const z = lejos * Math.cos(anguloAsa)
+    puntosAsa.push({ x: CX + lejos * Math.sin(anguloAsa), y: altura + z * inclinacion, z })
+  }
+  // Tubo liso: capas de trazo una encima de otra (borde oscuro, color del mug y brillos
+  // hacia la luz, que viene de arriba a la izquierda). Se ve redondo.
+  const pintarAsa = (adelante) => {
+    const tramo = puntosAsa.filter((p) => p.z >= 0 === adelante)
+    if (tramo.length < 2) return
+    const atras = adelante ? 0 : 0.14
     const capas = [
       { ancho: 19, color: fondo },
-      { ancho: 19, color: `rgba(0,0,0,${0.3 + (asaAdelante ? 0 : 0.12)})` },
-      { ancho: 13, color: fondo },
-      { ancho: 13, color: `rgba(0,0,0,${0.06 + (asaAdelante ? 0 : 0.12) + (1 - Math.abs(lado)) * 0.08})` },
-      { ancho: 6, color: 'rgba(255,255,255,0.12)', dx: -1.2, dy: -1.2 },
-      { ancho: 2.2, color: 'rgba(255,255,255,0.45)', dx: -2.2, dy: -2.2 },
+      { ancho: 19, color: `rgba(0,0,0,${0.34 + atras})` },
+      { ancho: 14, color: fondo },
+      { ancho: 14, color: `rgba(0,0,0,${0.1 + atras})` },
+      { ancho: 9, color: fondo, dx: -1, dy: -1 },
+      { ancho: 9, color: `rgba(0,0,0,${atras})`, dx: -1, dy: -1 },
+      { ancho: 5, color: 'rgba(255,255,255,0.16)', dx: -2, dy: -2 },
+      { ancho: 2, color: 'rgba(255,255,255,0.5)', dx: -3, dy: -3 },
     ]
     ctx.lineCap = 'round'
+    ctx.lineJoin = 'round'
     for (const c of capas) {
-      curva(c.dx || 0, c.dy || 0)
+      ctx.beginPath()
+      tramo.forEach((p, n) => ctx[n ? 'lineTo' : 'moveTo'](p.x + (c.dx || 0), p.y + (c.dy || 0)))
       ctx.lineWidth = c.ancho
       ctx.strokeStyle = c.color
       ctx.stroke()
     }
   }
-  if (!asaAdelante) dibujarAsa()
+  pintarAsa(false)
+
+
 
   // Silueta del cuerpo (para recortar la luz)
   const silueta = new Path2D()
@@ -270,7 +296,7 @@ export function dibujarPocillo(lienzo, textura, fondo, giro, luz = null) {
   ctx.lineWidth = 1.6
   ctx.stroke()
 
-  if (asaAdelante) dibujarAsa()
+  pintarAsa(true)
 }
 
 /* Componente con el pocillo que gira: se arrastra con el dedo o el mouse,

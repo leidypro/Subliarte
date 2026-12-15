@@ -36,67 +36,103 @@
   }
 }
 
-/* Tarjeta horizontal: ícono, nombre con su frase y flecha */
+/* Tarjeta horizontal: ícono, nombre con su frase y flecha.
+   Fondo en degradado de su color, sombra de color y una manchita de luz en la esquina. */
 .categoria {
+  position: relative;
+  overflow: hidden;
   width: 100%;
   height: 100%;
   display: flex;
   align-items: center;
-  gap: 0.8rem;
-  padding: 0.8rem 1rem;
-  border: 1.5px solid var(--borde-tarjeta);
-  border-radius: 16px;
-  background: var(--fondo-tarjeta);
+  gap: 0.9rem;
+  padding: 0.85rem 1rem 0.85rem 0.9rem;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(120deg, var(--fondo-tarjeta) 0%, var(--fondo-2) 100%);
+  /* El borde va como sombra interior (así no cambia el tamaño al resaltarlo) */
+  box-shadow: 0 8px 22px var(--sombra-color), inset 0 0 0 1.5px var(--borde-tarjeta);
   color: var(--negro);
   text-align: left;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
 }
 
-/* Cada color de la marca: fondo muy claro, borde suave y su tono para la flecha */
+/* Manchita de luz de color en la esquina */
+.categoria::after {
+  content: '';
+  position: absolute;
+  right: -28px;
+  top: -34px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--mancha) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* Cada color de la marca: degradado del fondo, borde, sombra, ícono y tono de la flecha */
 .categoria--magenta {
   --fondo-tarjeta: #fff0f8;
+  --fondo-2: #ffd9ee;
   --borde-tarjeta: #ffc9e5;
-  --circulo: #ffd6ec;
+  --mancha: rgba(230, 0, 126, 0.22);
+  --sombra-color: rgba(230, 0, 126, 0.16);
+  --icono-fondo: linear-gradient(135deg, var(--magenta), #9b1fa8);
+  --icono-color: var(--blanco);
   --tono: var(--magenta-texto);
 }
 .categoria--cian {
   --fondo-tarjeta: #eefaff;
+  --fondo-2: #cdefff;
   --borde-tarjeta: #b9e8fb;
-  --circulo: #ccf0fd;
+  --mancha: rgba(0, 174, 239, 0.25);
+  --sombra-color: rgba(0, 174, 239, 0.18);
+  --icono-fondo: linear-gradient(135deg, var(--cian), #0062b8);
+  --icono-color: var(--blanco);
   --tono: var(--cian-texto);
 }
 .categoria--amarillo {
   --fondo-tarjeta: #fffbe3;
+  --fondo-2: #fff1a6;
   --borde-tarjeta: #f8e88a;
-  --circulo: #fff3a3;
+  --mancha: rgba(255, 200, 0, 0.35);
+  --sombra-color: rgba(230, 180, 0, 0.2);
+  --icono-fondo: linear-gradient(135deg, var(--amarillo), #ffb800);
+  --icono-color: var(--negro); /* sobre amarillo, el dibujo va en negro */
   --tono: #7a5f00; /* amarillo oscuro: el amarillo puro no se lee sobre claro */
 }
 
 .categoria:hover {
   transform: translateY(-3px);
-  box-shadow: var(--sombra-hover);
-  border-color: var(--tono);
+  box-shadow: 0 14px 30px var(--sombra-color), inset 0 0 0 2px var(--tono);
 }
 
 .categoria--activa {
-  border: 2px solid var(--tono);
-  box-shadow: var(--sombra);
+  box-shadow: 0 8px 22px var(--sombra-color), inset 0 0 0 2.5px var(--tono);
 }
 
+/* Ícono en un cuadro de color fuerte, un poco inclinado */
 .categoria__icono {
   flex: none;
   display: grid;
   place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: var(--circulo);
-  color: var(--tono);
+  width: 52px;
+  height: 52px;
+  border-radius: 15px;
+  background: var(--icono-fondo);
+  color: var(--icono-color);
+  box-shadow: 0 6px 14px var(--sombra-color);
+  transform: rotate(-6deg);
   transition: transform 0.3s ease;
 }
 
+.categoria__icono svg {
+  width: 26px;
+  height: 26px;
+}
+
 .categoria:hover .categoria__icono {
-  transform: rotate(-8deg) scale(1.08);
+  transform: rotate(-12deg) scale(1.08);
 }
 
 .categoria__textos {
@@ -108,20 +144,28 @@
 
 .categoria__nombre {
   font-family: var(--fuente-titulos);
-  font-weight: 700;
-  font-size: 1.1rem;
+  font-weight: 800;
+  font-size: 1.2rem;
   line-height: 1.2;
 }
 
 .categoria__detalle {
   font-size: 0.85rem;
   line-height: 1.3;
-  color: var(--gris-texto);
+  color: #3d3d4a; /* un poco más oscuro que el gris normal: se lee mejor sobre el color */
 }
 
 .categoria__flecha {
+  position: relative; /* encima de la manchita de luz */
+  z-index: 1;
   flex: none;
   display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--blanco);
+  box-shadow: 0 3px 8px rgba(17, 17, 17, 0.12);
   color: var(--tono);
   transition: transform 0.25s ease;
 }

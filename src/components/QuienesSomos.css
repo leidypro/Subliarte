@@ -1,3 +1,22 @@
+/* Fondo de colores: degradado de la marca, manchitas de luz y salpicaduras (Manchas.jsx).
+   Más fuerte que el de las otras secciones para que "Quiénes somos" resalte. */
+.quienes-seccion {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(340px circle at 8% 18%, rgba(230, 0, 126, 0.2), transparent 70%),
+    radial-gradient(380px circle at 92% 22%, rgba(0, 174, 239, 0.22), transparent 70%),
+    radial-gradient(320px circle at 70% 96%, rgba(255, 237, 0, 0.4), transparent 70%),
+    radial-gradient(260px circle at 20% 92%, rgba(155, 92, 255, 0.16), transparent 70%),
+    linear-gradient(135deg, #fff0f8 0%, #f3f0ff 45%, #eaf8ff 75%, #fffbe3 100%);
+}
+
+/* El contenido queda encima de las manchas */
+.quienes-seccion > .contenedor {
+  position: relative;
+  z-index: 1; /* capa propia: así el marco de colores de la foto no queda debajo del fondo */
+}
+
 .quienes {
   display: grid;
   gap: 2.5rem;
@@ -17,7 +36,7 @@
   position: absolute;
   inset: 14px -14px -14px 14px;
   border-radius: 28px;
-  background: #F9D3E7;
+  background: linear-gradient(135deg, var(--magenta), #9b5cff 50%, var(--cian)); /* marco de colores */
   z-index: -1;
 }
 

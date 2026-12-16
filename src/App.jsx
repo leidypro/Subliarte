@@ -6,6 +6,7 @@ import Catalogo from './components/Catalogo.jsx'
 import Personaliza from './components/Personaliza.jsx'
 import PruebaDiseno from './components/PruebaDiseno.jsx'
 import ComoPedir from './components/ComoPedir.jsx'
+import QuienesSomos from './components/QuienesSomos.jsx'
 import Trabajos from './components/Trabajos.jsx'
 import Footer from './components/Footer.jsx'
 import CarritoPanel from './components/CarritoPanel.jsx'
@@ -29,6 +30,7 @@ export default function App() {
         <PruebaDiseno />
         <Personaliza />
         <ComoPedir />
+        <QuienesSomos />
         <Trabajos />
       </main>
       <Footer />

@@ -2,7 +2,7 @@
    TIENDA SUBLIARTE — ÚNICO ARCHIVO DE DATOS
    ---------------------------------------------------------------------
    Aquí está TODO lo que cambia con frecuencia: datos del negocio,
-   carrusel, categorías, productos, tallas, otros productos
+   carrusel, categorías, productos, tallas, otros productos, quiénes somos
    y fotos de trabajos. Los componentes solo leen este archivo, así
    que para agregar o cambiar algo NO hace falta tocar los componentes.
 
@@ -98,12 +98,15 @@ const GRIS = { nombre: 'Gris jaspe', hex: '#A9A9AE' }
 const AZUL = { nombre: 'Azul oscuro', hex: '#1F2F6B' }
 const ROJO = { nombre: 'Rojo', hex: '#C8102E' }
 const ROSADO = { nombre: 'Rosado', hex: '#F7A8C8' }
-const CELESTE = { nombre: 'Celeste', hex: '#8FD3F5' }
+const AZUL_CLARO = { nombre: 'Azul claro', hex: '#8FD3F5' }
 const CRUDO = { nombre: 'Crudo', hex: '#EFE6D2' }
 const NARANJA = { nombre: 'Naranja', hex: '#D9661F' }
 const MORADO = { nombre: 'Morado', hex: '#7B3FA0' }
 const AZUL_REY = { nombre: 'Azul rey', hex: '#2D4FC4' }
 const AMARILLO = { nombre: 'Amarillo', hex: '#F5C400' }
+
+// Colores de todas las camisetas (mujer, hombre, niña y niño). El primero es el que sale elegido.
+const CAMISETAS_COLORES = [BLANCO, AZUL_CLARO, AMARILLO, ROJO]
 
 /* ---------- 4. Carrusel (parte de arriba de la página) ----------
    Puedes tener las diapositivas que quieras. Las fotos (1280 × 720, .webp) están
@@ -282,7 +285,7 @@ export const PRODUCTOS = [
     ],
     tallas: TALLAS_ADULTO,
     fotosMaqueta: MAQUETA_MUJER, // foto realista en el personalizador
-    colores: [BLANCO, NEGRO, CRUDO, ROSADO, NARANJA],
+    colores: CAMISETAS_COLORES,
   },
   {
     id: 'camiseta-hombre',
@@ -299,7 +302,7 @@ export const PRODUCTOS = [
     ],
     tallas: TALLAS_ADULTO,
     fotosMaqueta: MAQUETA_HOMBRE, // foto realista en el personalizador
-    colores: [BLANCO, NEGRO],
+    colores: CAMISETAS_COLORES,
   },
   {
     id: 'camiseta-nina',
@@ -311,7 +314,7 @@ export const PRODUCTOS = [
     fotos: [{ imagen: '/img/productos/camiseta-nina-momia.webp', alt: 'Camiseta color crudo con una momia y una calabaza' }],
     tallas: TALLAS_NINO,
     fotosMaqueta: MAQUETA_MUJER, // foto realista en el personalizador
-    colores: [BLANCO, ROSADO, CRUDO, MORADO],
+    colores: CAMISETAS_COLORES,
   },
   {
     id: 'camiseta-nino',
@@ -326,7 +329,7 @@ export const PRODUCTOS = [
     ],
     tallas: TALLAS_NINO,
     fotosMaqueta: MAQUETA_HOMBRE, // foto realista en el personalizador
-    colores: [BLANCO, NEGRO, AZUL, AZUL_REY, CELESTE, AMARILLO],
+    colores: CAMISETAS_COLORES,
   },
 ]
 
@@ -421,6 +424,15 @@ export const PERSONALIZADOR = {
     { id: 'elegante', nombre: 'Elegante', familia: "'Dancing Script', cursive", peso: 700 },
     { id: 'marcador', nombre: 'Marcador', familia: "'Permanent Marker', cursive", peso: 400 },
     { id: 'infantil', nombre: 'Infantil', familia: "'Fredoka', sans-serif", peso: 600 },
+    { id: 'caligrafia', nombre: 'Caligrafía', familia: "'Great Vibes', cursive", peso: 400 },
+    { id: 'pincel', nombre: 'Pincel', familia: "'Kaushan Script', cursive", peso: 400 },
+    { id: 'a-mano', nombre: 'A mano', familia: "'Caveat', cursive", peso: 700 },
+    { id: 'comic', nombre: 'Cómic', familia: "'Bangers', cursive", peso: 400 },
+    { id: 'deportiva', nombre: 'Deportiva', familia: "'Graduate', serif", peso: 400 },
+    { id: 'lujo', nombre: 'Lujo', familia: "'Playfair Display', serif", peso: 700 },
+    { id: 'maquina', nombre: 'Máquina', familia: "'Special Elite', monospace", peso: 400 },
+    { id: 'vaquera', nombre: 'Vaquera', familia: "'Rye', serif", peso: 400 },
+    { id: 'gotica', nombre: 'Gótica', familia: "'UnifrakturMaguntia', serif", peso: 400 },
   ],
   coloresTexto: [
     { nombre: 'Negro', hex: '#111111' },
@@ -431,7 +443,20 @@ export const PERSONALIZADOR = {
   ],
 }
 
-/* ---------- 8. Trabajos realizados (galería) ----------
+/* ---------- 8. Quiénes somos ---------- */
+export const QUIENES_SOMOS = {
+  titulo: 'Quiénes somos',
+  // Cada texto entre comillas es un párrafo. Cámbialos por tu propia historia.
+  parrafos: [
+    'SUBLIARTE es un emprendimiento familiar de Paipa, Boyacá. Nació de las ganas de convertir las ideas de la gente en algo que se pueda usar, regalar y guardar de recuerdo.',
+    'Trabajamos con sublimación y DTF para que cada diseño quede con colores vivos y duraderos. Revisamos cada pedido con cuidado, como si fuera para nuestra propia familia.',
+    'Desde Paipa enviamos a toda Colombia. Escríbenos: con gusto te ayudamos a hacer realidad tu idea.',
+  ],
+  imagen: '', // ejemplo: '/img/nosotros/familia.jpg' (foto horizontal, ideal 1200 × 900 px)
+  alt: 'La familia SUBLIARTE trabajando en el taller',
+}
+
+/* ---------- 9. Trabajos realizados (galería) ----------
    Agrega un elemento por cada foto. Al tocarla se ve en grande. */
 export const TRABAJOS = [
   // ⚠️ Por ahora son las fotos del catálogo de WhatsApp. Cámbialas por fotos de tus propios trabajos.

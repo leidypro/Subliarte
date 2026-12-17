@@ -185,8 +185,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 
 Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
 - Probar la subida a Cloudinary (cuenta `cteskpis`, preset `disenos_subliarte`) con la página publicada.
-- **Antes de publicar:** cambiar `NEGOCIO.whatsapp` en `tienda.js` por el número del negocio, `573246841550` (el del catálogo de WhatsApp). Hoy tiene un número de pruebas.
-- Enlaces de redes sociales.
+- TikTok: falta el enlace (Instagram y Facebook ya están).
 - Fotos reales: trabajos y carrusel (hoy usan fotos del catálogo de WhatsApp; las del carrusel son collages de 3 fotos de productos, 1280 × 720).
 - Fotos de productos: hoy son las del catálogo de WhatsApp (varias sacadas de internet). Cambiarlas por fotos propias. No se pusieron las de personajes con marca (Disney, Marvel, Warner, bandas, etc.) ni las que tienen marca de agua de otra tienda.
 - Confirmar los colores de cada camiseta (se tomaron de las fotos).

@@ -21,7 +21,7 @@ export const NEGOCIO = {
   nombre: 'SUBLIARTE',
   eslogan: 'Tus ideas a todo color',
   // Número de WhatsApp con indicativo de Colombia (57), sin +, espacios ni guiones.
-  whatsapp: '573118995497',
+  whatsapp: '573246841550',
   ciudad: 'Paipa, Boyacá',
   direccion: 'Calle 26 # 20-17, Centro',
   horario: [
@@ -37,8 +37,8 @@ export const NEGOCIO = {
   // Deja la dirección en '' si aún no tienes esa red social: no se mostrará.
   redes: {
     // Ejemplo: instagram: 'https://instagram.com/subliarte'
-    instagram: '',
-    facebook: '',
+    instagram: 'https://www.instagram.com/sublimacionsubliarte',
+    facebook: 'https://www.facebook.com/share/1E8uz1fbqZ/',
     tiktok: '',
   },
   // Mapa de Google Maps. Para tu ubicación exacta: en Google Maps busca

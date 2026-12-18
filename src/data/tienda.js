@@ -390,7 +390,7 @@ export const PERSONALIZADOR = {
     [NEGRO.hex]: '/img/pocillo/mug-negro.webp',
   },
   nube: {
-    cloudName: 'cteskpis', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
+    cloudName: 'rfypiquz', // "Cloud name" de tu cuenta (sale en el Dashboard), ej. 'subliarte'
     uploadPreset: 'disenos_subliarte', // nombre del "Upload preset" de tipo Unsigned, ej. 'disenos_subliarte'
   },
   tamanos: [

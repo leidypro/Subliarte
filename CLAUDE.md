@@ -184,7 +184,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 ## 7. Pendientes e ideas futuras
 
 Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
-- Probar la subida a Cloudinary (cuenta `cteskpis`, preset `disenos_subliarte`) con la página publicada.
+- Probar la subida a Cloudinary (cuenta `rfypiquz` del negocio, preset `disenos_subliarte` Unsigned) con la página publicada.
 - TikTok: falta el enlace (Instagram y Facebook ya están).
 - Fotos reales: trabajos y carrusel (hoy usan fotos del catálogo de WhatsApp; las del carrusel son collages de 3 fotos de productos, 1280 × 720).
 - Fotos de productos: hoy son las del catálogo de WhatsApp (varias sacadas de internet). Cambiarlas por fotos propias. No se pusieron las de personajes con marca (Disney, Marvel, Warner, bandas, etc.) ni las que tienen marca de agua de otra tienda.

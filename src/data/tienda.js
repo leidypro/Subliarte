@@ -19,6 +19,9 @@
 /* ---------- 1. Datos del negocio ---------- */
 export const NEGOCIO = {
   nombre: 'SUBLIARTE',
+  // Dirección de la página publicada (para la vista previa al compartir el enlace).
+  // Si algún día tienes dominio propio, cámbiala aquí, ej. 'https://subliarte.com.co'
+  sitio: 'https://subliarte.leidyxcalderon2910.workers.dev',
   eslogan: 'Tus ideas a todo color',
   // Número de WhatsApp con indicativo de Colombia (57), sin +, espacios ni guiones.
   whatsapp: '573246841550',

@@ -4,14 +4,14 @@ import { NEGOCIO } from './src/data/tienda.js'
 
 // Dirección completa de la página publicada (WhatsApp la necesita para mostrar
 // la imagen de vista previa). Se toma sola al publicar:
-// - SITIO_URL: si algún día tienes dominio propio, ej. https://subliarte.com.co
+// - SITIO_URL: variable de entorno (opcional), ej. https://subliarte.com.co
 // - URL: la pone Netlify automáticamente.
 // - VERCEL_PROJECT_PRODUCTION_URL: la pone Vercel automáticamente (sin https://).
 function urlDelSitio() {
   if (process.env.SITIO_URL) return process.env.SITIO_URL
   if (process.env.URL) return process.env.URL
   if (process.env.VERCEL_PROJECT_PRODUCTION_URL) return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-  return '' // en tu computador queda vacío; no afecta nada
+  return NEGOCIO.sitio || '' // Cloudflare no la da sola: se toma de tienda.js
 }
 
 // ¿El dato todavía es de ejemplo? (está entre [corchetes] o vacío)

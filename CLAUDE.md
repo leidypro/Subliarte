@@ -63,7 +63,7 @@ npm run preview   # prueba localmente la versión de dist/
 
 Publicación: Cloudflare (Workers & Pages, proyecto `subliarte`, conectado a `main`; usa `wrangler.jsonc`). Antes Netlify, que se quedó sin créditos. Comando de build `npm run build`, carpeta de salida `dist`.
 
-Vista previa al compartir el enlace (WhatsApp, Facebook): etiquetas `og:` en `index.html` con la imagen `public/img/compartir.jpg` (1200×630). `vite.config.js` cambia `%URL_SITIO%` por la dirección de la página al publicar (Netlify y Vercel la dan solos; con dominio propio, define la variable `SITIO_URL`).
+Vista previa al compartir el enlace (WhatsApp, Facebook): etiquetas `og:` en `index.html` con la imagen `public/img/compartir.jpg` (1200×630). `vite.config.js` cambia `%URL_SITIO%` por la dirección de la página al publicar (Netlify y Vercel la dan solos; en Cloudflare se toma de `NEGOCIO.sitio` en `tienda.js`, hoy `https://subliarte.leidyxcalderon2910.workers.dev`).
 
 Datos para Google (JSON-LD de negocio local): `vite.config.js` los arma solos desde `NEGOCIO` en `tienda.js` al compilar; los datos que siguen entre `[corchetes]` no se incluyen. El horario para Google va en `NEGOCIO.horarioGoogle`.
 

@@ -57,28 +57,6 @@ export const TALLAS_ADULTO = ['XS', 'S', 'M', 'L', 'XL', 'XXL']
 export const TALLAS_NINO = ['2', '4', '6', '8', '10', '12', '14', '16']
 export const TAMANOS_POCILLO = ['11 oz (325 ml)', '15 oz (440 ml)']
 
-/* Guía de tallas: medidas de la prenda en centímetros.
-   - ancho: de axila a axila, con la camiseta acostada.
-   - largo: desde el hombro (junto al cuello) hasta el borde de abajo.
-   En la ventana del producto aparece "Guía de tallas" solo si sus tallas
-   tienen medidas aquí. ⚠️ EJEMPLO: mide sus prendas reales y cámbialas. */
-export const MEDIDAS_TALLAS = {
-  2: { ancho: 30, largo: 40 },
-  4: { ancho: 32, largo: 44 },
-  6: { ancho: 35, largo: 48 },
-  8: { ancho: 38, largo: 52 },
-  10: { ancho: 41, largo: 56 },
-  12: { ancho: 44, largo: 60 },
-  14: { ancho: 46, largo: 63 },
-  16: { ancho: 48, largo: 66 },
-  XS: { ancho: 46, largo: 66 },
-  S: { ancho: 49, largo: 69 },
-  M: { ancho: 52, largo: 72 },
-  L: { ancho: 55, largo: 74 },
-  XL: { ancho: 58, largo: 76 },
-  XXL: { ancho: 61, largo: 78 },
-}
-
 /* Cómo se paga, cuánto se demora, pedido mínimo y envíos.
    Sale como una barra en "¿Cómo pedir?". Los que tienen enVentana: true
    también salen debajo del precio en la ventana de cada producto.

@@ -61,7 +61,7 @@ npm run build     # genera la versión final en la carpeta dist/
 npm run preview   # prueba localmente la versión de dist/
 ```
 
-Publicación: Netlify o Vercel. Comando de build `npm run build`, carpeta de salida `dist`.
+Publicación: Cloudflare (Workers & Pages, proyecto `subliarte`, conectado a `main`; usa `wrangler.jsonc`). Antes Netlify, que se quedó sin créditos. Comando de build `npm run build`, carpeta de salida `dist`.
 
 Vista previa al compartir el enlace (WhatsApp, Facebook): etiquetas `og:` en `index.html` con la imagen `public/img/compartir.jpg` (1200×630). `vite.config.js` cambia `%URL_SITIO%` por la dirección de la página al publicar (Netlify y Vercel la dan solos; con dominio propio, define la variable `SITIO_URL`).
 

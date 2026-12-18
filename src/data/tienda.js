@@ -452,8 +452,8 @@ export const QUIENES_SOMOS = {
     'Trabajamos con sublimación y DTF para que cada diseño quede con colores vivos y duraderos. Revisamos cada pedido con cuidado, como si fuera para nuestra propia familia.',
     'Desde Paipa enviamos a toda Colombia. Escríbenos: con gusto te ayudamos a hacer realidad tu idea.',
   ],
-  imagen: '', // ejemplo: '/img/nosotros/familia.jpg' (foto horizontal, ideal 1200 × 900 px)
-  alt: 'La familia SUBLIARTE trabajando en el taller',
+  imagen: '/img/nosotros/taller.webp', // foto horizontal, ideal 1200 × 900 px
+  alt: 'Taller de estampado con plancha térmica, prensa para mugs, impresora y mugs, camisetas y bolsos de colores',
 }
 
 /* ---------- 9. Trabajos realizados (galería) ----------

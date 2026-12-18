@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { INFO_COMPRA, MEDIDAS_TALLAS } from '../data/tienda.js'
+import { INFO_COMPRA } from '../data/tienda.js'
 import { useCarrito } from '../context/CarritoContext.jsx'
 import { useDialogo } from '../hooks/useDialogo.js'
 import Icono from './Icono.jsx'
@@ -24,18 +24,13 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
   const [talla, setTalla] = useState('') // empieza vacía: el cliente debe elegirla
   const [color, setColor] = useState(tieneColores ? producto.colores[0].nombre : '')
   const [error, setError] = useState('')
-  const [verGuia, setVerGuia] = useState(false)
   // Fotos del producto: la principal y las de "fotos" (ideas de diseño). Se ve una a la vez.
   const fotos = [{ imagen: producto.imagen, alt: producto.nombre }, ...(producto.fotos || [])]
   const [fotoActual, setFotoActual] = useState(0)
   const refTallas = useRef(null)
 
-  // Guía de tallas: solo las tallas de este producto que tienen medidas en tienda.js
-  const medidas = tieneTallas ? producto.tallas.filter((t) => MEDIDAS_TALLAS[t]) : []
-
   const idTitulo = `ventana-titulo-${producto.id}`
   const idTalla = `ventana-talla-${producto.id}`
-  const idGuia = `ventana-guia-${producto.id}`
   const idError = `ventana-error-${producto.id}`
 
   const alAgregar = () => {
@@ -121,18 +116,6 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
                   {nombreTalla}
                   {talla && <span className="producto__color-elegido">: {talla}</span>}
                 </span>
-                {medidas.length > 0 && (
-                  <button
-                    type="button"
-                    className="producto__guia-boton"
-                    onClick={() => setVerGuia(!verGuia)}
-                    aria-expanded={verGuia}
-                    aria-controls={idGuia}
-                  >
-                    <Icono nombre="regla" tamano={16} />
-                    Guía de tallas
-                  </button>
-                )}
               </div>
 
               {/* Cada talla es un "radio" escondido con un botón visible encima */}
@@ -154,42 +137,6 @@ export default function VentanaProducto({ producto, icono, tono, alCerrar, alAgr
                 ))}
               </div>
 
-              {verGuia && (
-                <div id={idGuia} className="guia-tallas">
-                  {/* Tabla horizontal (tallas en columnas): ocupa poco alto. Si no cabe, se desliza de lado */}
-                  <div className="guia-tallas__tabla">
-                    <table>
-                      <caption>Medidas de la prenda en centímetros</caption>
-                      <thead>
-                        <tr>
-                          <th scope="row">Talla</th>
-                          {medidas.map((t) => (
-                            <th key={t} scope="col" className={talla === t ? 'guia-tallas__elegida' : undefined}>
-                              {t}
-                            </th>
-                          ))}
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {['ancho', 'largo'].map((medida) => (
-                          <tr key={medida}>
-                            <th scope="row">{medida === 'ancho' ? 'Ancho' : 'Largo'}</th>
-                            {medidas.map((t) => (
-                              <td key={t} className={talla === t ? 'guia-tallas__elegida' : undefined}>
-                                {MEDIDAS_TALLAS[t][medida]}
-                              </td>
-                            ))}
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="guia-tallas__consejo">
-                    <strong>¿Cómo medir?</strong> Acuesta una camiseta que te quede bien. Ancho: de axila a axila. Largo:
-                    del hombro al borde de abajo.
-                  </p>
-                </div>
-              )}
             </fieldset>
           )}
 

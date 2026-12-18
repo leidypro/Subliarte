@@ -128,7 +128,6 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - Tarjetas de "¿Qué quieres estampar?": `CATEGORIAS` (cada una con `color` magenta/cian/amarillo y una frase corta `detalle`) y la última, "Algo más", en `CATEGORIA_OTROS` (lleva a Personaliza). Son tarjetas horizontales y compactas para que el carrusel y esta sección quepan juntos en la primera pantalla del computador (probado en 1366 × 633 y 1280 × 600).
 - Formas de pago, tiempo de entrega, pedido mínimo y envíos: lista `INFO_COMPRA` (cada dato con `icono`, `titulo` corto y `detalle`). Sale como barra en "¿Cómo pedir?"; los que tienen `enVentana: true` salen también en la ventana de cada producto.
 - Personalizador: `PERSONALIZADOR` (peso máximo de la imagen, calidad mínima `pppMinimo`, ejemplo de "Notas para el diseñador" por categoría `ejemploNotas`, texto de privacidad `avisoPrivacidad` (sale junto a "Cotizar" en el personalizador y el carrito), tamaños de estampado con su medida en `cm`, técnicas, ubicaciones del frente, tipos de letra, colores del texto y cuenta de Cloudinary en `nube`). Se pueden personalizar todos los productos cuya categoría tiene dibujo (hoy camisetas y mugs; también hay dibujos listos de buzos, gorras y bolsos por si vuelven al catálogo). Los dibujos (frente/espalda) y las zonas de impresión (frente, espalda, mangas…) están en `src/components/formasProductos.js`; las zonas sin tamaño (mangas, pocillo, gorra) llevan su medida real en `cm`.
-- Guía de tallas: `MEDIDAS_TALLAS` (ancho y largo en cm por talla). La ventana del producto muestra "Guía de tallas" solo si sus tallas tienen medidas.
 - Datos del negocio (WhatsApp, dirección, horario, redes, mapa): objeto `NEGOCIO`. Si una red social queda en `''`, no se muestra.
 
 ---
@@ -139,7 +138,7 @@ Copia la foto a `public/img/productos/` y cambia `imagen: ''` por `imagen: '/img
 - Cada línea del carrito tiene una `clave` = `id|talla|color`. Agregar el mismo producto con la misma talla y color **suma cantidad**; con otra talla o color crea otra línea. Los productos personalizados llevan además `|p:<id>` y nunca se mezclan con los normales.
 - Se guarda en `localStorage` con la clave `subliarte-carrito` (con `try/catch` por si el navegador no deja guardar).
 - La tarjeta del catálogo (`TarjetaProducto.jsx`) muestra foto, nombre, precio y un botón "Personalizar" (abre el personalizador directo; todo el catálogo se puede personalizar). Los productos sin dibujo tendrían "Agregar". Tocar la foto abre la ventana del producto (agregar tal cual o personalizar). Si el producto tiene tallas o varios colores, el botón (o la foto) abre `VentanaProducto.jsx` (usa `useDialogo` y `createPortal`) para elegirlas; si no, lo agrega directo.
-- Las tallas se eligen con botones (radios escondidos dentro de un `fieldset`); "Guía de tallas" abre una tabla de medidas dentro de la misma ventana.
+- Las tallas se eligen con botones (radios escondidos dentro de un `fieldset`);
 - Validación: si el producto tiene tallas, no se puede agregar sin elegir una (mensaje de error accesible con `role="alert"` y el foco va a las tallas).
 - Al agregar, aparece un aviso (`Aviso.jsx`, `role="status"`), el contador del carrito rebota y el botón de la tarjeta muestra ✓ "Agregado" por un momento.
 - `CarritoPanel.jsx`: lista, botones +/− (mínimo 1), quitar, vaciar (pide confirmación con una tarjeta encima del panel, `role="alertdialog"`) y **total estimado**.
@@ -190,7 +189,7 @@ Pendientes de datos (están entre `[corchetes]` o vacíos en `tienda.js`):
 - Fotos de productos: hoy son las del catálogo de WhatsApp (varias sacadas de internet). Cambiarlas por fotos propias. No se pusieron las de personajes con marca (Disney, Marvel, Warner, bandas, etc.) ni las que tienen marca de agua de otra tienda.
 - Confirmar los colores de cada camiseta (se tomaron de las fotos).
 - Mapa: confirmar que el punto de `NEGOCIO.mapa` cae en la Calle 26 # 20-17 (si no, copiar el enlace de "Insertar un mapa").
-- Confirmar `INFO_COMPRA` (medios de pago, anticipo, tiempo de entrega, pedido mínimo) y medir las prendas para `MEDIDAS_TALLAS` (ambos son de ejemplo).
+- Confirmar `INFO_COMPRA` (medios de pago, anticipo, tiempo de entrega, pedido mínimo) (son de ejemplo).
 
 Ideas futuras (no implementar sin que se pidan):
 - Backend y base de datos para pedidos.

@@ -119,7 +119,6 @@ const TRAZOS = {
     </>
   ),
   recortar: <path d="M6 2v14a2 2 0 0 0 2 2h14M2 6h14a2 2 0 0 1 2 2v14" />,
-  regla: <path d="M3 16.5 16.5 3 21 7.5 7.5 21 3 16.5ZM7.5 12.5l2 2M10.5 9.5l2 2M13.5 6.5l2 2" />,
   instagram: (
     <>
       <rect x="3" y="3" width="18" height="18" rx="5" />
